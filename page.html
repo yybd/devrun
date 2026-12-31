@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>diskwatch</title>
+<style>
+:root{color-scheme:light dark;--bg:#f6f6f5;--card:#fff;--ink:#191919;--soft:#666;--line:#e7e7e7;--bar:#257de0}
+@media(prefers-color-scheme:dark){:root{--bg:#111;--card:#191919;--ink:#efefef;--soft:#9c9c9c;--line:#303030;--bar:#338ced}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:24px 16px 60px}
+header{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:16px}h1{font-size:22px;margin:0;margin-inline-end:auto}
+h2{font-size:16px;margin:0 0 10px}button,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:7px;padding:5px 11px}
+button:disabled{color:var(--soft)}section,.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}.tiles{margin-bottom:16px}.tiles .tile{margin:0}.tile b{display:block;font-size:26px;font-weight:600}
+.soft{color:var(--soft);font-size:13px}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}
+th{font-weight:500;color:var(--soft);font-size:13px;text-align:start}td,th{padding:6px 8px;border-bottom:1px solid var(--line)}tr:last-child td{border:0}
+.n{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}.name{overflow-wrap:anywhere;min-width:150px}
+.track{width:32%;min-width:90px}.track i{display:block;height:10px;min-width:2px;background:var(--bar);border-radius:0;border-start-end-radius:4px;border-end-end-radius:4px}
+svg{display:block;width:100%;height:190px;direction:ltr}svg text{fill:var(--soft);font-size:12px}#tip{min-height:20px}[hidden]{display:none!important}
+</style>
+<main>
+<header><h1 data-t="title"></h1>
+<label class="soft"><span data-t="compare"></span> <select id="days"><option value="1" data-t="d1"></option><option value="7" data-t="d7"></option><option value="30" data-t="d30"></option></select></label>
+<button id="measure"></button><button id="lang"></button></header>
+<p class="soft" id="status" role="status"></p>
+<div id="body" hidden>
+<div class="tiles" id="tiles"></div>
+<section><h2 data-t="trend"></h2><div id="trend"></div><div class="soft" id="tip"></div></section>
+<section><h2 data-t="kinds"></h2><div class="scroll" id="kinds"></div></section>
+<section id="grewBox"><h2 data-t="grew"></h2><div class="scroll" id="grew"></div></section>
+<section><h2 data-t="projects"></h2><div class="scroll" id="projects"></div></section>
+<section><h2 data-t="places"></h2><div class="scroll" id="places"></div></section>
+<section><h2 data-t="runs"></h2><div class="scroll" id="runs"></div></section>
+<p class="soft" data-t="note"></p>
+</div></main>
+<script>
+const T={en:{title:'Development disk use',compare:'Compare with',d1:'the day before',d7:'a week ago',d30:'a month ago',measure:'Measure now',measuring:'Measuring…',other_lang:'עברית',
+trend:'Free space over time',kinds:'By kind',grew:'What grew most',projects:'Build output in projects',places:'Fixed places',runs:'Recent runs (devrun)',
+note:'Measures only, never removes. Files shared between folders can be counted twice, so sums are estimates.',
+free:'Free on this disk',mapped:'Held by development',top:'Grew most',of:'of',last:'Measured',next:'measures daily at',none:'No measurement yet. The first one takes a few minutes.',
+onlyone:'The line appears after the second daily measurement.',nopast:'No measurement that old yet',now:'Now',change:'Change since',kind:'Kind',project:'Project',place:'Place',wt:'In Claude worktrees',
+run:'Run',cmd:'Command',left:'Can be removed',gone:'Removed',noruns:'No runs recorded yet.',nogrow:'Nothing grew by more than 50 MB.',failed:'The last measurement failed:',offline:'The server does not answer.',unm:'places could not be read (protected by macOS)',
+g:{projects:'Build output in projects',claude:'Claude',ai:'Other AI tools',containers:'Containers',apple:'Apple',android:'Android',js:'JavaScript',rust:'Rust',python:'Python',homebrew:'Homebrew',other:'Other'}},
+he:{title:'מה הפיתוח תופס בדיסק',compare:'השוואה מול',d1:'היום הקודם',d7:'לפני שבוע',d30:'לפני חודש',measure:'מדוד עכשיו',measuring:'מודד…',other_lang:'English',
+trend:'שטח פנוי לאורך זמן',kinds:'לפי סוג',grew:'מה גדל הכי הרבה',projects:'תוצרי בנייה בפרויקטים',places:'מקומות קבועים',runs:'הרצות אחרונות (devrun)',
+note:'רק מודד, לא מוחק. קבצים שמשותפים לכמה תיקיות עלולים להיספר פעמיים, ולכן הסכומים משוערים.',
+free:'פנוי בדיסק',mapped:'תפוס על ידי הפיתוח',top:'גדל הכי הרבה',of:'מתוך',last:'נמדד',next:'מדידה יומית בשעה',none:'עוד אין מדידה. הראשונה נמשכת כמה דקות.',
+onlyone:'הקו יופיע אחרי המדידה היומית השנייה.',nopast:'עוד אין מדידה כל כך ישנה',now:'עכשיו',change:'שינוי מאז',kind:'סוג',project:'פרויקט',place:'מקום',wt:'ב-worktrees של Claude',
+run:'הרצה',cmd:'פקודה',left:'ניתן להסרה',gone:'הוסר',noruns:'עוד לא נרשמו הרצות.',nogrow:'שום דבר לא גדל ביותר מ-50MB.',failed:'המדידה האחרונה נכשלה:',offline:'השרת לא עונה.',unm:'מקומות לא נקראו (מוגנים על ידי macOS)',
+g:{projects:'תוצרי בנייה בפרויקטים',claude:'Claude',ai:'כלי AI אחרים',containers:'קונטיינרים',apple:'Apple',android:'Android',js:'JavaScript',rust:'Rust',python:'Python',homebrew:'Homebrew',other:'אחר'}}};
+const $=id=>document.getElementById(id);let D=null,t,lang=localStorage.lang||(navigator.language.startsWith('he')?'he':'en');
+const el=(n,c,x)=>{const e=document.createElement(n);if(c)e.className=c;if(x!=null)e.append(x);return e};
+const ltr=x=>{const e=el('bdi','',x);e.dir='ltr';return e};
+const size=n=>!n?'0':n>=1e9?(n/1e9).toFixed(1)+' GB':Math.round(n/1e6)+' MB';
+const delta=d=>Math.abs(d)<5e7?'0':(d>0?'+':'−')+size(Math.abs(d));
+const day=d=>new Date(d+'T12:00').toLocaleDateString(lang,{day:'numeric',month:'short'});
+function table(box,heads,rows){const T=el('table'),h=el('tr');heads.forEach(([x,c])=>h.append(el('th',c,x)));T.append(h);
+ rows.forEach(r=>{const tr=el('tr');r.forEach(c=>tr.append(c));T.append(tr)});$(box).replaceChildren(T)}
+const num=x=>el('td','n',ltr(x));
+function bar(n,max){const c=el('td','track'),i=el('i');i.style.width=100*n/max+'%';c.append(i);return c}
+function sized(box,first,list,past,extra){const max=Math.max(1,...list.map(x=>x.n));
+ const heads=[[first],[''],[t.now,'n'],[past?t.change+' '+day(past.date):t.change+'…','n']];if(extra)heads.push([extra,'n']);
+ table(box,heads,list.map(x=>{const r=[el('td','name',x.label?x.label:ltr(x.key)),bar(x.n,max),num(size(x.n)),num(past?delta(x.n-(x.old||0)):'—')];if(extra)r.push(num(x.extra||''));return r}))}
+function tile(label,big,sub){const d=el('div','tile');d.append(el('span','soft',label),el('b','',ltr(big)),el('span','soft',sub));return d}
+function trend(s){const box=$('trend');$('tip').textContent='';if(s.length<2){box.replaceChildren(el('p','soft',t.onlyone));return}
+ const W=1000,H=190,L=62,R=12,B=26,ns='http://www.w3.org/2000/svg',mk=(n,a,x)=>{const e=document.createElementNS(ns,n);for(const k in a)e.setAttribute(k,a[k]);if(x)e.textContent=x;return e};
+ const w=box.clientWidth||W,X=s.map(p=>+new Date(p.date)),x=v=>L+(w-L-R)*(v-X[0])/(X[X.length-1]-X[0]),top=Math.max(...s.map(p=>p.free))*1.1,y=v=>8+(H-B-8)*(1-v/top);
+ const g=mk('svg',{viewBox:`0 0 ${w} ${H}`,role:'img','aria-label':t.trend});
+ for(const f of[0,.5,1]){const v=top*f/1.1;g.append(mk('line',{x1:L,x2:w-R,y1:y(v),y2:y(v),stroke:'var(--line)'}),mk('text',{x:L-8,y:y(v)+4,'text-anchor':'end'},size(v)))}
+ g.append(mk('polyline',{points:s.map((p,i)=>x(X[i])+','+y(p.free)).join(' '),fill:'none',stroke:'var(--bar)','stroke-width':2,'stroke-linejoin':'round'}),
+  mk('text',{x:L,y:H-6},day(s[0].date)),mk('text',{x:w-R,y:H-6,'text-anchor':'end'},day(s[s.length-1].date)));
+ const cur=mk('line',{y1:8,y2:H-B,stroke:'var(--soft)'}),dot=mk('circle',{r:4,fill:'var(--bar)',stroke:'var(--card)','stroke-width':2});g.append(cur,dot);
+ const show=i=>{cur.setAttribute('x1',x(X[i]));cur.setAttribute('x2',x(X[i]));dot.setAttribute('cx',x(X[i]));dot.setAttribute('cy',y(s[i].free));$('tip').replaceChildren(day(s[i].date)+': ',ltr(size(s[i].free)))};
+ g.onpointermove=e=>{const q=e.clientX-g.getBoundingClientRect().left;let b=0;X.forEach((v,i)=>{if(Math.abs(x(v)-q)<Math.abs(x(X[b])-q))b=i});show(b)};
+ box.replaceChildren(g);show(s.length-1)}
+function draw(){t=T[lang];document.documentElement.lang=lang;document.documentElement.dir=lang=='he'?'rtl':'ltr';
+ document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t[e.dataset.t]);$('lang').textContent=t.other_lang;
+ $('measure').textContent=D&&D.measuring?t.measuring:t.measure;$('measure').disabled=!D||D.measuring;
+ if(!D){$('status').textContent=t.offline;return}
+ const s=D.now;$('body').hidden=!s;
+ $('status').textContent=(D.error?t.failed+' '+D.error+' · ':'')+(s?`${t.last} ${day(s.date)} ${s.time} · ${t.next} ${D.at}`+(s.unmeasured.length?` · ${s.unmeasured.length} ${t.unm}`:''):t.none);
+ if(!s)return;const p=D.past[$('days').value];
+ const list=(o,q,f)=>Object.entries(o).map(([key,v])=>({key,n:f(v),old:q&&key in q?f(q[key]):0,v})).sort((a,b)=>b.n-a.n);
+ const kinds=list(s.totals,p&&p.totals,v=>v),pr=list(s.projects,p&&p.projects,v=>v.bytes),pl=list(s.places,p&&p.places,v=>v);
+ kinds.forEach(k=>k.label=t.g[k.key]||k.key);pr.forEach(x=>x.extra=x.v.worktrees?size(x.v.worktrees):'');
+ const grew=[...pr,...pl].filter(x=>p&&x.n-x.old>5e7).sort((a,b)=>(b.n-b.old)-(a.n-a.old)).slice(0,10),sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
+ const since=x=>{const f=document.createDocumentFragment();if(p)f.append(ltr(delta(x)),' '+t.change.toLowerCase()+' '+day(p.date));else f.append(t.nopast);return f};
+ const fr=since(p?s.free-p.free:0);fr.prepend(t.of+' ',ltr(size(s.disk)),' · ');
+ $('tiles').replaceChildren(tile(t.free,size(s.free),fr),tile(t.mapped,size(sum(s.totals)),since(p?sum(s.totals)-sum(p.totals):0)),
+  tile(t.top,grew[0]?delta(grew[0].n-grew[0].old):'—',grew[0]?ltr(grew[0].key):p?t.nogrow:t.nopast));
+ trend(D.series);sized('kinds',t.kind,kinds,p);$('grewBox').hidden=!p;if(p){grew.length?sized('grew',t.place,grew,p):$('grew').replaceChildren(el('p','soft',t.nogrow))}
+ sized('projects',t.project,pr.filter(x=>x.n>1e8),p,t.wt);sized('places',t.place,pl.filter(x=>x.n>3e8),p);
+ D.runs.length?table('runs',[[t.run],[t.project],[t.cmd],[t.left,'n'],[t.gone,'n']],D.runs.map(r=>[el('td','',ltr(r.id)),el('td','',ltr(r.project)),el('td','name',ltr(r.command)),num(size(r.left)),num(r.removed?size(r.removed):'')])):$('runs').replaceChildren(el('p','soft',t.noruns))}
+let last='',timer;async function load(){clearTimeout(timer);let raw='';try{const r=await fetch('data');raw=await r.text();D=r.ok?JSON.parse(raw):null}catch{D=null}
+ if(raw!==last||!D){last=raw;draw()}timer=setTimeout(load,D&&D.measuring?4000:60000)}
+$('measure').onclick=async()=>{$('measure').disabled=true;try{await fetch('measure',{method:'POST',headers:{'X-Diskwatch':'1'}})}catch{}load()};
+$('lang').onclick=()=>{lang=lang=='he'?'en':'he';localStorage.lang=lang;draw()};$('days').onchange=draw;addEventListener('resize',()=>D&&D.now&&trend(D.series));load();
+</script></html>

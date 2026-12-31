@@ -1,0 +1,6 @@
+{
+  "projects": ["~/Developer", "~/work"],
+  "exclude": ["~/Developer/private"],
+  "port": 7321,
+  "at": "03:30"
+}

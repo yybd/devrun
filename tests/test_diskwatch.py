@@ -1,0 +1,99 @@
+import json, os, subprocess, sys, tempfile, time, unittest, urllib.error, urllib.request
+from datetime import date, datetime, timedelta
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+TOOL = ROOT / "diskwatch.py"
+PORT = 17321
+
+
+class T(unittest.TestCase):
+    def setUp(self):
+        self.t = tempfile.TemporaryDirectory()
+        self.home = Path(self.t.name).resolve()
+        self.env = {**os.environ, "DEVRUN_HOME": str(self.home)}
+        self.put(".claude/projects/a", 11)
+        self.put(".newtool/x", 11)
+        self.put(".tiny/x", 1)
+        self.put("work/app/target/x", 12)
+        (self.home / "work/app/.git").mkdir()
+        self.put("work/app/.claude/worktrees/w/target/x", 14)
+        (self.home / "work/app/.claude/worktrees/w/.git").write_text("gitdir: x")
+        self.put("work/keys/build/secret", 11)
+        c = self.home / ".config/devrun/config.json"
+        c.parent.mkdir(parents=True)
+        c.write_text(json.dumps({"projects": ["~/work"], "exclude": ["~/work/keys"], "port": PORT}))
+        self.hist = self.home / "DevRuns/disk-history.jsonl"
+
+    def tearDown(self):
+        self.t.cleanup()
+
+    def put(self, rel, mb):
+        p = self.home / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(os.urandom(mb * 1000000))
+
+    def go(self):
+        subprocess.run([sys.executable, TOOL, "measure"], check=True, capture_output=True, env=self.env)
+        return [json.loads(x) for x in self.hist.read_text().splitlines()]
+
+    def test_measures_places_projects_and_worktrees(self):
+        s = self.go()[-1]
+        self.assertEqual(list(s["projects"]), ["~/work/app"])  # the excluded folder is not there
+        self.assertAlmostEqual(s["projects"]["~/work/app"]["bytes"] / 1e6, 26, delta=.5)
+        self.assertAlmostEqual(s["projects"]["~/work/app"]["worktrees"] / 1e6, 14, delta=.5)
+        self.assertEqual(set(s["places"]), {"~/.newtool", "~/.claude/projects"})
+        self.assertNotIn(str(self.home), json.dumps(s))
+
+    def test_server(self):
+        s = self.go()[-1]
+        old = dict(s, date=(date.today() - timedelta(days=9)).isoformat())
+        self.hist.write_text(json.dumps(old) + "\n" + json.dumps(s) + "\n")
+        self.assertEqual(len(self.go()), 2)  # one sample a day
+        p = subprocess.Popen([sys.executable, TOOL, "serve"], env=self.env, stdout=subprocess.PIPE)
+        try:
+            p.stdout.readline()
+
+            def ask(path, method="GET", **h):
+                r = urllib.request.Request(f"http://127.0.0.1:{PORT}{path}", method=method, headers=h)
+                try:
+                    with urllib.request.urlopen(r, timeout=5) as x:
+                        return x.status, x.read()
+                except urllib.error.HTTPError as e:
+                    with e:
+                        return e.code, b""
+            self.assertEqual(ask("/")[0], 200)
+            d = json.loads(ask("/data")[1])
+            self.assertEqual(d["past"]["7"]["date"], old["date"])
+            self.assertIsNone(d["past"]["30"])
+            self.assertEqual(ask("/data", Host="evil.example")[0], 403)
+            self.assertEqual(ask("/../devrun.py")[0], 404)
+            self.assertEqual(ask("/measure", "POST")[0], 403)
+            self.assertEqual(ask("/measure", "POST", **{"X-Diskwatch": "1"})[0], 202)
+            for _ in range(50):
+                d = json.loads(ask("/data")[1])
+                if not d["measuring"]:
+                    break
+                time.sleep(.1)
+            self.assertEqual((d["measuring"], d["error"]), (False, ""))
+        finally:
+            p.terminate()
+            p.wait()
+            p.stdout.close()
+
+    def test_due(self):
+        import diskwatch as d
+        w, day = d.Watch(), datetime(2026, 5, 2, 9, 0)
+        keep = d.history
+        try:
+            for hist, now, want in (([], day, True), ([{"date": "2026-05-01"}], day, True),
+                                    ([{"date": "2026-05-01"}], day.replace(hour=2), False), ([{"date": "2026-05-02"}], day, False)):
+                d.history = lambda: hist
+                self.assertEqual(w.due(now), want)
+        finally:
+            d.history = keep
+
+
+if __name__ == "__main__":
+    unittest.main()
