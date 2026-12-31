@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""diskwatch: a small local server that measures, once a day, the places development tools
-write to, and shows on one page what holds the disk and what grew.
+"""diskwatch: a small local server that measures, once a day, what development
+leaves on the disk and may be deleted, and shows on one page what holds the disk and what grew.
 
   diskwatch install     start it now and at every login (macOS LaunchAgent)
   diskwatch uninstall   stop it and remove the LaunchAgent; the history stays
@@ -29,12 +29,14 @@ LABEL = "local.diskwatch"
 SMALL = 10_000_000  # places below this are not stored
 PART = 100_000_000  # nor parts of a place below this
 HERE = Path(__file__).resolve().parent
-LISTS = {"if_deleted": "0-if-deleted.json", "projects": "1-projects.json", "fixed": "2-fixed.json", "rest": "3-everything-else.json",
-         "devrun": "4-devrun.json"}
+LISTS = {"if_deleted": "0-if-deleted.json", "kinds": "0-kinds.json", "not_measured": "0-not-measured.json",
+         "projects": "1-projects.json", "outputs": "2-outputs.json", "devrun": "3-devrun.json"}
 OWN = CONFIG.parent / "places"  # a file with the same name here is read instead
 
 
 def full(p):
+    if p.startswith("{user_cache}"):  # a folder macOS makes for each user, under a random name
+        p = os.path.realpath(os.confstr(65538) or "/var/empty") + p[len("{user_cache}"):]
     return HOME / p[2:] if p.startswith("~/") else Path(p.replace("{uid}", str(os.getuid())))
 
 
@@ -58,45 +60,59 @@ def read_list(which):
 def lists():
     """Everything diskwatch looks for, from the files in places/. This is the only place it is written; the
     files are read again every time, so an edit needs no restart."""
-    l = {which: read_list(which) for which in ("if_deleted", "projects", "fixed", "rest")}
-    known = {v["id"] for v in l["if_deleted"]["values"]}
-    for which, rows in (("projects", l["projects"]["build_folders"]), ("fixed", declared(l))):
+    l = {which: read_list(which) for which in LISTS if which != "devrun"}
+    kinds, after = ({v["id"] for v in l[k]["values"]} for k in ("kinds", "if_deleted"))
+    seen = set()
+    for which, rows in (("projects", l["projects"]["build_folders"]), ("outputs", declared(l))):
         for x in rows:
-            for y in x.get("paths", [x]):
-                if y.get("if_deleted") not in {None, *known}:
-                    raise ValueError(f"{short(list_file(which))}: if_deleted is not in {LISTS['if_deleted']}: {y['if_deleted']}")
+            name = x.get("path") or x["name"]
+            bad = (f"needs a kind from {LISTS['kinds']}" if x.get("kind") not in kinds else
+                   f"has an if_deleted that is not in {LISTS['if_deleted']}: {x['if_deleted']}" if x.get("if_deleted") not in {None, *after} else
+                   "is declared twice" if name in seen else "")
+            if bad:
+                raise ValueError(f"{short(list_file(which))}: {name} {bad}")
+            seen.add(name)
     return l
+
+
+def declared(l):
+    """Every declared path outside the projects, one by one, with the number of its place."""
+    out = []
+    for i, x in enumerate(l["outputs"]["places"]):
+        for y in x["paths"]:
+            whole = y["path"] == "."
+            row = {**({"description": x["description"]} if whole and "description" in x else {}), **y}
+            out.append({**row, "place": i, "whole": whole, "path": x["path"] if whole else x["path"].rstrip("/") + "/" + y["path"]})
+    return out
 
 
 def check_places(rows):
     """A place is a tool or a subject ("pip"), a path is a folder or a file on the disk.
-    A place has a name, the path where it is, and one path or more in "paths"; only
-    a path says what happens if it is deleted."""
+    A place has a name, the path where it is, and one path or more in "paths"."""
     for x in rows:
-        x["name"]
-        if "if_deleted" in x:
-            raise ValueError(f"if_deleted belongs to a path in \"paths\", not to the place: {x['path']}")
-        if len(x.get("paths", [])) > 1 and any(y["path"] == "." for y in x["paths"]):
-            raise ValueError(f"\".\" is the whole folder and must be the only path of {x['path']}")
+        x["name"], x["path"]
         for y in x.get("paths", []):
             if y["path"] != ".":
                 y["name"]
-            if y.get("item_names", "simulators") not in READERS:
+            elif len(x["paths"]) > 1:
+                raise ValueError(f"\".\" is the whole folder and must be the only path of {x['path']}")
+            if y.get("item_names", READERS[0]) not in READERS:
                 raise ValueError(f"item_names must be one of: {', '.join(READERS)}")
             if not y["path"] or "/" in y["path"]:
                 raise ValueError(f"inside {x['path']}, a path is one name, without /: {y['path']}")
-    check_paths([x["path"] for x in rows])
+    check_paths([x["path"] if y["path"] == "." else x["path"].rstrip("/") + "/" + y["path"]
+                 for x in rows for y in x.get("paths", [{"path": "."}])])
 
 
 def check_paths(paths):
     if not isinstance(paths, list):
         raise ValueError("a list of paths is needed")
     for p in paths:
-        if not isinstance(p, str) or not p.startswith(("~/", "/")) or ".." in p.split("/"):
+        if not isinstance(p, str) or not p.startswith(("~/", "/", "{user_cache}/")) or ".." in p.split("/"):
             raise ValueError(f"a path must start with ~/ or /: {p}")
         if "*" in p.rstrip("/").rpartition("/")[0]:
             raise ValueError(f"* may stand only in the last part: {p}")
-        if p.rstrip("/") in ("", "~", "~/*", "/*"):
+        if p.rstrip("/") in ("", "~", "~/*", "~/.*", "/*"):
             raise ValueError(f"too wide: {p}")
 
 
@@ -105,36 +121,36 @@ def check_names(names):
         raise ValueError("a folder inside a project is given by its name, without /")
 
 
+def check_category(c):
+    c["name"], c["about"]
+
+
 def check_projects(c):
+    check_category(c)
     check_paths(c["look_in"])
     if any("*" in p for p in c["look_in"]):
         raise ValueError("look_in holds folders, without *")
-    check_names([b["name"] for b in c["build_folders"]])
+    for b in c["build_folders"]:  # one name, or the end of a path: gen/apple/Externals
+        if not isinstance(b["name"], str) or not all(b["name"].split("/")) or ".." in b["name"].split("/"):
+            raise ValueError(f"a build folder is given by its name or by the end of its path: {b['name']}")
     check_names(c["do_not_enter"])
     if not isinstance(c["worktrees"], list) or not all(isinstance(x, str) and x.strip("/") for x in c["worktrees"]):
         raise ValueError("worktrees must be a list of paths inside a project")
 
 
-def check_fixed(c):
-    ids = [k["id"] for k in c["kinds"]]
-    if len(set(ids)) < len(ids) or {"projects", "added", "other"} & set(ids):
-        raise ValueError("every kind needs an id of its own, other than projects, added and other")
-    for k in c["kinds"]:
-        k["name"]
-        check_places(k["places"])
-        for x in k["places"]:
-            if not x.get("paths"):
-                raise ValueError(f"a place needs one path or more, in \"paths\": {x['path']}")
-
-
-def check_rest(c):
+def check_outputs(c):
+    check_category(c)
+    for x in c["places"]:
+        if not x.get("paths"):
+            raise ValueError(f"a place needs one path or more, in \"paths\": {x['path']}")
+        if "if_deleted" in x or "kind" in x:
+            raise ValueError(f"kind and if_deleted belong to a path in \"paths\", not to the place: {x['path']}")
     check_places(c["places"])
-    check_places(c["skip"])
-    check_paths([x["path"] for x in c["not_measured"] if x["name"] and "path" in x])
 
 
 def check_devrun(c):
     check_names([b["name"] for b in c["more_build_folders"]])
+    check_names(c["never_remove"])
     check_places(c["shared"])
     check_places(c["removable"])
     for x in c["removable"]:  # devrun deletes in these, so never a folder that may hold your own files
@@ -145,16 +161,27 @@ def check_devrun(c):
         check_names(x.get("keep", []))
 
 
-def check_if_deleted(c):
-    for v in c["values"]:
-        v["id"], v["name"]
+def check_values(c):
+    ids = [v["id"] for v in c["values"] if v["name"]]
+    if len(set(ids)) < len(ids):
+        raise ValueError("every value needs an id of its own")
 
 
-CHECK = {"if_deleted": check_if_deleted, "projects": check_projects, "fixed": check_fixed, "rest": check_rest, "devrun": check_devrun}
+def check_not_measured(c):
+    check_paths([x["path"] for x in c["values"] if x["name"] and "path" in x])
+
+
+CHECK = {"if_deleted": check_values, "kinds": check_values, "not_measured": check_not_measured, "projects": check_projects,
+         "outputs": check_outputs, "devrun": check_devrun}
 
 
 def build_names(l):
     return {b["name"] for b in l["projects"]["build_folders"]}
+
+
+def build_name(path, names):
+    """Which of the build folder names a path has; the longer one, when two fit."""
+    return max((n for n in names if f"/{path}".endswith(f"/{n}")), key=len, default=None)
 
 
 def config():
@@ -170,8 +197,14 @@ def config():
                 seen.add((p.stat().st_dev, p.stat().st_ino))
                 roots.append(p)
     return {"projects": roots, "exclude": {os.path.realpath(full(p)) for p in c.get("exclude", [])},
-            "add": [full(p) for p in c.get("add_places", [])], "remove": [full(p) for p in c.get("remove_places", [])],
+            "add": [{**x, "path": full(x["path"])} for x in map(by_hand, c.get("add_places", []))], "remove": [full(p) for p in c.get("remove_places", [])],
             "at": c.get("at", "03:30")}
+
+
+def by_hand(x):
+    """A path added in Settings: the path alone, or with its kind."""
+    x = {"path": x} if isinstance(x, str) else x
+    return {"path": x["path"], "kind": x.get("kind")}
 
 
 def port():  # apart from config(), so that a mistake in a list does not stop the server
@@ -209,19 +242,25 @@ def save_config(new):
     if not projects:
         raise ValueError("choose at least one projects folder")
     kept = {k: new[k] for k in ("add", "remove") if k in new}
-    if not all(isinstance(v, list) and all(isinstance(x, str) for x in v) for v in kept.values()):
+    if not all(isinstance(v, list) and all(isinstance(x, str) or k == "add" and isinstance(x, dict) and isinstance(x.get("path"), str) for x in v)
+               for k, v in kept.items()):
         raise ValueError("bad settings")
     if "add" in kept:
-        kept["add"] = clean_folders(kept["add"])
-        usual = found_places()
-        for p in kept["add"]:
-            if any(p == q or q in p.parents for q in usual):
-                raise ValueError(f"already measured: {short(p)}")
-            if any(p == q or q in p.parents or p in q.parents for q in projects):
-                raise ValueError(f"overlaps a projects folder: {short(p)}")
+        l, rows = lists(), {}
+        usual, kinds = find(l), {v["id"] for v in l["kinds"]["values"]}
+        for x in map(by_hand, kept["add"]):
+            if x["kind"] not in {None, *kinds}:
+                raise ValueError("bad settings")
+            for p in clean_folders([x["path"]]):
+                if any(p == q or q in p.parents for q in usual):
+                    raise ValueError(f"already measured: {short(p)}")
+                if any(p == q or q in p.parents or p in q.parents for q in projects):
+                    raise ValueError(f"overlaps a projects folder: {short(p)}")
+                rows[short(p)] = {**x, "path": short(p)}
+        kept["add"] = list(rows.values())
     if "remove" in kept:  # a place that is gone from the disk may stay in this list
-        kept["remove"] = [Path(HOME / x[2:] if x.startswith("~/") else x) for x in kept["remove"]]
-        for p in kept["remove"]:
+        kept["remove"] = [short(Path(HOME / x[2:] if x.startswith("~/") else x)) for x in dict.fromkeys(kept["remove"])]
+        for p in map(full, kept["remove"]):
             if not p.is_absolute() or ".." in p.parts or p == HOME or p in HOME.parents:
                 raise ValueError(f"no such folder: {p}")
     try:
@@ -229,7 +268,7 @@ def save_config(new):
     except FileNotFoundError:
         c = {}
     c.update(projects=[short(p) for p in projects], exclude=[short(p) for p in clean_folders(new["exclude"])], at=new["at"])
-    c.update({f"{k}_places": list(dict.fromkeys(short(p) for p in v)) for k, v in kept.items()})
+    c.update({f"{k}_places": v for k, v in kept.items()})
     CONFIG.parent.mkdir(parents=True, exist_ok=True)
     tmp = CONFIG.with_suffix(".tmp")
     tmp.write_text(json.dumps(c, ensure_ascii=False, indent=2) + "\n")
@@ -259,38 +298,22 @@ def expand(pattern):
         return []
 
 
-def pattern(x):  # a place is measured item by item, unless its only path is "." (the whole folder)
-    return x["path"].rstrip("/") + "/*" if any(y["path"] != "." for y in x.get("paths", [])) else x["path"]
+def find(l, add=()):
+    """{path: what the list says of it}, for every declared path that is on the disk now, and the added ones.
+    A path may be inside another; it is then counted by itself, and not in the outer one."""
+    rows = [x for x in declared(l) if "DEVRUN_HOME" not in os.environ or x["path"].startswith("~/")]  # the tests stay in their own home
+    out = {}
+    for x in sorted(rows, key=lambda x: "*" not in x["path"]):  # a path written in full wins over one with *
+        out.update({p: x for p in expand(x["path"]) if p.exists() and not p.is_symlink()})
+    for x in add:
+        if x["path"].is_dir() and x["path"] not in out:
+            out[x["path"]] = {**x, "path": short(x["path"]), "added": True, "whole": True}
+    return out
 
 
-def declared(l):
-    return [x for k in l["fixed"]["kinds"] for x in k["places"]]
-
-
-def found_places():
-    """Every place the lists find, none inside another. A folder whose content is listed one by one
-    ("paths", or a path that ends in /*) is not a place itself."""
-    l = lists()
-    patterns = [pattern(x) for x in declared(l) + l["rest"]["places"]]
-    if "DEVRUN_HOME" in os.environ:  # the tests look only inside their own home folder
-        patterns = [p for p in patterns if p.startswith("~/")]
-    apart = {full(p).parent for p in patterns if p.endswith("/*")}
-    skip = {full(x["path"]) for x in l["rest"]["skip"]}
-    out = {p for x in patterns for p in expand(x)}
-    out = {p for p in out if p not in apart and not skip & {p, *p.parents} and p.exists() and not p.is_symlink()}
-    return sorted(p for p in out if not any(q in out for q in p.parents))
-
-
-def places(conf):
-    """What is measured: the places found, without the removed ones, and the added ones."""
-    usual = found_places()
-    gone = lambda p: any(p == q or q in p.parents for q in conf["remove"])
-    return [p for p in usual if not gone(p)] + added(conf, usual)
-
-
-def added(conf, usual):
-    """The places added by hand that exist and that no other place already counts."""
-    return [p for p in conf["add"] if p.is_dir() and not any(p == q or q in p.parents for q in usual)]
+def places(conf, found):
+    """What is measured: the paths found, without the removed ones and what is in them."""
+    return [p for p in sorted(found) if not any(p == q or q in p.parents for q in conf["remove"])]
 
 
 def build_dirs(conf):
@@ -302,9 +325,9 @@ def build_dirs(conf):
                 dirs[:] = []
                 continue
             for n in dirs:
-                if n in names and not os.path.islink(os.path.join(d, n)):
+                if build_name(f"{d}/{n}", names) and not os.path.islink(os.path.join(d, n)):
                     yield root, Path(d) / n
-            dirs[:] = [n for n in dirs if n not in names and n not in closed]
+            dirs[:] = [n for n in dirs if n not in closed and not build_name(f"{d}/{n}", names)]
 
 
 def project(root, p, worktrees):
@@ -321,16 +344,12 @@ def short(p):
     return "~" + str(p)[len(str(HOME)):] if str(p).startswith(f"{HOME}/") else str(p)
 
 
-def kinds():
-    """[(kind, what its places look like)], in the order of the list; the first match wins."""
-    one = lambda p: re.escape(short(full(p[:-2] if p.endswith("/*") else p.rstrip("/")))).replace(r"\*", "[^/]*")
-    return [(k["id"], re.compile(f"(?:{'|'.join(one(pattern(x)) for x in k['places'])})(?:/|$)")) for k in lists()["fixed"]["kinds"] if k["places"]]
-
-
-def group(path, by_hand=(), known=None):
-    if path in by_hand:
-        return "added"
-    return next((g for g, r in known or kinds() if r.match(path)), "other")
+def lookup(rows):
+    """A function from a path to the declaration that holds it, the nearest one; None when nothing does.
+    By name only, so it also works for a path in an old measurement that is gone from the disk."""
+    one = lambda p: re.compile(re.escape(short(full(p.rstrip("/")))).replace(r"\*", "[^/]*") + "(?:/|$)")
+    near = sorted(((p.count("/"), "*" not in p, one(p), x) for x in rows for p in [x["path"].rstrip("/")]), key=lambda t: t[:2], reverse=True)
+    return lambda path: next((x for _, _, r, x in near if r.match(path)), None)
 
 
 def du(p):
@@ -373,26 +392,22 @@ def label(reader, place, name, projects):
 
 
 def sample():
-    conf = config()
-    ps, bs = places(conf), list(build_dirs(conf))
-    usual = found_places()
-    hand = added(conf, usual)
-    inner = [p for p in usual if p not in ps and any(q in p.parents for q in hand)]  # removed, inside an added one
+    conf, l = config(), lists()
+    found, bs = find(l, conf["add"]), list(build_dirs(conf))
+    ps = places(conf, found)
+    alone = [p for p in found if p not in ps and any(q in p.parents for q in ps)]  # removed, inside one that is measured
     with ThreadPoolExecutor(6) as pool:
-        sizes = list(pool.map(du, ps + [b for _, b in bs] + inner))
-    size_of = {p: n or 0 for p, (n, _) in list(zip(ps, sizes)) + list(zip(inner, sizes[len(ps) + len(bs):]))}
-    for i, p in enumerate(ps):  # an added place does not count again the places inside it
-        n, sub = sizes[i]
-        if p in hand and n is not None:
-            for q in (q for q in size_of if p in q.parents):
-                n -= size_of[q]
-                k = q.relative_to(p).parts[0]
-                if k in sub:
-                    sub[k] -= size_of[q]
-            sizes[i] = max(n, 0), sub
-    l = lists()
+        sizes = list(pool.map(du, ps + [b for _, b in bs] + alone))
+    raw = {p: n or 0 for p, (n, _) in list(zip(ps, sizes)) + list(zip(alone, sizes[len(ps) + len(bs):]))}
+    at = {p: i for i, p in enumerate(ps)}
+    for q in raw:  # a path inside another is not counted again in the outer one, nor in its part
+        p = next((p for p in q.parents if p in raw), None)
+        if p in at and sizes[at[p]][0] is not None:
+            n, sub = sizes[at[p]]
+            k = q.relative_to(p).parts[0]
+            sizes[at[p]] = max(n - raw[q], 0), {**sub, k: sub[k] - raw[q]} if k in sub else sub
     worktrees = [Path(w).parts for w in l["projects"]["worktrees"]]
-    readers = {f"{x['path']}/{y['path']}": y["item_names"] for x in declared(l) for y in x.get("paths", []) if "item_names" in y}
+    names, by_name = build_names(l), {}
     projects, folders = {}, set()
     missed = [short(p) for p, (n, _) in zip(ps + [b for _, b in bs], sizes) if n is None]
     for (root, p), (n, _) in zip(bs, sizes[len(ps):]):
@@ -400,6 +415,7 @@ def sample():
         folders.add(name)
         row = projects.setdefault(short(name), {"bytes": 0, "worktrees": 0, "count": 0, "parts": {}})
         row["bytes"] += n or 0
+        by_name[build_name(p, names)] = by_name.get(build_name(p, names), 0) + (n or 0)
         row["count"] += 1
         row["worktrees"] += (n or 0) if wt else 0
         if n and n >= SMALL:
@@ -409,23 +425,22 @@ def sample():
         big = {k: v for k, v in sub.items() if v >= PART}
         if big:
             parts[short(p)] = big
-            named = {k: label(readers.get(short(p)), p, k, folders) for k in big}
+            named = {k: label(found[p].get("item_names"), p, k, folders) for k in big}
             labels.update({f"{short(p)}/{k}": v for k, v in named.items() if v != k})
     st = os.statvfs(HOME)
     return {"date": date.today().isoformat(), "time": time.strftime("%H:%M"),
             "free": st.f_bavail * st.f_frsize, "disk": st.f_blocks * st.f_frsize,
             "places": {short(p): n for p, (n, _) in zip(ps, sizes) if n and n >= SMALL}, "parts": parts, "labels": labels,
-            "projects": {k: v for k, v in projects.items() if v["bytes"] >= SMALL}, "unmeasured": missed,
+            "projects": {k: v for k, v in projects.items() if v["bytes"] >= SMALL}, "build": by_name, "unmeasured": missed,
             "roots": sorted(short(p) for p in conf["projects"]), "left_out": sorted(short(p) for p in conf["exclude"]),
-            "lists": marks(), "added": sorted(short(p) for p in hand), "removed": sorted(short(p) for p in conf["remove"])}
+            "lists": marks(l), "added": sorted(short(p) for p in found if found[p].get("added")), "removed": sorted(short(p) for p in conf["remove"])}
 
 
-def marks():
+def marks(l):
     """A mark for each list, so the page knows when two measurements did not look for the same things."""
-    l = lists()
     mark = lambda x: crc32(json.dumps(x).encode())
     return {"projects": mark([sorted(build_names(l)), l["projects"]["do_not_enter"]]),
-            "places": mark([[pattern(x) for x in rows] for rows in (declared(l), l["rest"]["places"], l["rest"]["skip"])])}
+            "places": mark(sorted(x["path"] for x in declared(l)))}
 
 
 def history():
@@ -448,14 +463,16 @@ def measure():
 
 # ---- the page's data
 
-def totals(s, known=None):
-    t = {"projects": sum(v["bytes"] for v in s["projects"].values())}
-    for p, n in s["places"].items():
-        g = group(p, s.get("added", ()), known)
-        t[g] = t.get(g, 0) + n
-    if s.get("added"):
-        t.setdefault("added", 0)
-    return t
+def totals(s, l, where):
+    """({category: bytes}, {kind: {category: bytes}}). What no list declares any more is in neither."""
+    kind = {b["name"]: b["kind"] for b in l["projects"]["build_folders"]}
+    rows = [("projects", kind.get(k), n) for k, n in s.get("build", {}).items()]
+    rows += [("outputs", x["kind"], n) for p, n in s["places"].items() for x in [where(p)] if x]
+    kinds = {}
+    for c, k, n in rows:
+        of = kinds.setdefault(k or "", {})
+        of[c] = of.get(c, 0) + n
+    return {"projects": sum(v["bytes"] for v in s["projects"].values()), "outputs": sum(n for c, _, n in rows if c == "outputs")}, kinds
 
 
 def runs(limit=30):
@@ -471,37 +488,29 @@ def runs(limit=30):
     return out
 
 
-def covers():
-    """What is looked at, for the page: the lists, and every place they find right now."""
-    c, l, known = config(), lists(), kinds()
-    found = {}
-    hand = [short(p) for p in c["add"]]
-    says = lambda x: {k: x[k] for k in ("name", "description", "if_deleted") if k in x}
-    about = {short(p): {"description": x["name"]} for x in l["rest"]["places"] for p in expand(x["path"])}  # which wide place found it
-    for x in declared(l):  # which place holds it, and what the list says of it
-        about.update({short(p): {"place": x["path"]} for p in expand(pattern(x))})
-        for y in x["paths"]:
-            whole = y["path"] == "."
-            for p in expand(x["path"] if whole else f"{x['path']}/{y['path']}"):
-                about[short(p)] = {**(says(x) if whole else {}), **says(y), "place": x["path"], "whole": whole}
-    for p in sorted(places(c)):
-        found.setdefault(group(short(p), hand, known), []).append({"path": short(p), "dir": p.is_dir(), **about.get(short(p), {})})
-    return {"projects": [short(p) for p in c["projects"]], "exclude": [short(p) for p in sorted(c["exclude"])],
-            "add": hand, "remove": [short(p) for p in c["remove"]], "build": l["projects"]["build_folders"],
-            "kinds": l["fixed"]["kinds"], "rest": l["rest"], "if_deleted": l["if_deleted"]["values"], "files": {k: short(list_file(k)) for k in LISTS}, "found": found}
+def covers(conf, l):
+    """What is looked at, for the page: the lists, and every declared path that is on the disk now."""
+    found = find(l, conf["add"])
+    says = lambda x: {k: v for k, v in x.items() if k in ("name", "description", "kind", "if_deleted", "place", "whole", "added")}
+    return {"projects": [short(p) for p in conf["projects"]], "exclude": [short(p) for p in sorted(conf["exclude"])],
+            "add": [{**x, "path": short(x["path"])} for x in conf["add"]], "remove": [short(p) for p in conf["remove"]],
+            "category": {c: {"name": l[c]["name"], "about": l[c]["about"]} for c in ("projects", "outputs")},
+            "build": l["projects"]["build_folders"], "outputs": l["outputs"]["places"],
+            **{k: l[k]["values"] for k in ("kinds", "if_deleted", "not_measured")}, "files": {k: short(list_file(k)) for k in LISTS},
+            "found": [{"path": short(p), "dir": p.is_dir(), **says(found[p])} for p in places(conf, found)]}
 
 
 def data(state):
-    hist = history()
-    out = {"measuring": state["measuring"], "error": state["error"], "at": config()["at"], "runs": runs(),
-           "series": [{"date": h["date"], "free": h["free"]} for h in hist], "now": None, "past": {}, "covers": covers(),
+    hist, conf, l = history(), config(), lists()
+    out = {"measuring": state["measuring"], "error": state["error"], "at": conf["at"], "runs": runs(),
+           "series": [{"date": h["date"], "free": h["free"]} for h in hist], "now": None, "past": {}, "covers": covers(conf, l),
            "about": {"url": f"http://127.0.0.1:{port()}/", "folder": short(Path(__file__).resolve().parent),
                      "lists": short(HERE / "places"), "data": short(STORE), "config": short(CONFIG)}}
     if hist:
-        known = kinds()
-        whole = lambda s: dict(s, totals=totals(s, known))
-        now, today = hist[-1], date.fromisoformat(hist[-1]["date"])
-        out["now"] = dict(whole(now), groups={p: group(p, now.get("added", ()), known) for p in now["places"]})
+        where = lookup(declared(l) + [{**x, "path": short(x["path"])} for x in conf["add"]])
+        whole = lambda s: dict(s, **dict(zip(("totals", "kinds"), totals(s, l, where))))
+        now, today = whole(hist[-1]), date.fromisoformat(hist[-1]["date"])
+        out["now"] = dict(now, places={p: n for p, n in now["places"].items() if where(p)})  # not what a list no longer declares
         for days in (1, 7, 30):  # the newest sample that is at least that old
             limit = (today - timedelta(days=days)).isoformat()
             old = next((h for h in reversed(hist) if h["date"] <= limit), None)

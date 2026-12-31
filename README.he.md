@@ -10,7 +10,7 @@
 
 | כלי | מה הוא עושה |
 |---|---|
-| **diskwatch** | רץ ברקע, מודד פעם ביום את המקומות שכלי פיתוח כותבים אליהם, ומציג בדף אחד מה תופס את הדיסק ומה גדל. הוא לא מוחק דבר. |
+| **diskwatch** | רץ ברקע, מודד פעם ביום את מה שהפיתוח משאיר בדיסק ומועמד למחיקה, ומציג בדף אחד מה תופס את הדיסק ומה גדל. הוא לא מוחק דבר. |
 | **devrun** | מריץ בנייה או בדיקה, רושם מה היא השאירה בדיסק, ויכול להסיר בדיוק את זה. |
 
 שום מידע לא יוצא מהמחשב.
@@ -49,57 +49,64 @@ cd devrun
 
 ## איפה diskwatch מחפש
 
-הוא לא סורק את כל המחשב. הוא מחפש בשלושה אזורים.
+רק מה שהפיתוח משאיר **ומועמד למחיקה**, בשתי קטגוריות. הכול מוצהר בקבצים שאפשר לקרוא ולערוך: ראו [הרשימות](#הרשימות). מה שמוצהר נמדד עם כל מה שבתוכו, ומה שלא מוצהר לא נמדד.
 
-כל המקומות כתובים בקבצים שאפשר לקרוא ולערוך: ראו [הרשימות](#הרשימות).
-
-### 1. תיקיות הפרויקטים
+### 1. פרויקטים: מה שנוצר בתוכם
 
 <span dir="ltr">`~/Developer`</span>, <span dir="ltr">`~/Projects`</span>, <span dir="ltr">`~/code`</span> ודומות להן, או התיקיות שבוחרים תחת **הגדרות** בדף. בתוכן, בכל עומק, הוא מחפש תיקיות שנוצרות בבנייה:
 
-| תיקייה | מי יוצר אותה |
-|---|---|
-| <span dir="ltr">`node_modules`</span>, <span dir="ltr">`.next`</span>, <span dir="ltr">`.turbo`</span> | JavaScript |
-| <span dir="ltr">`target`</span> | Rust, Maven |
-| <span dir="ltr">`.build`</span>, <span dir="ltr">`DerivedData`</span>, <span dir="ltr">`Pods`</span> | Swift, Xcode, CocoaPods |
-| <span dir="ltr">`.gradle`</span> | Android, Gradle |
-| <span dir="ltr">`.venv`</span>, <span dir="ltr">`venv`</span> | Python |
-| <span dir="ltr">`build`</span>, <span dir="ltr">`dist`</span>, <span dir="ltr">`out`</span> | כלים רבים |
-
-כל תיקייה כזאת נספרת תחת הפרויקט שלה: התיקייה החיצונית ביותר מעליה שיש בה <span dir="ltr">`.git`</span>. אם אין git, הפרויקט הוא שתי רמות התיקיות הראשונות. worktrees של Claude Code נספרים תחת הפרויקט שלהם, ומוצגים גם בנפרד.
-
-### 2. מקומות קבועים
-
-| סוג | איפה | תיאור |
+| תיקייה | מי יוצר אותה | סוג |
 |---|---|---|
-| Apple | <span dir="ltr">`~/Library/Developer`</span>, <span dir="ltr">`/Library/Developer`</span> | סימולטורים, DerivedData, ארכיונים, קובצי תמיכה במכשירים, Command Line Tools |
-| | <span dir="ltr">`~/Library/Caches/CocoaPods`</span>, <span dir="ltr">`~/Library/Caches/org.swift.swiftpm`</span>, <span dir="ltr">`~/.swiftpm`</span> | חבילות שהורדו |
-| Android | <span dir="ltr">`~/Library/Android`</span>, <span dir="ltr">`~/.android`</span>, <span dir="ltr">`~/.gradle`</span>, <span dir="ltr">`~/.m2`</span> | SDK, אמולטורים, חבילות שהורדו |
-| JavaScript | <span dir="ltr">`~/.npm`</span>, <span dir="ltr">`~/Library/pnpm`</span>, <span dir="ltr">`~/.bun`</span>, <span dir="ltr">`~/.nvm`</span>, <span dir="ltr">`~/.yarn`</span> | חבילות וגרסאות Node |
-| | בתוך <span dir="ltr">`~/Library/Caches`</span>: <span dir="ltr">`ms-playwright`</span>, <span dir="ltr">`pnpm`</span>, <span dir="ltr">`Yarn`</span>, <span dir="ltr">`electron`</span>, <span dir="ltr">`node-gyp`</span> | דפדפני בדיקה, הורדות |
-| Rust | <span dir="ltr">`~/.cargo`</span>, <span dir="ltr">`~/.rustup`</span>, <span dir="ltr">`~/Library/Caches/cargo-xwin`</span> | חבילות וכלי הידור |
-| Python | <span dir="ltr">`~/.pyenv`</span>, <span dir="ltr">`~/.conda`</span>, <span dir="ltr">`~/.local/share/uv`</span>, <span dir="ltr">`~/Library/Caches/pip`</span> | גרסאות Python וחבילות |
-| Homebrew | <span dir="ltr">`/opt/homebrew`</span>, <span dir="ltr">`/usr/local/Cellar`</span>, <span dir="ltr">`~/Library/Caches/Homebrew`</span> | כלים מותקנים, הורדות |
-| קונטיינרים | <span dir="ltr">`~/.colima`</span>, <span dir="ltr">`~/.docker`</span>, <span dir="ltr">`~/.orbstack`</span>, <span dir="ltr">`~/.lima`</span>, וגם <span dir="ltr">`colima`</span> ו-<span dir="ltr">`lima`</span> בתוך <span dir="ltr">`~/Library/Caches`</span> | דיסקים של מכונות וירטואליות ותמונות |
-| Claude | <span dir="ltr">`~/.claude`</span>, <span dir="ltr">`~/.local/share/claude`</span>, <span dir="ltr">`~/Library/Application Support/Claude`</span>, <span dir="ltr">`~/Library/Logs/Claude`</span>, התיקיות שלו בתוך <span dir="ltr">`~/Library/Caches`</span>, <span dir="ltr">`/private/tmp/claude-<user id>`</span> | היסטוריית שיחות, נתוני האפליקציה, קבצים זמניים |
-| כלי AI אחרים | <span dir="ltr">`~/.ollama`</span>, <span dir="ltr">`~/.lmstudio`</span>, <span dir="ltr">`~/.codex`</span>, <span dir="ltr">`~/.gemini`</span>, <span dir="ltr">`~/.antigravity`</span>, <span dir="ltr">`~/.antigravity-ide`</span>, והתיקיות שלהם בתוך <span dir="ltr">`~/Library/Caches`</span> | מודלים, היסטוריה |
+| <span dir="ltr">`node_modules`</span> | npm, pnpm, Yarn, Bun | JavaScript |
+| <span dir="ltr">`.next`</span> | Next.js | JavaScript |
+| <span dir="ltr">`.turbo`</span> | Turborepo | JavaScript |
+| <span dir="ltr">`target`</span> | Rust, Maven | Rust |
+| <span dir="ltr">`.build`</span> | Swift | Apple |
+| <span dir="ltr">`DerivedData`</span> | Xcode | Apple |
+| <span dir="ltr">`Pods`</span> | CocoaPods | Apple |
+| <span dir="ltr">`.gradle`</span> | Gradle | Android |
+| <span dir="ltr">`.venv`</span> | Python | Python |
+| <span dir="ltr">`venv`</span> | Python | Python |
+| <span dir="ltr">`build`</span> | כלים רבים | כללי |
+| <span dir="ltr">`dist`</span> | כלים רבים | כללי |
+| <span dir="ltr">`out`</span> | כלים רבים | כללי |
+| <span dir="ltr">`release`</span> | סקריפטים של הפצה | כללי |
+| <span dir="ltr">`build-device`</span> | xcodebuild | Apple |
+| <span dir="ltr">`build-sim`</span> | xcodebuild | Apple |
+| <span dir="ltr">`gen/apple/Externals`</span> | Tauri | Apple |
+| <span dir="ltr">`.dart_tool`</span> | Dart, Flutter | Dart |
+| <span dir="ltr">`.wrangler`</span> | Cloudflare Wrangler | JavaScript |
 
-### 3. כל השאר, למקרה שכלי לא מופיע ברשימה
+כל תיקייה כזאת נספרת תחת הפרויקט שלה: התיקייה החיצונית ביותר מעליה שיש בה <span dir="ltr">`.git`</span>. אם אין git, הפרויקט הוא שתי רמות התיקיות הראשונות. worktrees של Claude Code נספרים תחת הפרויקט שלהם, ומוצגים גם בנפרד. גם תיקייה בשם כזה שיש בה קוד מקור שלכם תיספר.
 
-לא רשימה של תיקיות נבחרות, אלא **כל** מה שנמצא במקומות האלה, עם כל מה שבתוכו:
+### 2. תוצרי פיתוח: מה שנוצר או ירד מחוץ לפרויקטים
 
-- כל תיקייה נסתרת בתיקיית הבית (<span dir="ltr">`~/.something`</span>), חוץ מהפח
-- <span dir="ltr">`~/.local`</span> ו-<span dir="ltr">`~/.local/share`</span>
-- <span dir="ltr">`~/Library/Caches`</span>
+| סוג | מקום |
+|---|---|
+| Claude | Claude Code (<span dir="ltr">`~/.claude`</span>), אפליקציית Claude (<span dir="ltr">`~/Library/Application Support/Claude`</span>), היומנים של Claude (<span dir="ltr">`~/Library/Logs/Claude`</span>), המטמון של Claude Code (<span dir="ltr">`~/Library/Caches/claude-cli-nodejs`</span>), המטמונים של אפליקציית Claude (<span dir="ltr">`~/Library/Caches/com.anthropic.*`</span>), קבצים זמניים של Claude Code (<span dir="ltr">`/private/tmp/claude-<user id>`</span>) |
+| כלי AI אחרים | המטמון של Codex (<span dir="ltr">`~/Library/Caches/Codex`</span>), המטמון של Antigravity (<span dir="ltr">`~/Library/Caches/com.google.antigravity`</span>), העדכונים של Antigravity (<span dir="ltr">`~/Library/Caches/antigravity-updater`</span>), אפליקציית OpenCode (<span dir="ltr">`~/Library/Application Support/ai.opencode.desktop`</span>), עדכונים של OpenCode (<span dir="ltr">`~/Library/Caches/@opencode*`</span>), אפליקציית Codex (<span dir="ltr">`~/Library/Application Support/Codex`</span>), Codex (<span dir="ltr">`~/.codex`</span>), Gemini CLI (<span dir="ltr">`~/.gemini`</span>), שיחות של Antigravity (<span dir="ltr">`~/.gemini/antigravity`</span>), שיחות של Antigravity IDE (<span dir="ltr">`~/.gemini/antigravity-ide`</span>), שיחות של Antigravity CLI (<span dir="ltr">`~/.gemini/antigravity-cli`</span>) |
+| עורכי קוד | Visual Studio Code (<span dir="ltr">`~/Library/Application Support/Code`</span>), Cursor (<span dir="ltr">`~/Library/Application Support/Cursor`</span>), Antigravity (<span dir="ltr">`~/Library/Application Support/Antigravity`</span>), Antigravity IDE (<span dir="ltr">`~/Library/Application Support/Antigravity IDE`</span>) |
+| Apple | Xcode (<span dir="ltr">`~/Library/Developer/Xcode`</span>), סימולטורים (<span dir="ltr">`~/Library/Developer/CoreSimulator`</span>), כלים אחרים של Apple (<span dir="ltr">`~/Library/Developer`</span>), CocoaPods (<span dir="ltr">`~/Library/Caches/CocoaPods`</span>), Swift Package Manager (<span dir="ltr">`~/Library/Caches/org.swift.swiftpm`</span>), המהדר Clang (<span dir="ltr">`{user_cache}`</span>), Sparkle (<span dir="ltr">`~/Library/Caches/Sparkle_generate_appcast`</span>), מטמוני המערכת של הסימולטורים (<span dir="ltr">`/Library/Developer/CoreSimulator`</span>) |
+| Android | אמולטורים של Android (<span dir="ltr">`~/.android`</span>), Gradle (<span dir="ltr">`~/.gradle`</span>) |
+| JavaScript | npm (<span dir="ltr">`~/.npm`</span>), pnpm (<span dir="ltr">`~/Library/pnpm`</span>), Playwright (<span dir="ltr">`~/Library/Caches/ms-playwright`</span>), המטמון של pnpm (<span dir="ltr">`~/Library/Caches/pnpm`</span>), המטמון של Yarn (<span dir="ltr">`~/Library/Caches/Yarn`</span>), node-gyp (<span dir="ltr">`~/Library/Caches/node-gyp`</span>), Electron (<span dir="ltr">`~/Library/Caches/electron`</span>), pkg (<span dir="ltr">`~/.pkg-cache`</span>), TypeScript (<span dir="ltr">`~/Library/Caches/typescript`</span>), Yarn (<span dir="ltr">`~/.yarn/berry`</span>), Bun (<span dir="ltr">`~/.bun/install`</span>), Expo (<span dir="ltr">`~/.expo`</span>) |
+| Rust | Cargo (<span dir="ltr">`~/.cargo`</span>), cargo-xwin (<span dir="ltr">`~/Library/Caches/cargo-xwin`</span>) |
+| Python | pip (<span dir="ltr">`~/Library/Caches/pip`</span>) |
+| Java | Maven (<span dir="ltr">`~/.m2`</span>) |
+| Go | חבילות Go (<span dir="ltr">`~/go`</span>), מטמון הבנייה של Go (<span dir="ltr">`~/Library/Caches/go-build`</span>), Playwright ל-Go (<span dir="ltr">`~/Library/Caches/ms-playwright-go`</span>) |
+| Dart | הניתוח של Dart (<span dir="ltr">`~/.dartServer`</span>), pub (<span dir="ltr">`~/.pub-cache`</span>) |
+| Homebrew | ההורדות של Homebrew (<span dir="ltr">`~/Library/Caches/Homebrew`</span>) |
+| קונטיינרים | Colima (<span dir="ltr">`~/.colima`</span>), OrbStack (<span dir="ltr">`~/.orbstack`</span>), Lima (<span dir="ltr">`~/.lima`</span>), המטמון של Colima (<span dir="ltr">`~/Library/Caches/colima`</span>), המטמון של Lima (<span dir="ltr">`~/Library/Caches/lima`</span>) |
+| כללי | NuGet (<span dir="ltr">`~/.nuget`</span>), מטמון משותף של כלים (<span dir="ltr">`~/.cache`</span>), מטמונים אחרים (<span dir="ltr">`~/Library/Caches`</span>), PlatformIO (<span dir="ltr">`~/.platformio`</span>) |
 
-תיקייה שהכלי מכיר מופיעה תחת "מקומות קבועים", וכל השאר מופיע כאן, ולכן כלי חדש יופיע לבד. גם המטמונים של אפליקציות רגילות שם. על קישורים לתיקיות אחרות מדלגים. כלי ששומר נתונים במקום אחר, למשל ב-<span dir="ltr">`~/Library/Application Support`</span>, לא יתגלה.
+בחלק מהם יש עבודה שלכם: שיחות, ארכיונים, סימולטורים, מכונות וירטואליות. הדף אומר על כל נתיב מה קורה אם מוחקים אותו.
 
-### איפה הוא לא מחפש
+### מה הוא לא מודד
 
-- מסמכים, תמונות, אפליקציות וקוד המקור.
+- **כלי פיתוח** שהתקנתם: Xcode, SDK, Homebrew, גרסאות Node, מודלים. הם לא מיועדים למחיקה.
+- הגדרות, כניסות לחשבון, מסמכים, תמונות, וקוד המקור עם היסטוריית git שלו.
 - <span dir="ltr">`~/Library/Containers`</span>, שבה אפליקציות מבודדות (גם Docker Desktop) שומרות את הנתונים שלהן.
-- תיקיות שהוצאו תחת **הגדרות**.
-- תיקיות ש-macOS חוסם. הדף מציג כמה תיקיות לא נקראו.
+- כלי חדש שלא מופיע ברשימה. מוסיפים את התיקייה שלו תחת **הגדרות**, או מצהירים עליו בקובץ.
+- תיקיות שהוצאו תחת **הגדרות**, ותיקיות ש-macOS חוסם. הדף מציג כמה לא נקראו.
 
 ## הרשימות
 
@@ -108,20 +115,22 @@ cd devrun
 | קובץ | מה יש בו |
 |---|---|
 | <span dir="ltr">[`places/0-if-deleted.json`](places/0-if-deleted.json)</span> | הערכים ש-<span dir="ltr">`if_deleted`</span> יכול לקבל, ומה כל אחד אומר |
+| <span dir="ltr">[`places/0-kinds.json`](places/0-kinds.json)</span> | הסוגים שנתיב יכול לקבל |
+| <span dir="ltr">[`places/0-not-measured.json`](places/0-not-measured.json)</span> | מה לא נמדד, כפי שמוצג בדף |
 | <span dir="ltr">[`places/1-projects.json`](places/1-projects.json)</span> | איפה מחפשים פרויקטים, ואילו תיקיות בנייה נמדדות בתוכם |
-| <span dir="ltr">[`places/2-fixed.json`](places/2-fixed.json)</span> | הכלים המוכרים, לפי סוג |
-| <span dir="ltr">[`places/3-everything-else.json`](places/3-everything-else.json)</span> | המקומות הרחבים שבהם כלי לא מוכר מתגלה, על מה מדלגים, ומה לא נמדד |
-| <span dir="ltr">[`places/4-devrun.json`](places/4-devrun.json)</span> | עבור devrun: מה מותר לו להסיר, ועל אילו מטמונים הוא רק מדווח |
+| <span dir="ltr">[`places/2-outputs.json`](places/2-outputs.json)</span> | תוצרי פיתוח: המקומות שמחוץ לפרויקטים והנתיבים שלהם |
+| <span dir="ltr">[`places/3-devrun.json`](places/3-devrun.json)</span> | עבור devrun: מה מותר לו להסיר, ועל אילו מטמונים הוא רק מדווח |
 
-### סוג, מקום ונתיב
+### קטגוריה, מקום, נתיב וסוג
 
 | מילה | מה זה | לדוגמה |
 |---|---|---|
-| **סוג** | קבוצה של מקומות | Python |
+| **קטגוריה** | איפה זה נוצר: בתוך הפרויקטים או מחוץ להם. כל קטגוריה היא קובץ | תוצרי פיתוח |
 | **מקום** | כלי או נושא. זה שם, לא תיקייה | pip |
 | **נתיב** | תיקייה או קובץ בדיסק. יש לו גודל, ואפשר למחוק אותו | <span dir="ltr">`~/Library/Caches/pip`</span> |
+| **סוג** | התחום שהנתיב שייך אליו | Python |
 
-לכל מקום יש נתיב אחד או יותר. מה קורה אחרי מחיקה נאמר תמיד על נתיב, ולא על מקום.
+לכל מקום יש נתיב אחד או יותר. הסוג, ומה קורה אחרי מחיקה, נאמרים תמיד על נתיב ולא על מקום.
 
 <div dir="ltr">
 
@@ -131,8 +140,8 @@ cd devrun
   "path": "~/.npm",
   "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
   "paths": [
-    {"name": {"en": "Packages", "he": "חבילות"}, "path": "_cacache", "if_deleted": "downloaded"},
-    {"name": {"en": "Logs", "he": "יומנים"}, "path": "_logs", "if_deleted": "lost"}
+    {"name": {"en": "Packages", "he": "חבילות"}, "path": "_cacache", "kind": "js", "if_deleted": "downloaded"},
+    {"name": {"en": "Logs", "he": "יומנים"}, "path": "_logs", "kind": "js", "if_deleted": "lost"}
   ]
 },
 {
@@ -140,7 +149,7 @@ cd devrun
   "path": "~/Library/Caches/pip",
   "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
   "paths": [
-    {"path": ".", "if_deleted": "downloaded"}
+    {"path": ".", "kind": "python", "if_deleted": "downloaded"}
   ]
 }
 ```
@@ -158,31 +167,32 @@ cd devrun
 
 - <span dir="ltr">`path`</span>: שם אחד, מתחת ל-<span dir="ltr">`path`</span> של המקום. <span dir="ltr">`.`</span> פירושו התיקייה הזאת עצמה, ואז הוא היחיד ברשימה.
 - <span dir="ltr">`name`</span> ו-<span dir="ltr">`description`</span>: השם הוא חובה, חוץ מאשר ב-<span dir="ltr">`.`</span>.
+- <span dir="ltr">`kind`</span>: ערך <span dir="ltr">`id`</span> מתוך <span dir="ltr">`0-kinds.json`</span>.
 - <span dir="ltr">`if_deleted`</span>: רשות, מה קורה אם מוחקים אותו בעצמכם: <span dir="ltr">`rebuilt`</span> (נבנה מחדש), <span dir="ltr">`downloaded`</span> (יורד שוב), <span dir="ltr">`reinstall`</span> (צריך להתקין שוב), <span dir="ltr">`partly`</span> (חלק אובד) או <span dir="ltr">`lost`</span> (אובד). בלי השדה הדף כותב "לא ידוע". זה מידע בלבד: diskwatch לא מוחק דבר, ו-devrun לא משתמש בשדה.
 - <span dir="ltr">`item_names`</span>: רשות, מציג שמות קריאים למה שיש בה: <span dir="ltr">`xcode-projects`</span>, <span dir="ltr">`simulators`</span> או <span dir="ltr">`claude-projects`</span>.
 
 ובאופן כללי:
 
-- טקסט יכול להיות פשוט, או באנגלית ובעברית כמו בדוגמה. בתיקיית בנייה יש <span dir="ltr">`made_by`</span> במקום <span dir="ltr">`path`</span>.
-- הנתיבים של מקום נמדדים אחד אחד. מה שנמצא שם ולא נרשם מופיע תחת "כל השאר", כך ששום דבר לא נעלם מהסכום.
-- למקומות הרחבים שבקובץ <span dir="ltr">`3-everything-else.json`</span> אין <span dir="ltr">`paths`</span>: כל מה שנמצא שם מוצג.
-- הסוג הוא הקבוצה שהמקום רשום בה. אפשר להוסיף קבוצה, עם <span dir="ltr">`id`</span> ו-<span dir="ltr">`name`</span>. מה שלא רשום באף קבוצה מופיע תחת "כל השאר".
-- <span dir="ltr">`*`</span> מותר רק בחלק האחרון של הנתיב. <span dir="ltr">`/`</span> בסוף (<span dir="ltr">`~/.*/`</span>) פירושו תיקיות בלבד, ו-<span dir="ltr">`{uid}`</span> הוא מספר המשתמש במחשב.
-- מקום שנמצא בתוך מקום אחר נספר פעם אחת, עם החיצוני.
+- טקסט יכול להיות פשוט, או באנגלית ובעברית כמו בדוגמה.
+- לתיקיית בנייה בקובץ <span dir="ltr">`1-projects.json`</span> יש <span dir="ltr">`made_by`</span> במקום <span dir="ltr">`path`</span>. השם שלה יכול להיות גם סוף של נתיב: <span dir="ltr">`gen/apple/Externals`</span>.
+- מצהירים רק על מה שמועמד למחיקה: המטמון של כלי, ולא הכלי או ההגדרות שלו.
+- נתיב נמדד עם כל מה שבתוכו. אם גם נתיב שבתוכו מוצהר, הוא נספר בפני עצמו, ולא פעמיים.
+- <span dir="ltr">`*`</span> מותר רק בחלק האחרון של הנתיב. <span dir="ltr">`{uid}`</span> הוא מספר המשתמש במחשב, ו-<span dir="ltr">`{user_cache}`</span> היא התיקייה ש-macOS נותן לכל משתמש למטמונים. על קישורים מדלגים.
 
 **כדי לשנות**, מעתיקים את הקובץ לתיקייה <span dir="ltr">`~/.config/devrun/places/`</span> ועורכים את העותק. הוא נקרא במקום המקור, ולכן <span dir="ltr">`git pull`</span> לא נוגע בו, אבל גם תוספות עתידיות במקור לא יגיעו אליו. השינוי מופיע בדף ברענון הבא, ונספר מהמדידה הבאה. אם יש טעות בקובץ, הדף מציג אותה עם שם הקובץ, ולא נמדד דבר עד שמתקנים.
 
-**זהירות עם <span dir="ltr">`4-devrun.json`</span>**: הפקודה <span dir="ltr">`devrun clean`</span> מוחקת את מה שהרצה יצרה במקומות שתחת <span dir="ltr">`removable`</span>, ואת תיקיות הבנייה שהיא יצרה ו-git מתעלם מהן. מקום תחת <span dir="ltr">`removable`</span> חייב להיות בתוך <span dir="ltr">`~/Library`</span> או בתיקייה נסתרת.
+**זהירות עם <span dir="ltr">`3-devrun.json`</span>**: הפקודה <span dir="ltr">`devrun clean`</span> מוחקת את מה שהרצה יצרה במקומות שתחת <span dir="ltr">`removable`</span>, ואת תיקיות הבנייה שהיא יצרה ו-git מתעלם מהן. מקום תחת <span dir="ltr">`removable`</span> חייב להיות בתוך <span dir="ltr">`~/Library`</span> או בתיקייה נסתרת.
 
-כדי להוסיף או להסיר מקום אחד, מספיק להשתמש בהגדרות.
+התיקייה <span dir="ltr">`release`</span> רשומה שם תחת <span dir="ltr">`never_remove`</span>: היא נמדדת, ו-devrun לעולם לא מסיר אותה.
+
+כדי להוסיף או להסיר נתיב אחד, מספיק להשתמש בהגדרות.
 
 ## איך קוראים את הדף
 
-בדף ארבעה טאבים: סקירה, ואחד לכל אזור מהרשימה למעלה, עם הגודל שלו בכותרת. בראש כל טאב של אזור, "מה נסקר כאן" מפרט איפה הוא מחפש.
+בדף שלושה טאבים: סקירה, ואחד לכל קטגוריה, עם הגודל שלה בכותרת. בסקירה יש גם סכום לכל סוג, מתוך הפרויקטים והתוצרים יחד. בראש כל טאב של קטגוריה, "מה נסקר כאן" מציג את ההצהרות.
 
 - הכלי קורא גדלים, לא את תוכן הקבצים. הקבצים היחידים שהוא פותח הם שני קבצים קטנים, שבהם Xcode רושם את הנתיב של פרויקט ואת השם של סימולטור.
-- הרשימה מציגה מקומות: שם, נתיב ותיאור. לחיצה על מקום פותחת את הנתיבים שלו באותו פורמט, ושם גם מה קורה אם מוחקים כל אחד. פרויקט נפתח באותה צורה, לתיקיות הבנייה שלו.
-- תיקייה שלא רשומה מוצגת בשם שלה, והתיאור אומר באיזה מקום רחב היא נמצאה.
+- הרשימה מציגה מקומות: שם, נתיב ותיאור. לחיצה על מקום פותחת את הנתיבים שלו באותו פורמט, ושם גם הסוג ומה קורה אם מוחקים כל אחד. פרויקט נפתח באותה צורה, לתיקיות הבנייה שלו.
 - גם חלק מהנתיבים נפתחים, למשל DerivedData לפרויקטים שלו והסימולטורים למכשירים.
 - מה שקטן מ-100MB מקובץ בשורה אחת בסוף. מתחת ל-10MB מוצג רק השם.
 - "מה גדל" מופיע אחרי המדידה היומית השנייה.
@@ -193,7 +203,7 @@ cd devrun
 תחת **הגדרות** בדף בוחרים:
 
 - **פרויקטים**: תיקיות הפרויקטים, כמה שרוצים, ותיקיות בתוכן שלא לכלול.
-- **מקומות קבועים**: תיקיות להוסיף, של כלי שלא מופיע ברשימה, ומקומות להסיר מהמדידה. הסרה לא מוחקת דבר מהדיסק. תיקייה שנוספה מופיעה תחת "נוספו ידנית"; מה שכבר נמדד בתוכה נשאר תחת הסוג שלו ולא נספר פעמיים.
+- **תוצרי פיתוח**: תיקיות להוסיף, כל אחת עם הסוג שלה, ונתיבים להסיר מהמדידה. הסרה של נתיב לא מוחקת דבר מהדיסק. מה שכבר מוצהר בתוך תיקייה שנוספה נספר בפני עצמו, ולא פעמיים.
 - **מדידה יומית**: השעה, 03:30 אלא אם משנים. אם המחשב ישן בשעה הזאת, המדידה תרוץ כשיתעורר.
 
 את הפורט משנים רק בקובץ <span dir="ltr">`~/.config/devrun/config.json`</span>; דוגמה נמצאת ב-<span dir="ltr">`config.example.json`</span>. אחרי השינוי מריצים <span dir="ltr">`diskwatch install`</span>.

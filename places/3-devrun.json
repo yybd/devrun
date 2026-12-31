@@ -19,16 +19,14 @@
       "description": {"en": "Cache", "he": "מטמון"}
     },
     {
-      "name": ".dart_tool",
-      "made_by": "Dart, Flutter",
-      "description": {"en": "Build cache", "he": "מטמון בנייה"}
-    },
-    {
       "name": ".swiftpm",
       "made_by": "Swift",
       "description": {"en": "Package settings and cache", "he": "הגדרות ומטמון של חבילות"}
     }
   ],
+
+  "never_remove_note": "Build folders of 1-projects.json that are measured and never removed: they may hold versions you already published.",
+  "never_remove": ["release"],
 
   "removable_note": "Each new item a run creates directly inside these can be removed.",
   "removable": [

@@ -33,17 +33,17 @@ class T(unittest.TestCase):
     def test_the_lists_are_read_from_the_files(self):
         own = self.home / ".config/devrun/places"
         own.mkdir(parents=True)
-        l = json.loads((TOOL.parent / "places/4-devrun.json").read_text())
+        l = json.loads((TOOL.parent / "places/3-devrun.json").read_text())
         l["removable"] = [{"name": "Mine", "path": "~/.mine", "keep": ["stay*"]}]
         (self.home / ".mine").mkdir()
-        (own / "4-devrun.json").write_text(json.dumps(l))
+        (own / "3-devrun.json").write_text(json.dumps(l))
         _, run = self.run_(f"mkdir '{self.home}/.mine/new' '{self.home}/.mine/stay1' '{self.dd}/New-xyz'")
         self.assertEqual([Path(x["path"]).name for x in run["items"]], ["new"])
         for path in ("~/Documents", "~/Library", "/tmp/x", "~/.mine/*"):
             l["removable"][0]["path"] = path
-            (own / "4-devrun.json").write_text(json.dumps(l))
+            (own / "3-devrun.json").write_text(json.dumps(l))
             r = self.dr("run", "--", "touch", "ran")
-            self.assertIn("4-devrun.json: removable must be", r.stderr, path)
+            self.assertIn("3-devrun.json: removable must be", r.stderr, path)
             self.assertFalse((self.repo / "ran").exists())
 
     def test_records_and_removes_only_what_is_new(self):

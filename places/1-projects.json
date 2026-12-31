@@ -1,5 +1,6 @@
 {
-  "about": "Where projects are looked for, and which folders inside them are measured, at any depth.",
+  "name": {"en": "Projects", "he": "פרויקטים"},
+  "about": {"en": "What was created inside your projects folders: build folders, at any depth. Not the source code.", "he": "מה שנוצר בתוך תיקיות הפרויקטים: תיקיות בנייה, בכל עומק. לא קוד המקור."},
 
   "look_in": [
     "~/Developer",
@@ -16,78 +17,132 @@
   "build_folders": [
     {
       "name": "node_modules",
+      "kind": "js",
       "made_by": "npm, pnpm, Yarn, Bun",
       "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
       "if_deleted": "downloaded"
     },
     {
       "name": ".next",
+      "kind": "js",
       "made_by": "Next.js",
       "description": {"en": "Build output and cache", "he": "תוצרי בנייה ומטמון"},
       "if_deleted": "rebuilt"
     },
     {
       "name": ".turbo",
+      "kind": "js",
       "made_by": "Turborepo",
       "description": {"en": "Build cache", "he": "מטמון בנייה"},
       "if_deleted": "rebuilt"
     },
     {
       "name": "target",
+      "kind": "rust",
       "made_by": "Rust, Maven",
       "description": {"en": "Compiled code", "he": "קוד מהודר"},
       "if_deleted": "rebuilt"
     },
     {
       "name": ".build",
+      "kind": "apple",
       "made_by": "Swift",
       "description": {"en": "Compiled code and packages", "he": "קוד מהודר וחבילות"},
       "if_deleted": "rebuilt"
     },
     {
       "name": "DerivedData",
+      "kind": "apple",
       "made_by": "Xcode",
       "description": {"en": "Compiled code and indexes", "he": "קוד מהודר ואינדקסים"},
       "if_deleted": "rebuilt"
     },
     {
       "name": "Pods",
+      "kind": "apple",
       "made_by": "CocoaPods",
       "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
       "if_deleted": "downloaded"
     },
     {
       "name": ".gradle",
+      "kind": "android",
       "made_by": "Gradle",
       "description": {"en": "Build cache", "he": "מטמון בנייה"},
       "if_deleted": "rebuilt"
     },
     {
       "name": ".venv",
+      "kind": "python",
       "made_by": "Python",
       "description": {"en": "Virtual environment with its packages", "he": "סביבה וירטואלית והחבילות שלה"},
       "if_deleted": "reinstall"
     },
     {
       "name": "venv",
+      "kind": "python",
       "made_by": "Python",
       "description": {"en": "Virtual environment with its packages", "he": "סביבה וירטואלית והחבילות שלה"},
       "if_deleted": "reinstall"
     },
     {
       "name": "build",
+      "kind": "general",
       "made_by": {"en": "Many tools", "he": "כלים רבים"},
       "description": {"en": "Build output", "he": "תוצרי בנייה"}
     },
     {
       "name": "dist",
+      "kind": "general",
       "made_by": {"en": "Many tools", "he": "כלים רבים"},
       "description": {"en": "Build output", "he": "תוצרי בנייה"}
     },
     {
       "name": "out",
+      "kind": "general",
       "made_by": {"en": "Many tools", "he": "כלים רבים"},
       "description": {"en": "Build output", "he": "תוצרי בנייה"}
+    },
+    {
+      "name": "release",
+      "kind": "general",
+      "made_by": {"en": "Release scripts", "he": "סקריפטים של הפצה"},
+      "description": {"en": "Versions prepared for release", "he": "גרסאות שהוכנו להפצה"}
+    },
+    {
+      "name": "build-device",
+      "kind": "apple",
+      "made_by": "xcodebuild",
+      "description": {"en": "Compiled code for a device", "he": "קוד מהודר למכשיר"},
+      "if_deleted": "rebuilt"
+    },
+    {
+      "name": "build-sim",
+      "kind": "apple",
+      "made_by": "xcodebuild",
+      "description": {"en": "Compiled code for the simulator", "he": "קוד מהודר לסימולטור"},
+      "if_deleted": "rebuilt"
+    },
+    {
+      "name": "gen/apple/Externals",
+      "kind": "apple",
+      "made_by": "Tauri",
+      "description": {"en": "Compiled Rust code for iOS", "he": "קוד Rust מהודר ל-iOS"},
+      "if_deleted": "rebuilt"
+    },
+    {
+      "name": ".dart_tool",
+      "kind": "dart",
+      "made_by": "Dart, Flutter",
+      "description": {"en": "Build cache", "he": "מטמון בנייה"},
+      "if_deleted": "rebuilt"
+    },
+    {
+      "name": ".wrangler",
+      "kind": "js",
+      "made_by": "Cloudflare Wrangler",
+      "description": {"en": "Build cache and local databases", "he": "מטמון בנייה ומסדי נתונים מקומיים"},
+      "if_deleted": "partly"
     }
   ],
 

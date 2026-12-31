@@ -1,0 +1,20 @@
+{
+  "about": "The kinds a path can have: the field it belongs to.",
+
+  "values": [
+    {"id": "claude", "name": "Claude"},
+    {"id": "ai", "name": {"en": "Other AI tools", "he": "כלי AI אחרים"}},
+    {"id": "editors", "name": {"en": "Code editors", "he": "עורכי קוד"}},
+    {"id": "apple", "name": "Apple"},
+    {"id": "android", "name": "Android"},
+    {"id": "js", "name": "JavaScript"},
+    {"id": "rust", "name": "Rust"},
+    {"id": "python", "name": "Python"},
+    {"id": "java", "name": "Java"},
+    {"id": "go", "name": "Go"},
+    {"id": "dart", "name": "Dart"},
+    {"id": "homebrew", "name": "Homebrew"},
+    {"id": "containers", "name": {"en": "Containers", "he": "קונטיינרים"}},
+    {"id": "general", "name": {"en": "General", "he": "כללי"}}
+  ]
+}

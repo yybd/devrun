@@ -1,0 +1,32 @@
+{
+  "about": "What is not measured, shown on the page as it is written here. It changes nothing in the measurement.",
+
+  "values": [
+    {
+      "name": {"en": "Your own files", "he": "הקבצים שלך"},
+      "description": {"en": "Documents, photos, applications and source code", "he": "מסמכים, תמונות, אפליקציות וקוד המקור"}
+    },
+    {
+      "name": {"en": "Development tools", "he": "כלי פיתוח"},
+      "description": {"en": "Programs, SDKs, extensions and models you installed, with their settings: they are not meant to be deleted", "he": "תוכנות, SDK, הרחבות ומודלים שהתקנת, עם ההגדרות שלהם: הם לא מיועדים למחיקה"}
+    },
+    {
+      "name": {"en": "History of the source code", "he": "ההיסטוריה של קוד המקור"},
+      "description": {"en": "The .git folder of every project", "he": "התיקייה ‎.git של כל פרויקט"}
+    },
+    {
+      "name": {"en": "Sandboxed apps", "he": "אפליקציות מבודדות"},
+      "path": "~/Library/Containers",
+      "description": {"en": "Their data, Docker Desktop’s too", "he": "הנתונים שלהן, גם של Docker Desktop"}
+    },
+    {
+      "name": {"en": "Other apps’ data", "he": "נתונים של אפליקציות אחרות"},
+      "path": "~/Library/Application Support",
+      "description": {"en": "Only the declared caches and sessions are measured there", "he": "נמדדים שם רק המטמונים והשיחות שמוצהרים"}
+    },
+    {
+      "name": {"en": "Protected folders", "he": "תיקיות מוגנות"},
+      "description": {"en": "What macOS does not allow to read", "he": "מה ש-macOS לא מאפשר לקרוא"}
+    }
+  ]
+}
