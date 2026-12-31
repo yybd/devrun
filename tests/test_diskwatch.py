@@ -125,11 +125,11 @@ class T(unittest.TestCase):
         text = (ROOT / "README.md").read_text()
         for n in d.BUILD:
             self.assertIn(f"`{n}`", text)
-        for _, prefixes in d.GROUPS:
+        for g, prefixes in d.GROUPS:
             for p in prefixes:
-                last = p.rstrip(".").split("/")[-1]
-                if last not in ("Codex", "antigravity-updater", "antigravity", "claude-cli-nodejs", "com.anthropic"):  # "their folders in Caches"
-                    self.assertIn(last, text, p)
+                if g in ("claude", "ai") and p.startswith("Library/Caches/"):
+                    continue  # the README says "its folders in ~/Library/Caches"
+                self.assertTrue(p.split("/")[-1] in text, f"{p} is missing from the README")
 
     def test_due(self):
         import diskwatch as d
