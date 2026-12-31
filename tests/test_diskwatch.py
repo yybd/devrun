@@ -102,6 +102,11 @@ class T(unittest.TestCase):
                     with e:
                         return e.code, b""
             self.assertEqual(ask("/")[0], 200)
+            page = ask("/")[1].decode()
+            icons = [i["src"] for i in json.loads(ask("/manifest.json")[1])["icons"]]
+            for path in ["/manifest.json", *icons]:
+                self.assertEqual(ask(path)[0], 200, path)
+                self.assertIn(f'href="{path}"', page)
             d = json.loads(ask("/data")[1])
             self.assertEqual(d["past"]["7"]["date"], old["date"])
             self.assertIsNone(d["past"]["30"])

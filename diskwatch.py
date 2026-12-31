@@ -414,6 +414,10 @@ class Watch:
             time.sleep(60)
 
 
+FILES = {"/": ("page.html", "text/html"), "/icon.svg": ("icon.svg", "image/svg+xml"),
+         "/icon.png": ("icon.png", "image/png"), "/manifest.json": ("manifest.json", "application/manifest+json")}
+
+
 def handler(watch, port):
     hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
 
@@ -422,7 +426,7 @@ def handler(watch, port):
             self.send_response(code)
             for k, v in (("Content-Type", f"{kind}; charset=utf-8"), ("Content-Length", str(len(body))),
                          ("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff"),
-                         ("Content-Security-Policy", "default-src 'none'; connect-src 'self'; style-src 'unsafe-inline'; "
+                         ("Content-Security-Policy", "default-src 'none'; connect-src 'self'; img-src 'self'; manifest-src 'self'; style-src 'unsafe-inline'; "
                           "script-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'")):
                 self.send_header(k, v)
             self.end_headers()
@@ -437,8 +441,9 @@ def handler(watch, port):
         def do_GET(self):
             if not self.ok_host():
                 return
-            if self.path == "/":
-                self.reply(200, Path(__file__).resolve().with_name("page.html").read_bytes(), "text/html")
+            if self.path in FILES:
+                name, kind = FILES[self.path]
+                self.reply(200, Path(__file__).resolve().with_name(name).read_bytes(), kind)
             elif self.path == "/data":
                 try:
                     self.reply(200, json.dumps(data(watch.state), ensure_ascii=False).encode())

@@ -1,5 +1,7 @@
 *English · [עברית](README.he.md)*
 
+<img src="icon.svg" width="88" height="88" alt="">
+
 # devrun
 
 Two small tools for macOS that answer "what is development doing to my disk?"
@@ -31,6 +33,7 @@ it starts the diskwatch server. Keep the folder you cloned, because the commands
 | To | Run |
 |---|---|
 | Open the page | `diskwatch open` |
+| Keep the page in the Dock | in Safari, **File › Add to Dock**; in Chrome, **⋮ › Cast, save, and share › Install page as app** |
 | Measure now | the button on the page |
 | Update | `git pull && ./install.sh` |
 | Stop it and remove it from login | `diskwatch uninstall` |

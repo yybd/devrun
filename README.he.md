@@ -2,6 +2,8 @@
 
 *[English](README.md) · עברית*
 
+<img src="icon.svg" width="88" height="88" alt="">
+
 # devrun
 
 שני כלים קטנים ל-macOS שעונים על השאלה: מה הפיתוח עושה לדיסק שלי?
@@ -34,6 +36,7 @@ cd devrun
 | כדי | מריצים |
 |---|---|
 | לפתוח את הדף | <span dir="ltr">`diskwatch open`</span> |
+| לשמור את הדף ב-Dock | ב-Safari: <span dir="ltr">**File › Add to Dock**</span>. ב-Chrome: <span dir="ltr">**⋮ › Cast, save, and share › Install page as app**</span> |
 | למדוד עכשיו | הכפתור שבדף |
 | לעדכן | <span dir="ltr">`git pull && ./install.sh`</span> |
 | לעצור ולהסיר מהכניסה למחשב | <span dir="ltr">`diskwatch uninstall`</span> |
