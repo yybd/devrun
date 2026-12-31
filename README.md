@@ -114,9 +114,14 @@ At the top of each kind's tab, "What is measured here" lists where it looks.
 
 ## Settings
 
-Open **Settings** on the page to choose the projects folders (as many as you like), folders to leave
-out, and the hour of the daily measurement (03:30 unless you change it). If the computer slept
-through the hour, it measures on waking.
+Open **Settings** on the page to choose:
+
+- **Projects**: the projects folders, as many as you like, and folders inside them to leave out.
+- **Fixed places**: folders to add, for a tool the list does not know, and places to remove from the
+  measurement. Removing a place deletes nothing from the disk. An added folder is shown under "Added
+  by you"; what is already measured inside it stays under its own kind and is not counted twice.
+- **Daily measurement**: the hour, 03:30 unless you change it. If the computer slept through it, it
+  measures on waking.
 
 The port can be changed only in the file, `~/.config/devrun/config.json`; see `config.example.json`.
 Run `diskwatch install` after changing it.

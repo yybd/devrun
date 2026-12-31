@@ -60,6 +60,7 @@ def config():
                 seen.add((p.stat().st_dev, p.stat().st_ino))
                 roots.append(p)
     return {"projects": roots, "exclude": {os.path.realpath(full(p)) for p in c.get("exclude", [])},
+            "add": [full(p) for p in c.get("add_places", [])], "remove": [full(p) for p in c.get("remove_places", [])],
             "port": int(c.get("port", 7321)), "at": c.get("at", "03:30")}
 
 
@@ -90,11 +91,28 @@ def save_config(new):
     projects = clean_folders(new["projects"])
     if not projects:
         raise ValueError("choose at least one projects folder")
+    kept = {k: new[k] for k in ("add", "remove") if k in new}
+    if not all(isinstance(v, list) and all(isinstance(x, str) for x in v) for v in kept.values()):
+        raise ValueError("bad settings")
+    if "add" in kept:
+        kept["add"] = clean_folders(kept["add"])
+        usual = found_places()
+        for p in kept["add"]:
+            if any(p == q or q in p.parents for q in usual):
+                raise ValueError(f"already measured: {short(p)}")
+            if any(p == q or q in p.parents or p in q.parents for q in projects):
+                raise ValueError(f"overlaps a projects folder: {short(p)}")
+    if "remove" in kept:  # a place that is gone from the disk may stay in this list
+        kept["remove"] = [Path(HOME / x[2:] if x.startswith("~/") else x) for x in kept["remove"]]
+        for p in kept["remove"]:
+            if not p.is_absolute() or ".." in p.parts or p == HOME or p in HOME.parents:
+                raise ValueError(f"no such folder: {p}")
     try:
         c = json.loads(CONFIG.read_text())
     except FileNotFoundError:
         c = {}
     c.update(projects=[short(p) for p in projects], exclude=[short(p) for p in clean_folders(new["exclude"])], at=new["at"])
+    c.update({f"{k}_places": list(dict.fromkeys(short(p) for p in v)) for k, v in kept.items()})
     CONFIG.parent.mkdir(parents=True, exist_ok=True)
     tmp = CONFIG.with_suffix(".tmp")
     tmp.write_text(json.dumps(c, ensure_ascii=False, indent=2) + "\n")
@@ -124,8 +142,8 @@ SPLIT = [".claude", "Library/Application Support/Claude", "Library/Caches", "Lib
 SINGLE = ["Library/pnpm", "Library/Android", "Library/Logs/Claude"]
 
 
-def places():
-    """Every fixed place, none inside another. Hidden folders and caches are listed from the
+def found_places():
+    """Every place that is found by itself, none inside another. Hidden folders and caches are listed from the
     disk, so a tool installed tomorrow shows up by itself."""
     out = [k for s in SPLIT for k in kids(HOME / s)]
     out += [p for p in kids(HOME) if p.name.startswith(".") and p.is_dir()
@@ -136,6 +154,18 @@ def places():
     if "DEVRUN_HOME" not in os.environ:
         out += [Path(p) for p in FIXED]
     return [p for p in out if p.exists() and not p.is_symlink()]
+
+
+def places(conf):
+    """What is measured: the places found, without the removed ones, and the added ones."""
+    usual = found_places()
+    gone = lambda p: any(p == q or q in p.parents for q in conf["remove"])
+    return [p for p in usual if not gone(p)] + added(conf, usual)
+
+
+def added(conf, usual):
+    """The places added by hand that exist and that no other place already counts."""
+    return [p for p in conf["add"] if p.is_dir() and not any(p == q or q in p.parents for q in usual)]
 
 
 def build_dirs(conf):
@@ -164,7 +194,9 @@ def short(p):
     return "~" + str(p)[len(str(HOME)):] if str(p).startswith(f"{HOME}/") else str(p)
 
 
-def group(path):
+def group(path, by_hand=()):
+    if path in by_hand:
+        return "added"
     if path.startswith("/private/tmp/claude-"):
         return "claude"
     if path.startswith("/Library/Developer"):
@@ -216,9 +248,22 @@ def label(place, name, projects):
 
 def sample():
     conf = config()
-    ps, bs = places(), list(build_dirs(conf))
+    ps, bs = places(conf), list(build_dirs(conf))
+    usual = found_places()
+    hand = added(conf, usual)
+    inner = [p for p in usual if p not in ps and any(q in p.parents for q in hand)]  # removed, inside an added one
     with ThreadPoolExecutor(6) as pool:
-        sizes = list(pool.map(du, ps + [b for _, b in bs]))
+        sizes = list(pool.map(du, ps + [b for _, b in bs] + inner))
+    size_of = {p: n or 0 for p, (n, _) in list(zip(ps, sizes)) + list(zip(inner, sizes[len(ps) + len(bs):]))}
+    for i, p in enumerate(ps):  # an added place does not count again the places inside it
+        n, sub = sizes[i]
+        if p in hand and n is not None:
+            for q in (q for q in size_of if p in q.parents):
+                n -= size_of[q]
+                k = q.relative_to(p).parts[0]
+                if k in sub:
+                    sub[k] -= size_of[q]
+            sizes[i] = max(n, 0), sub
     projects, folders = {}, set()
     missed = [short(p) for p, (n, _) in zip(ps + [b for _, b in bs], sizes) if n is None]
     for (root, p), (n, _) in zip(bs, sizes[len(ps):]):
@@ -242,7 +287,8 @@ def sample():
             "free": st.f_bavail * st.f_frsize, "disk": st.f_blocks * st.f_frsize,
             "places": {short(p): n for p, (n, _) in zip(ps, sizes) if n and n >= SMALL}, "parts": parts, "labels": labels,
             "projects": {k: v for k, v in projects.items() if v["bytes"] >= SMALL}, "unmeasured": missed,
-            "roots": sorted(short(p) for p in conf["projects"]), "left_out": sorted(short(p) for p in conf["exclude"])}
+            "roots": sorted(short(p) for p in conf["projects"]), "left_out": sorted(short(p) for p in conf["exclude"]),
+            "added": sorted(short(p) for p in hand), "removed": sorted(short(p) for p in conf["remove"])}
 
 
 def history():
@@ -268,7 +314,10 @@ def measure():
 def totals(s):
     t = {"projects": sum(v["bytes"] for v in s["projects"].values())}
     for p, n in s["places"].items():
-        t[group(p)] = t.get(group(p), 0) + n
+        g = group(p, s.get("added", ()))
+        t[g] = t.get(g, 0) + n
+    if s.get("added"):
+        t.setdefault("added", 0)
     return t
 
 
@@ -289,9 +338,11 @@ def covers():
     """What is looked at, for the page: the rules, and every place they find right now."""
     c = config()
     found = {}
-    for p in sorted(places()):
-        found.setdefault(group(short(p)), []).append({"path": short(p), "dir": p.is_dir()})
+    hand = [short(p) for p in c["add"]]
+    for p in sorted(places(c)):
+        found.setdefault(group(short(p), hand), []).append({"path": short(p), "dir": p.is_dir()})
     return {"projects": [short(p) for p in c["projects"]], "exclude": [short(p) for p in sorted(c["exclude"])],
+            "add": hand, "remove": [short(p) for p in c["remove"]],
             "build": sorted(BUILD),
             "groups": {g: [p if p.startswith("/") else "~/" + p + ("*" if p.endswith(".") else "") for p in ps]
                        + [f for f in FIXED if group(f) == g and f not in ps] for g, ps in GROUPS},
@@ -307,7 +358,7 @@ def data(state):
     if hist:
         full = lambda s: dict(s, totals=totals(s))
         now, today = hist[-1], date.fromisoformat(hist[-1]["date"])
-        out["now"] = dict(full(now), groups={p: group(p) for p in now["places"]})
+        out["now"] = dict(full(now), groups={p: group(p, now.get("added", ())) for p in now["places"]})
         for days in (1, 7, 30):  # the newest sample that is at least that old
             limit = (today - timedelta(days=days)).isoformat()
             old = next((h for h in reversed(hist) if h["date"] <= limit), None)
@@ -416,7 +467,7 @@ def handler(watch, port):
                     before = config()
                     save_config(json.loads(self.rfile.read(size)))
                     after = config()
-                    if any(before[k] != after[k] for k in ("projects", "exclude")):
+                    if any(before[k] != after[k] for k in ("projects", "exclude", "add", "remove")):
                         watch.start(again=True)
                     self.reply(200, b"{}")
                 except (OSError, ValueError) as e:

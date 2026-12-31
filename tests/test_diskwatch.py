@@ -48,6 +48,23 @@ class T(unittest.TestCase):
         self.assertEqual(set(s["projects"]["~/work/app"]["parts"]), {"target", ".claude/worktrees/w/target"})
         self.assertNotIn(str(self.home), json.dumps(s))
 
+    def test_places_added_and_removed_by_hand(self):
+        import diskwatch as d
+        self.put("Library/Application Support/Tool/x", 12)
+        self.put("Library/Application Support/Claude/a/x", 11)
+        self.put("Library/Application Support/Claude/b/x", 13)
+        c = self.home / ".config/devrun/config.json"
+        base = json.loads(c.read_text())
+        c.write_text(json.dumps({**base, "add_places": ["~/Library/Application Support", "~/.newtool", "~/gone"],
+                                 "remove_places": ["~/Library/Application Support/Claude/b", "~/.claude"]}))
+        s = self.go()[-1]
+        self.assertEqual(s["added"], ["~/Library/Application Support"])  # .newtool is measured already
+        self.assertEqual(set(s["places"]), {"~/.newtool", "~/Library/Application Support", "~/Library/Application Support/Claude/a"})
+        self.assertAlmostEqual(s["places"]["~/Library/Application Support"] / 1e6, 12, delta=.5)  # nothing counted twice
+        t = d.totals(s)
+        self.assertAlmostEqual(t["added"] / 1e6, 12, delta=.5)
+        self.assertAlmostEqual(t["claude"] / 1e6, 11, delta=.5)
+
     def test_labels_say_which_project_or_device(self):
         import plistlib
         import diskwatch as d
@@ -116,6 +133,23 @@ class T(unittest.TestCase):
                     break
                 time.sleep(.1)
             self.assertEqual(set(d["now"]["projects"]), {"~/work/app", "~/more/site"})
+
+            self.put("tools/x", 11)
+            ok = dict(projects=["~/work"])
+            for bad in ({"add": ["~/.newtool"]}, {"add": ["~/.claude/projects/a"]}, {"add": ["~/work/app"]}, {"add": ["~/missing"]}, {"add": ["~"]},
+                        {"add": "x"}, {"remove": [3]}, {"remove": ["~/../x"]}, {"remove": ["/"]}, {"remove": ["relative"]}):
+                self.assertEqual(send(**ok, **bad), 400, bad)
+            self.assertEqual(send(**ok, add=["~/tools"], remove=["~/.newtool", "~/.deleted-later"]), 200)
+            self.assertEqual(send(**ok), 200)  # a page that does not send them leaves them as they are
+            c = json.loads((self.home / ".config/devrun/config.json").read_text())
+            self.assertEqual((c["add_places"], c["remove_places"]), (["~/tools"], ["~/.newtool", "~/.deleted-later"]))
+            for _ in range(50):
+                d = json.loads(ask("/data")[1])
+                if not d["measuring"]:
+                    break
+                time.sleep(.1)
+            self.assertEqual(d["now"]["groups"], {"~/tools": "added", "~/.claude/projects": "claude"})
+            self.assertEqual(d["covers"]["found"]["added"], [{"path": "~/tools", "dir": True}])
         finally:
             p.terminate()
             p.wait()
