@@ -120,16 +120,17 @@ class T(unittest.TestCase):
             p.wait()
             p.stdout.close()
 
-    def test_readme_names_every_place(self):
+    def test_both_readmes_name_every_place(self):
         import diskwatch as d
-        text = (ROOT / "README.md").read_text()
-        for n in d.BUILD:
-            self.assertIn(f"`{n}`", text)
-        for g, prefixes in d.GROUPS:
-            for p in prefixes:
-                if g in ("claude", "ai") and p.startswith("Library/Caches/"):
-                    continue  # the README says "its folders in ~/Library/Caches"
-                self.assertTrue(p.split("/")[-1] in text, f"{p} is missing from the README")
+        for name in ("README.md", "README.he.md"):
+            text = (ROOT / name).read_text()
+            for n in d.BUILD:
+                self.assertTrue(f"`{n}`" in text, f"{n} is missing from {name}")
+            for g, prefixes in d.GROUPS:
+                for p in prefixes:
+                    if g in ("claude", "ai") and p.startswith("Library/Caches/"):
+                        continue  # the README says "its folders in ~/Library/Caches"
+                    self.assertTrue(p.split("/")[-1] in text, f"{p} is missing from {name}")
 
     def test_due(self):
         import diskwatch as d

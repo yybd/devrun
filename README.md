@@ -1,3 +1,5 @@
+*English · [עברית](README.he.md)*
+
 # devrun
 
 Two small tools for macOS that answer "what is development doing to my disk?"
