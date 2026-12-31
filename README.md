@@ -102,7 +102,7 @@ that keeps its data elsewhere, such as `~/Library/Application Support`, is not f
 ## Reading the page
 
 The page has four tabs: an overview, and one for each kind of place above, with its size in the title.
-At the bottom of each tab, "What is measured here" lists where it looks.
+At the top of each kind's tab, "What is measured here" lists where it looks.
 
 - It reads sizes, not your files. The only files it opens are the two small ones in which Xcode writes
   a project's path and a simulator's name.
