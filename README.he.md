@@ -107,6 +107,7 @@ cd devrun
 
 | קובץ | מה יש בו |
 |---|---|
+| <span dir="ltr">[`places/0-if-deleted.json`](places/0-if-deleted.json)</span> | הערכים ש-<span dir="ltr">`if_deleted`</span> יכול לקבל, ומה כל אחד אומר |
 | <span dir="ltr">[`places/1-projects.json`](places/1-projects.json)</span> | איפה מחפשים פרויקטים, ואילו תיקיות בנייה נמדדות בתוכם |
 | <span dir="ltr">[`places/2-fixed.json`](places/2-fixed.json)</span> | הכלים המוכרים, לפי סוג |
 | <span dir="ltr">[`places/3-everything-else.json`](places/3-everything-else.json)</span> | המקומות הרחבים שבהם כלי לא מוכר מתגלה, על מה מדלגים, ומה לא נמדד |
@@ -122,7 +123,8 @@ cd devrun
   "path": "~/.npm",
   "what": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
   "inside": [
-    {"name": {"en": "Logs", "he": "יומנים"}, "path": "_logs"}
+    {"name": {"en": "Packages", "he": "חבילות"}, "path": "_cacache", "if_deleted": "downloaded"},
+    {"name": {"en": "Logs", "he": "יומנים"}, "path": "_logs", "if_deleted": "lost"}
   ]
 }
 ```
@@ -131,6 +133,7 @@ cd devrun
 
 - <span dir="ltr">`name`</span> ו-<span dir="ltr">`path`</span> הם חובה. <span dir="ltr">`what`</span> מתאר מה יש שם. טקסט יכול להיות פשוט, או באנגלית ובעברית כמו בדוגמה. בתיקיית בנייה יש <span dir="ltr">`made_by`</span> במקום <span dir="ltr">`path`</span>.
 - <span dir="ltr">`inside`</span> הוא רשות, ונותן שמות לתיקיות שבתוך המקום. לכל אחת <span dir="ltr">`name`</span>, <span dir="ltr">`path`</span> (שם אחד) ו-<span dir="ltr">`what`</span>. המקום נמדד אז פריט אחר פריט, ומה שלא נרשם מופיע תחת "כל השאר", כך ששום דבר לא נעלם מהסכום.
+- <span dir="ltr">`if_deleted`</span> הוא רשות, ואומר מה קורה אם מוחקים את התיקייה בעצמכם: <span dir="ltr">`rebuilt`</span> (נבנה מחדש), <span dir="ltr">`downloaded`</span> (יורד שוב), <span dir="ltr">`reinstall`</span> (צריך להתקין שוב), <span dir="ltr">`partly`</span> (חלק אובד) או <span dir="ltr">`lost`</span> (אובד). בלי השדה הדף כותב "לא ידוע". זה מידע בלבד: diskwatch לא מוחק דבר, ו-devrun לא משתמש בשדה.
 - <span dir="ltr">`item_names`</span>, על תיקייה שבתוך <span dir="ltr">`inside`</span>, מציג שמות קריאים למה שיש בה: <span dir="ltr">`xcode-projects`</span>, <span dir="ltr">`simulators`</span> או <span dir="ltr">`claude-projects`</span>.
 - הסוג (Apple, JavaScript) הוא הקבוצה שהמקום רשום בה. אפשר להוסיף קבוצה, עם <span dir="ltr">`id`</span> ו-<span dir="ltr">`name`</span>. מה שלא רשום באף קבוצה מופיע תחת "כל השאר".
 - <span dir="ltr">`*`</span> מותר רק בחלק האחרון של הנתיב. <span dir="ltr">`/`</span> בסוף (<span dir="ltr">`~/.*/`</span>) פירושו תיקיות בלבד, ו-<span dir="ltr">`{uid}`</span> הוא מספר המשתמש במחשב.
@@ -147,7 +150,7 @@ cd devrun
 בדף ארבעה טאבים: סקירה, ואחד לכל סוג מקומות מהרשימה למעלה, עם הגודל שלו בכותרת. בראש כל טאב של סוג, "מה נסקר כאן" מפרט איפה הוא מחפש.
 
 - הכלי קורא גדלים, לא את תוכן הקבצים. הקבצים היחידים שהוא פותח הם שני קבצים קטנים, שבהם Xcode רושם את הנתיב של פרויקט ואת השם של סימולטור.
-- כל שורה מציגה אותם שלושה דברים, גם אחרי שפותחים אותה: שם, נתיב ומה יש שם. במקום שרשום ברשימות אלה השדות <span dir="ltr">`name`</span>, <span dir="ltr">`path`</span> ו-<span dir="ltr">`what`</span>. תיקייה שלא רשומה מוצגת בשם שלה, ו"מה יש שם" אומר באיזה מקום רחב היא נמצאה.
+- כל שורה מציגה אותם דברים, גם אחרי שפותחים אותה: שם, נתיב, מה יש שם ומה קורה אם מוחקים. במקום שרשום ברשימות אלה השדות <span dir="ltr">`name`</span>, <span dir="ltr">`path`</span>, <span dir="ltr">`what`</span> ו-<span dir="ltr">`if_deleted`</span>. תיקייה שלא רשומה מוצגת בשם שלה, ו"מה יש שם" אומר באיזה מקום רחב היא נמצאה.
 - לחיצה על שורה פותחת את הפירוט: תיקיות הבנייה של פרויקט, או הפרויקט והמכשיר שמאחורי תיקיית DerivedData, סימולטור או היסטוריה של Claude Code.
 - מה שקטן מ-100MB מקובץ בשורה אחת בסוף. מתחת ל-10MB מוצג רק השם.
 - "מה גדל" מופיע אחרי המדידה היומית השנייה.

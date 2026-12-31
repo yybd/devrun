@@ -29,7 +29,7 @@ LABEL = "local.diskwatch"
 SMALL = 10_000_000  # places below this are not stored
 PART = 100_000_000  # nor parts of a place below this
 HERE = Path(__file__).resolve().parent
-LISTS = {"projects": "1-projects.json", "fixed": "2-fixed.json", "rest": "3-everything-else.json",
+LISTS = {"if_deleted": "0-if-deleted.json", "projects": "1-projects.json", "fixed": "2-fixed.json", "rest": "3-everything-else.json",
          "devrun": "4-devrun.json"}
 OWN = CONFIG.parent / "places"  # a file with the same name here is read instead
 
@@ -58,7 +58,14 @@ def read_list(which):
 def lists():
     """Everything diskwatch looks for, from the files in places/. This is the only place it is written; the
     files are read again every time, so an edit needs no restart."""
-    return {which: read_list(which) for which in ("projects", "fixed", "rest")}
+    l = {which: read_list(which) for which in ("if_deleted", "projects", "fixed", "rest")}
+    known = {v["id"] for v in l["if_deleted"]["values"]}
+    for which, rows in (("projects", l["projects"]["build_folders"]), ("fixed", declared(l))):
+        for x in rows:
+            for y in [x, *x.get("inside", [])]:
+                if y.get("if_deleted") not in {None, *known}:
+                    raise ValueError(f"{short(list_file(which))}: if_deleted is not in {LISTS['if_deleted']}: {y['if_deleted']}")
+    return l
 
 
 def check_places(rows):
@@ -129,7 +136,12 @@ def check_devrun(c):
         check_names(x.get("keep", []))
 
 
-CHECK = {"projects": check_projects, "fixed": check_fixed, "rest": check_rest, "devrun": check_devrun}
+def check_if_deleted(c):
+    for v in c["values"]:
+        v["id"], v["name"]
+
+
+CHECK = {"if_deleted": check_if_deleted, "projects": check_projects, "fixed": check_fixed, "rest": check_rest, "devrun": check_devrun}
 
 
 def build_names(l):
@@ -455,7 +467,7 @@ def covers():
     c, l, known = config(), lists(), kinds()
     found = {}
     hand = [short(p) for p in c["add"]]
-    says = lambda x: {k: x[k] for k in ("name", "what") if k in x}
+    says = lambda x: {k: x[k] for k in ("name", "what", "if_deleted") if k in x}
     about = {short(p): {"what": x["name"]} for x in l["rest"]["places"] for p in expand(x["path"])}  # which wide place found it
     about.update({short(p): says(x) for x in declared(l) if not pattern(x).endswith("/*") for p in expand(x["path"])})
     about.update({short(p): says(y) for x in declared(l) for y in x.get("inside", []) for p in expand(f"{x['path']}/{y['path']}")})
@@ -463,7 +475,7 @@ def covers():
         found.setdefault(group(short(p), hand, known), []).append({"path": short(p), "dir": p.is_dir(), **about.get(short(p), {})})
     return {"projects": [short(p) for p in c["projects"]], "exclude": [short(p) for p in sorted(c["exclude"])],
             "add": hand, "remove": [short(p) for p in c["remove"]], "build": l["projects"]["build_folders"],
-            "kinds": l["fixed"]["kinds"], "rest": l["rest"], "files": {k: short(list_file(k)) for k in LISTS}, "found": found}
+            "kinds": l["fixed"]["kinds"], "rest": l["rest"], "if_deleted": l["if_deleted"]["values"], "files": {k: short(list_file(k)) for k in LISTS}, "found": found}
 
 
 def data(state):

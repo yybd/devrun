@@ -13,21 +13,27 @@
           "inside": [
             {"name": {"en": "Conversations", "he": "שיחות"}, "path": "projects",
              "what": {"en": "Conversation history of every project", "he": "היסטוריית השיחות של כל פרויקט"},
+             "if_deleted": "lost",
              "item_names": "claude-projects"},
             {"name": {"en": "File history", "he": "היסטוריית קבצים"}, "path": "file-history",
-             "what": {"en": "Copies of files before they were edited", "he": "עותקים של קבצים לפני עריכה"}},
+             "what": {"en": "Copies of files before they were edited", "he": "עותקים של קבצים לפני עריכה"},
+             "if_deleted": "lost"},
             {"name": {"en": "Plugins", "he": "תוספים"}, "path": "plugins",
-             "what": {"en": "Installed plugins", "he": "תוספים מותקנים"}},
+             "what": {"en": "Installed plugins", "he": "תוספים מותקנים"},
+             "if_deleted": "partly"},
             {"name": {"en": "Skills", "he": "סקילים"}, "path": "skills",
-             "what": {"en": "Your skills", "he": "הסקילים שלך"}},
+             "what": {"en": "Your skills", "he": "הסקילים שלך"},
+             "if_deleted": "lost"},
             {"name": {"en": "Debug logs", "he": "יומני ניפוי"}, "path": "debug",
-             "what": {"en": "Logs", "he": "יומנים"}}
+             "what": {"en": "Logs", "he": "יומנים"},
+             "if_deleted": "lost"}
           ]
         },
         {
           "name": {"en": "Claude Code program", "he": "התוכנה של Claude Code"},
           "path": "~/.local/share/claude",
-          "what": {"en": "Installed versions", "he": "גרסאות מותקנות"}
+          "what": {"en": "Installed versions", "he": "גרסאות מותקנות"},
+          "if_deleted": "reinstall"
         },
         {
           "name": {"en": "Claude desktop app", "he": "אפליקציית Claude"},
@@ -37,13 +43,17 @@
             {"name": {"en": "Virtual machine", "he": "מכונה וירטואלית"}, "path": "vm_bundles",
              "what": {"en": "The disk of the app’s virtual machine", "he": "הדיסק של המכונה הווירטואלית של האפליקציה"}},
             {"name": {"en": "Sessions without a folder", "he": "שיחות בלי תיקייה"}, "path": "scratch-workspaces",
-             "what": {"en": "Files made in sessions that have no project folder", "he": "קבצים שנוצרו בשיחות בלי תיקיית פרויקט"}},
+             "what": {"en": "Files made in sessions that have no project folder", "he": "קבצים שנוצרו בשיחות בלי תיקיית פרויקט"},
+             "if_deleted": "lost"},
             {"name": {"en": "Built-in browser", "he": "הדפדפן המובנה"}, "path": "Partitions",
-             "what": {"en": "Data of sites opened in the app", "he": "נתונים של אתרים שנפתחו באפליקציה"}},
+             "what": {"en": "Data of sites opened in the app", "he": "נתונים של אתרים שנפתחו באפליקציה"},
+             "if_deleted": "lost"},
             {"name": {"en": "Cache", "he": "מטמון"}, "path": "Cache*",
-             "what": {"en": "Rebuilt when needed", "he": "נבנה מחדש לפי הצורך"}},
+             "what": {"en": "Rebuilt when needed", "he": "נבנה מחדש לפי הצורך"},
+             "if_deleted": "rebuilt"},
             {"name": {"en": "Claude Code in the app", "he": "Claude Code שבאפליקציה"}, "path": "claude-code*",
-             "what": {"en": "Installed versions and session records", "he": "גרסאות מותקנות ורישומי שיחות"}},
+             "what": {"en": "Installed versions and session records", "he": "גרסאות מותקנות ורישומי שיחות"},
+             "if_deleted": "partly"},
             {"name": {"en": "Simulator builds", "he": "בניות לסימולטור"}, "path": "simulator-builds",
              "what": {"en": "Apps built for the iOS Simulator", "he": "אפליקציות שנבנו לסימולטור"}}
           ]
@@ -51,22 +61,26 @@
         {
           "name": {"en": "Claude logs", "he": "היומנים של Claude"},
           "path": "~/Library/Logs/Claude",
-          "what": {"en": "Logs", "he": "יומנים"}
+          "what": {"en": "Logs", "he": "יומנים"},
+          "if_deleted": "lost"
         },
         {
           "name": {"en": "Claude Code cache", "he": "המטמון של Claude Code"},
           "path": "~/Library/Caches/claude-cli-nodejs",
-          "what": {"en": "Cache and logs", "he": "מטמון ויומנים"}
+          "what": {"en": "Cache and logs", "he": "מטמון ויומנים"},
+          "if_deleted": "rebuilt"
         },
         {
           "name": {"en": "Claude app caches", "he": "המטמונים של אפליקציית Claude"},
           "path": "~/Library/Caches/com.anthropic.*",
-          "what": {"en": "Caches", "he": "מטמונים"}
+          "what": {"en": "Caches", "he": "מטמונים"},
+          "if_deleted": "rebuilt"
         },
         {
           "name": {"en": "Claude Code temporary files", "he": "קבצים זמניים של Claude Code"},
           "path": "/private/tmp/claude-{uid}",
-          "what": {"en": "Temporary files of sessions", "he": "קבצים זמניים של שיחות"}
+          "what": {"en": "Temporary files of sessions", "he": "קבצים זמניים של שיחות"},
+          "if_deleted": "lost"
         }
       ]
     },
@@ -80,7 +94,8 @@
           "what": {"en": "Models", "he": "מודלים"},
           "inside": [
             {"name": {"en": "Models", "he": "מודלים"}, "path": "models",
-             "what": {"en": "Downloaded models", "he": "מודלים שהורדו"}}
+             "what": {"en": "Downloaded models", "he": "מודלים שהורדו"},
+             "if_deleted": "downloaded"}
           ]
         },
         {
@@ -89,9 +104,11 @@
           "what": {"en": "Models and settings", "he": "מודלים והגדרות"},
           "inside": [
             {"name": {"en": "Models", "he": "מודלים"}, "path": "models",
-             "what": {"en": "Downloaded models", "he": "מודלים שהורדו"}},
+             "what": {"en": "Downloaded models", "he": "מודלים שהורדו"},
+             "if_deleted": "downloaded"},
             {"name": {"en": "Extensions", "he": "הרחבות"}, "path": "extensions",
-             "what": {"en": "Engines that run the models", "he": "המנועים שמריצים את המודלים"}}
+             "what": {"en": "Engines that run the models", "he": "המנועים שמריצים את המודלים"},
+             "if_deleted": "downloaded"}
           ]
         },
         {
@@ -100,40 +117,48 @@
           "what": {"en": "History and settings", "he": "היסטוריה והגדרות"},
           "inside": [
             {"name": "Antigravity", "path": "antigravity*",
-             "what": {"en": "Antigravity’s data", "he": "הנתונים של Antigravity"}},
-            {"name": {"en": "Temporary files", "he": "קבצים זמניים"}, "path": "tmp",
-             "what": {"en": "Temporary files of sessions", "he": "קבצים זמניים של שיחות"}}
+             "what": {"en": "Antigravity’s data", "he": "הנתונים של Antigravity"},
+             "if_deleted": "lost"},
+            {"name": {"en": "Gemini CLI conversations", "he": "שיחות של Gemini CLI"}, "path": "tmp",
+             "what": {"en": "Conversation history and temporary files", "he": "היסטוריית שיחות וקבצים זמניים"},
+             "if_deleted": "lost"}
           ]
         },
         {
           "name": "Antigravity",
           "path": "~/.antigravity",
-          "what": {"en": "Data and extensions", "he": "נתונים והרחבות"}
+          "what": {"en": "Data and extensions", "he": "נתונים והרחבות"},
+          "if_deleted": "partly"
         },
         {
           "name": "Antigravity IDE",
           "path": "~/.antigravity-ide",
-          "what": {"en": "Data and extensions", "he": "נתונים והרחבות"}
+          "what": {"en": "Data and extensions", "he": "נתונים והרחבות"},
+          "if_deleted": "partly"
         },
         {
           "name": "Codex",
           "path": "~/.codex",
-          "what": {"en": "History and settings", "he": "היסטוריה והגדרות"}
+          "what": {"en": "History and settings", "he": "היסטוריה והגדרות"},
+          "if_deleted": "partly"
         },
         {
           "name": {"en": "Codex cache", "he": "המטמון של Codex"},
           "path": "~/Library/Caches/Codex",
-          "what": {"en": "Cache", "he": "מטמון"}
+          "what": {"en": "Cache", "he": "מטמון"},
+          "if_deleted": "rebuilt"
         },
         {
           "name": {"en": "Antigravity cache", "he": "המטמון של Antigravity"},
           "path": "~/Library/Caches/com.google.antigravity",
-          "what": {"en": "Cache", "he": "מטמון"}
+          "what": {"en": "Cache", "he": "מטמון"},
+          "if_deleted": "rebuilt"
         },
         {
           "name": {"en": "Antigravity updates", "he": "העדכונים של Antigravity"},
           "path": "~/Library/Caches/antigravity-updater",
-          "what": {"en": "Downloaded updates", "he": "עדכונים שהורדו"}
+          "what": {"en": "Downloaded updates", "he": "עדכונים שהורדו"},
+          "if_deleted": "downloaded"
         }
       ]
     },
@@ -147,33 +172,39 @@
           "what": {"en": "Virtual machine disks and images", "he": "דיסקים של מכונות וירטואליות ותמונות"},
           "inside": [
             {"name": {"en": "Virtual machines", "he": "מכונות וירטואליות"}, "path": "_lima",
-             "what": {"en": "Their disks, with the images and containers", "he": "הדיסקים שלהן, עם התמונות והקונטיינרים"}}
+             "what": {"en": "Their disks, with the images and containers", "he": "הדיסקים שלהן, עם התמונות והקונטיינרים"},
+             "if_deleted": "lost"}
           ]
         },
         {
           "name": "Docker",
           "path": "~/.docker",
-          "what": {"en": "Settings and tools", "he": "הגדרות וכלים"}
+          "what": {"en": "Settings and tools", "he": "הגדרות וכלים"},
+          "if_deleted": "partly"
         },
         {
           "name": "OrbStack",
           "path": "~/.orbstack",
-          "what": {"en": "Settings and data", "he": "הגדרות ונתונים"}
+          "what": {"en": "Settings and data", "he": "הגדרות ונתונים"},
+          "if_deleted": "lost"
         },
         {
           "name": "Lima",
           "path": "~/.lima",
-          "what": {"en": "Virtual machine disks", "he": "דיסקים של מכונות וירטואליות"}
+          "what": {"en": "Virtual machine disks", "he": "דיסקים של מכונות וירטואליות"},
+          "if_deleted": "lost"
         },
         {
           "name": {"en": "Colima cache", "he": "המטמון של Colima"},
           "path": "~/Library/Caches/colima",
-          "what": {"en": "Downloaded images", "he": "תמונות שהורדו"}
+          "what": {"en": "Downloaded images", "he": "תמונות שהורדו"},
+          "if_deleted": "downloaded"
         },
         {
           "name": {"en": "Lima cache", "he": "המטמון של Lima"},
           "path": "~/Library/Caches/lima",
-          "what": {"en": "Downloaded images", "he": "תמונות שהורדו"}
+          "what": {"en": "Downloaded images", "he": "תמונות שהורדו"},
+          "if_deleted": "downloaded"
         }
       ]
     },
@@ -188,15 +219,20 @@
           "inside": [
             {"name": "DerivedData", "path": "DerivedData",
              "what": {"en": "Compiled code and indexes, by project", "he": "קוד מהודר ואינדקסים, לפי פרויקט"},
+             "if_deleted": "rebuilt",
              "item_names": "xcode-projects"},
             {"name": {"en": "Archives", "he": "ארכיונים"}, "path": "Archives",
-             "what": {"en": "Versions packed for release", "he": "גרסאות שנארזו להפצה"}},
+             "what": {"en": "Versions packed for release", "he": "גרסאות שנארזו להפצה"},
+             "if_deleted": "lost"},
             {"name": {"en": "Device support", "he": "תמיכה במכשירים"}, "path": "* DeviceSupport",
-             "what": {"en": "Files for each system version of a connected device", "he": "קבצים לכל גרסת מערכת של מכשיר שחובר"}},
+             "what": {"en": "Files for each system version of a connected device", "he": "קבצים לכל גרסת מערכת של מכשיר שחובר"},
+             "if_deleted": "rebuilt"},
             {"name": {"en": "Documentation", "he": "תיעוד"}, "path": "Documentation*",
-             "what": {"en": "Downloaded documentation", "he": "תיעוד שהורד"}},
+             "what": {"en": "Downloaded documentation", "he": "תיעוד שהורד"},
+             "if_deleted": "rebuilt"},
             {"name": {"en": "User settings", "he": "הגדרות משתמש"}, "path": "UserData",
-             "what": {"en": "Settings, themes, previews", "he": "הגדרות, ערכות נושא, תצוגות מקדימות"}}
+             "what": {"en": "Settings, themes, previews", "he": "הגדרות, ערכות נושא, תצוגות מקדימות"},
+             "if_deleted": "lost"}
           ]
         },
         {
@@ -206,9 +242,11 @@
           "inside": [
             {"name": {"en": "Devices", "he": "מכשירים"}, "path": "Devices",
              "what": {"en": "Each simulated device with its apps", "he": "כל מכשיר מדומה והאפליקציות שבו"},
+             "if_deleted": "lost",
              "item_names": "simulators"},
             {"name": {"en": "Caches", "he": "מטמונים"}, "path": "Caches",
-             "what": {"en": "Rebuilt when needed", "he": "נבנה מחדש לפי הצורך"}}
+             "what": {"en": "Rebuilt when needed", "he": "נבנה מחדש לפי הצורך"},
+             "if_deleted": "rebuilt"}
           ]
         },
         {
@@ -217,35 +255,42 @@
           "what": {"en": "What else Xcode keeps there", "he": "מה עוד ש-Xcode שומר שם"},
           "inside": [
             {"name": {"en": "Test devices", "he": "מכשירי בדיקה"}, "path": "XCTestDevices",
-             "what": {"en": "Simulators made for parallel tests", "he": "סימולטורים שנוצרו לבדיקות מקבילות"}},
+             "what": {"en": "Simulators made for parallel tests", "he": "סימולטורים שנוצרו לבדיקות מקבילות"},
+             "if_deleted": "rebuilt"},
             {"name": {"en": "Downloads", "he": "הורדות"}, "path": "DVTDownloads",
-             "what": {"en": "What Xcode downloaded", "he": "מה ש-Xcode הוריד"}}
+             "what": {"en": "What Xcode downloaded", "he": "מה ש-Xcode הוריד"},
+             "if_deleted": "downloaded"}
           ]
         },
         {
           "name": {"en": "Simulator systems", "he": "המערכות של הסימולטורים"},
           "path": "/Library/Developer/CoreSimulator",
-          "what": {"en": "Downloaded iOS and other systems", "he": "מערכות iOS ואחרות שהורדו"}
+          "what": {"en": "Downloaded iOS and other systems", "he": "מערכות iOS ואחרות שהורדו"},
+          "if_deleted": "downloaded"
         },
         {
           "name": "Command Line Tools",
           "path": "/Library/Developer/CommandLineTools",
-          "what": {"en": "Compilers and SDKs", "he": "כלי הידור ו-SDK"}
+          "what": {"en": "Compilers and SDKs", "he": "כלי הידור ו-SDK"},
+          "if_deleted": "reinstall"
         },
         {
           "name": "CocoaPods",
           "path": "~/Library/Caches/CocoaPods",
-          "what": {"en": "Downloaded packages", "he": "חבילות שהורדו"}
+          "what": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
+          "if_deleted": "downloaded"
         },
         {
           "name": "Swift Package Manager",
           "path": "~/Library/Caches/org.swift.swiftpm",
-          "what": {"en": "Downloaded packages", "he": "חבילות שהורדו"}
+          "what": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
+          "if_deleted": "downloaded"
         },
         {
           "name": {"en": "Swift Package Manager settings", "he": "ההגדרות של Swift Package Manager"},
           "path": "~/.swiftpm",
-          "what": {"en": "Settings", "he": "הגדרות"}
+          "what": {"en": "Settings", "he": "הגדרות"},
+          "if_deleted": "lost"
         }
       ]
     },
@@ -259,9 +304,11 @@
           "what": {"en": "Emulator disks and settings", "he": "דיסקים של אמולטורים והגדרות"},
           "inside": [
             {"name": {"en": "Emulators", "he": "אמולטורים"}, "path": "avd",
-             "what": {"en": "Each emulator’s disk", "he": "הדיסק של כל אמולטור"}},
+             "what": {"en": "Each emulator’s disk", "he": "הדיסק של כל אמולטור"},
+             "if_deleted": "lost"},
             {"name": {"en": "Cache", "he": "מטמון"}, "path": "cache",
-             "what": {"en": "Rebuilt when needed", "he": "נבנה מחדש לפי הצורך"}}
+             "what": {"en": "Rebuilt when needed", "he": "נבנה מחדש לפי הצורך"},
+             "if_deleted": "rebuilt"}
           ]
         },
         {
@@ -270,7 +317,8 @@
           "what": {"en": "SDK and system images", "he": "SDK ותמונות מערכת"},
           "inside": [
             {"name": "SDK", "path": "sdk",
-             "what": {"en": "Platforms, tools, system images", "he": "פלטפורמות, כלים, תמונות מערכת"}}
+             "what": {"en": "Platforms, tools, system images", "he": "פלטפורמות, כלים, תמונות מערכת"},
+             "if_deleted": "reinstall"}
           ]
         },
         {
@@ -279,11 +327,14 @@
           "what": {"en": "Downloaded packages and build cache", "he": "חבילות שהורדו ומטמון בנייה"},
           "inside": [
             {"name": {"en": "Caches", "he": "מטמונים"}, "path": "caches",
-             "what": {"en": "Downloaded packages and build cache", "he": "חבילות שהורדו ומטמון בנייה"}},
+             "what": {"en": "Downloaded packages and build cache", "he": "חבילות שהורדו ומטמון בנייה"},
+             "if_deleted": "downloaded"},
             {"name": {"en": "Gradle versions", "he": "גרסאות Gradle"}, "path": "wrapper",
-             "what": {"en": "Downloaded versions", "he": "גרסאות שהורדו"}},
+             "what": {"en": "Downloaded versions", "he": "גרסאות שהורדו"},
+             "if_deleted": "downloaded"},
             {"name": {"en": "Background process", "he": "תהליך הרקע"}, "path": "daemon",
-             "what": {"en": "Logs", "he": "יומנים"}}
+             "what": {"en": "Logs", "he": "יומנים"},
+             "if_deleted": "lost"}
           ]
         },
         {
@@ -292,7 +343,8 @@
           "what": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
           "inside": [
             {"name": {"en": "Packages", "he": "חבילות"}, "path": "repository",
-             "what": {"en": "Downloaded packages", "he": "חבילות שהורדו"}}
+             "what": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
+             "if_deleted": "downloaded"}
           ]
         }
       ]
@@ -307,11 +359,14 @@
           "what": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
           "inside": [
             {"name": {"en": "Packages", "he": "חבילות"}, "path": "_cacache",
-             "what": {"en": "Downloaded packages", "he": "חבילות שהורדו"}},
+             "what": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
+             "if_deleted": "downloaded"},
             {"name": "npx", "path": "_npx",
-             "what": {"en": "Programs run with npx", "he": "תוכנות שהורצו עם npx"}},
+             "what": {"en": "Programs run with npx", "he": "תוכנות שהורצו עם npx"},
+             "if_deleted": "downloaded"},
             {"name": {"en": "Logs", "he": "יומנים"}, "path": "_logs",
-             "what": {"en": "Logs", "he": "יומנים"}}
+             "what": {"en": "Logs", "he": "יומנים"},
+             "if_deleted": "lost"}
           ]
         },
         {
@@ -320,9 +375,11 @@
           "what": {"en": "The program and downloaded packages", "he": "התוכנה וחבילות שהורדו"},
           "inside": [
             {"name": {"en": "Packages", "he": "חבילות"}, "path": "install",
-             "what": {"en": "Downloaded packages", "he": "חבילות שהורדו"}},
+             "what": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
+             "if_deleted": "reinstall"},
             {"name": {"en": "The program", "he": "התוכנה"}, "path": "bin",
-             "what": {"en": "Bun itself", "he": "Bun עצמו"}}
+             "what": {"en": "Bun itself", "he": "Bun עצמו"},
+             "if_deleted": "reinstall"}
           ]
         },
         {
@@ -331,13 +388,15 @@
           "what": {"en": "Node versions", "he": "גרסאות Node"},
           "inside": [
             {"name": {"en": "Node versions", "he": "גרסאות Node"}, "path": "versions",
-             "what": {"en": "Installed versions, with their global packages", "he": "גרסאות מותקנות, עם החבילות הגלובליות שלהן"}}
+             "what": {"en": "Installed versions, with their global packages", "he": "גרסאות מותקנות, עם החבילות הגלובליות שלהן"},
+             "if_deleted": "reinstall"}
           ]
         },
         {
           "name": "Yarn",
           "path": "~/.yarn",
-          "what": {"en": "Downloaded packages and settings", "he": "חבילות שהורדו והגדרות"}
+          "what": {"en": "Downloaded packages and settings", "he": "חבילות שהורדו והגדרות"},
+          "if_deleted": "partly"
         },
         {
           "name": "pnpm",
@@ -345,35 +404,42 @@
           "what": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
           "inside": [
             {"name": {"en": "Packages", "he": "חבילות"}, "path": "store",
-             "what": {"en": "Packages shared by all projects", "he": "חבילות שמשותפות לכל הפרויקטים"}},
+             "what": {"en": "Packages shared by all projects", "he": "חבילות שמשותפות לכל הפרויקטים"},
+             "if_deleted": "downloaded"},
             {"name": {"en": "Global programs", "he": "תוכנות גלובליות"}, "path": "global",
-             "what": {"en": "Installed with pnpm add -g", "he": "הותקנו עם pnpm add -g"}}
+             "what": {"en": "Installed with pnpm add -g", "he": "הותקנו עם pnpm add -g"},
+             "if_deleted": "reinstall"}
           ]
         },
         {
           "name": "Playwright",
           "path": "~/Library/Caches/ms-playwright",
-          "what": {"en": "Test browsers", "he": "דפדפני בדיקה"}
+          "what": {"en": "Test browsers", "he": "דפדפני בדיקה"},
+          "if_deleted": "downloaded"
         },
         {
           "name": {"en": "pnpm cache", "he": "המטמון של pnpm"},
           "path": "~/Library/Caches/pnpm",
-          "what": {"en": "Cache", "he": "מטמון"}
+          "what": {"en": "Cache", "he": "מטמון"},
+          "if_deleted": "downloaded"
         },
         {
           "name": {"en": "Yarn cache", "he": "המטמון של Yarn"},
           "path": "~/Library/Caches/Yarn",
-          "what": {"en": "Downloaded packages", "he": "חבילות שהורדו"}
+          "what": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
+          "if_deleted": "downloaded"
         },
         {
           "name": "node-gyp",
           "path": "~/Library/Caches/node-gyp",
-          "what": {"en": "Node headers for native modules", "he": "קובצי Node לבניית מודולים"}
+          "what": {"en": "Node headers for native modules", "he": "קובצי Node לבניית מודולים"},
+          "if_deleted": "downloaded"
         },
         {
           "name": "Electron",
           "path": "~/Library/Caches/electron",
-          "what": {"en": "Downloaded versions", "he": "גרסאות שהורדו"}
+          "what": {"en": "Downloaded versions", "he": "גרסאות שהורדו"},
+          "if_deleted": "downloaded"
         }
       ]
     },
@@ -387,11 +453,14 @@
           "what": {"en": "Downloaded packages and installed programs", "he": "חבילות שהורדו ותוכנות שהותקנו"},
           "inside": [
             {"name": {"en": "Packages", "he": "חבילות"}, "path": "registry",
-             "what": {"en": "Downloaded packages", "he": "חבילות שהורדו"}},
+             "what": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
+             "if_deleted": "downloaded"},
             {"name": {"en": "Packages from git", "he": "חבילות מ-git"}, "path": "git",
-             "what": {"en": "Downloaded packages", "he": "חבילות שהורדו"}},
+             "what": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
+             "if_deleted": "downloaded"},
             {"name": {"en": "Programs", "he": "תוכנות"}, "path": "bin",
-             "what": {"en": "Installed with cargo install", "he": "הותקנו עם cargo install"}}
+             "what": {"en": "Installed with cargo install", "he": "הותקנו עם cargo install"},
+             "if_deleted": "reinstall"}
           ]
         },
         {
@@ -400,13 +469,15 @@
           "what": {"en": "Toolchains", "he": "כלי הידור"},
           "inside": [
             {"name": {"en": "Toolchains", "he": "כלי הידור"}, "path": "toolchains",
-             "what": {"en": "Installed versions of Rust", "he": "גרסאות מותקנות של Rust"}}
+             "what": {"en": "Installed versions of Rust", "he": "גרסאות מותקנות של Rust"},
+             "if_deleted": "reinstall"}
           ]
         },
         {
           "name": "cargo-xwin",
           "path": "~/Library/Caches/cargo-xwin",
-          "what": {"en": "Windows SDK for cross-building", "he": "SDK של Windows לבנייה"}
+          "what": {"en": "Windows SDK for cross-building", "he": "SDK של Windows לבנייה"},
+          "if_deleted": "downloaded"
         }
       ]
     },
@@ -420,23 +491,27 @@
           "what": {"en": "Python versions", "he": "גרסאות Python"},
           "inside": [
             {"name": {"en": "Python versions", "he": "גרסאות Python"}, "path": "versions",
-             "what": {"en": "Installed versions, with their packages", "he": "גרסאות מותקנות, עם החבילות שלהן"}}
+             "what": {"en": "Installed versions, with their packages", "he": "גרסאות מותקנות, עם החבילות שלהן"},
+             "if_deleted": "reinstall"}
           ]
         },
         {
           "name": "Conda",
           "path": "~/.conda",
-          "what": {"en": "Environments and packages", "he": "סביבות וחבילות"}
+          "what": {"en": "Environments and packages", "he": "סביבות וחבילות"},
+          "if_deleted": "partly"
         },
         {
           "name": "uv",
           "path": "~/.local/share/uv",
-          "what": {"en": "Python versions and tools", "he": "גרסאות Python וכלים"}
+          "what": {"en": "Python versions and tools", "he": "גרסאות Python וכלים"},
+          "if_deleted": "reinstall"
         },
         {
           "name": "pip",
           "path": "~/Library/Caches/pip",
-          "what": {"en": "Downloaded packages", "he": "חבילות שהורדו"}
+          "what": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
+          "if_deleted": "downloaded"
         }
       ]
     },
@@ -450,20 +525,24 @@
           "what": {"en": "Installed programs", "he": "תוכנות מותקנות"},
           "inside": [
             {"name": {"en": "Programs", "he": "תוכנות"}, "path": "Cellar",
-             "what": {"en": "Installed with brew install", "he": "הותקנו עם brew install"}},
+             "what": {"en": "Installed with brew install", "he": "הותקנו עם brew install"},
+             "if_deleted": "reinstall"},
             {"name": {"en": "Apps", "he": "אפליקציות"}, "path": "Caskroom",
-             "what": {"en": "Installed with brew install --cask", "he": "הותקנו עם brew install --cask"}}
+             "what": {"en": "Installed with brew install --cask", "he": "הותקנו עם brew install --cask"},
+             "if_deleted": "reinstall"}
           ]
         },
         {
           "name": {"en": "Homebrew on Intel", "he": "Homebrew במעבד Intel"},
           "path": "/usr/local/Cellar",
-          "what": {"en": "Installed programs", "he": "תוכנות מותקנות"}
+          "what": {"en": "Installed programs", "he": "תוכנות מותקנות"},
+          "if_deleted": "reinstall"
         },
         {
           "name": {"en": "Homebrew downloads", "he": "ההורדות של Homebrew"},
           "path": "~/Library/Caches/Homebrew",
-          "what": {"en": "Downloaded packages", "he": "חבילות שהורדו"}
+          "what": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
+          "if_deleted": "downloaded"
         }
       ]
     }

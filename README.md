@@ -110,6 +110,7 @@ as they are, under "What is measured here".
 
 | File | What is in it |
 |---|---|
+| [`places/0-if-deleted.json`](places/0-if-deleted.json) | the values `if_deleted` can have, and what each means |
 | [`places/1-projects.json`](places/1-projects.json) | where projects are looked for, and the build folders measured inside them |
 | [`places/2-fixed.json`](places/2-fixed.json) | the known tools, by kind |
 | [`places/3-everything-else.json`](places/3-everything-else.json) | the wide places where an unknown tool shows up, and what to skip and what is not measured |
@@ -123,7 +124,8 @@ Every place is declared the same way:
   "path": "~/.npm",
   "what": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
   "inside": [
-    {"name": {"en": "Logs", "he": "יומנים"}, "path": "_logs"}
+    {"name": {"en": "Packages", "he": "חבילות"}, "path": "_cacache", "if_deleted": "downloaded"},
+    {"name": {"en": "Logs", "he": "יומנים"}, "path": "_logs", "if_deleted": "lost"}
   ]
 }
 ```
@@ -133,6 +135,9 @@ Every place is declared the same way:
 - `inside` is optional and names folders in the place, each with `name`, `path` (one name) and `what`. The
   place is then measured item by item, and what you did not name is shown under "Everything else", so
   nothing is lost from the sum.
+- `if_deleted` is optional and says what happens if you delete the folder yourself: `rebuilt`, `downloaded`,
+  `reinstall`, `partly` or `lost`. Without it the page says "Not known". It is information only: diskwatch
+  deletes nothing, and devrun does not use it.
 - `item_names`, on a folder in `inside`, shows readable names for what it holds: `xcode-projects`,
   `simulators` or `claude-projects`.
 - The kind (Apple, JavaScript) is the group the place is written in. You can add a group, with an `id` and
@@ -159,8 +164,8 @@ At the top of each kind's tab, "What is measured here" lists where it looks.
 
 - It reads sizes, not your files. The only files it opens are the two small ones in which Xcode writes
   a project's path and a simulator's name.
-- Every row shows the same three things, also after opening it: a name, a path, and what is there. For a
-  place in the lists they are its `name`, `path` and `what`. A folder that is in no list goes by its own
+- Every row shows the same things, also after opening it: a name, a path, what is there, and what happens
+  if it is deleted. For a place in the lists they are its `name`, `path`, `what` and `if_deleted`. A folder that is in no list goes by its own
   name, and "what is there" says which wide place found it.
 - Click a row to open it: the build folders of a project, or the project and device behind a
   DerivedData folder, a simulator or a Claude Code history.

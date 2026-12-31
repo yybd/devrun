@@ -219,6 +219,19 @@ class T(unittest.TestCase):
                              check=True, capture_output=True, text=True, cwd=ROOT, env=self.env).stdout
         self.assertEqual({x["path"]: x.get("name") for x in json.loads(out)}, {"~/.tool/data": "Its data", "~/.tool/unlisted": None})
 
+    def test_if_deleted_must_be_a_known_value(self):
+        import diskwatch as d
+        l = d.lists()
+        known = {v["id"] for v in l["if_deleted"]["values"]}
+        for x in d.declared(l):  # a place says it, or what is inside it does
+            self.assertTrue(x.get("if_deleted") in known or x.get("inside"), x["path"])
+        own = self.home / ".config/devrun/places"
+        own.mkdir()
+        (own / "2-fixed.json").write_text(json.dumps({"kinds": [{"id": "mine", "name": "Mine", "places": [
+            {"name": "x", "path": "~/.tool", "inside": [{"name": "y", "path": "z", "if_deleted": "whatever"}]}]}]}))
+        r = subprocess.run([sys.executable, TOOL, "measure"], capture_output=True, text=True, env=self.env)
+        self.assertIn("if_deleted is not in 0-if-deleted.json: whatever", r.stderr)
+
     def test_the_code_names_no_place(self):
         """What is looked for is written only in places/."""
         import diskwatch as d

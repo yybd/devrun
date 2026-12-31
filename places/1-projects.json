@@ -17,52 +17,62 @@
     {
       "name": "node_modules",
       "made_by": "npm, pnpm, Yarn, Bun",
-      "what": {"en": "Downloaded packages", "he": "חבילות שהורדו"}
+      "what": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
+      "if_deleted": "downloaded"
     },
     {
       "name": ".next",
       "made_by": "Next.js",
-      "what": {"en": "Build output and cache", "he": "תוצרי בנייה ומטמון"}
+      "what": {"en": "Build output and cache", "he": "תוצרי בנייה ומטמון"},
+      "if_deleted": "rebuilt"
     },
     {
       "name": ".turbo",
       "made_by": "Turborepo",
-      "what": {"en": "Build cache", "he": "מטמון בנייה"}
+      "what": {"en": "Build cache", "he": "מטמון בנייה"},
+      "if_deleted": "rebuilt"
     },
     {
       "name": "target",
       "made_by": "Rust, Maven",
-      "what": {"en": "Compiled code", "he": "קוד מהודר"}
+      "what": {"en": "Compiled code", "he": "קוד מהודר"},
+      "if_deleted": "rebuilt"
     },
     {
       "name": ".build",
       "made_by": "Swift",
-      "what": {"en": "Compiled code and packages", "he": "קוד מהודר וחבילות"}
+      "what": {"en": "Compiled code and packages", "he": "קוד מהודר וחבילות"},
+      "if_deleted": "rebuilt"
     },
     {
       "name": "DerivedData",
       "made_by": "Xcode",
-      "what": {"en": "Compiled code and indexes", "he": "קוד מהודר ואינדקסים"}
+      "what": {"en": "Compiled code and indexes", "he": "קוד מהודר ואינדקסים"},
+      "if_deleted": "rebuilt"
     },
     {
       "name": "Pods",
       "made_by": "CocoaPods",
-      "what": {"en": "Downloaded packages", "he": "חבילות שהורדו"}
+      "what": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
+      "if_deleted": "downloaded"
     },
     {
       "name": ".gradle",
       "made_by": "Gradle",
-      "what": {"en": "Build cache", "he": "מטמון בנייה"}
+      "what": {"en": "Build cache", "he": "מטמון בנייה"},
+      "if_deleted": "rebuilt"
     },
     {
       "name": ".venv",
       "made_by": "Python",
-      "what": {"en": "Virtual environment with its packages", "he": "סביבה וירטואלית והחבילות שלה"}
+      "what": {"en": "Virtual environment with its packages", "he": "סביבה וירטואלית והחבילות שלה"},
+      "if_deleted": "reinstall"
     },
     {
       "name": "venv",
       "made_by": "Python",
-      "what": {"en": "Virtual environment with its packages", "he": "סביבה וירטואלית והחבילות שלה"}
+      "what": {"en": "Virtual environment with its packages", "he": "סביבה וירטואלית והחבילות שלה"},
+      "if_deleted": "reinstall"
     },
     {
       "name": "build",
