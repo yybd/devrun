@@ -1,3 +1,5 @@
+<div dir="rtl">
+
 *[English](README.md) · עברית*
 
 # devrun
@@ -13,7 +15,9 @@
 
 ## התקנה
 
-צריך macOS ואת Command Line Tools של Apple (‏`xcode-select --install`). אין שום דבר נוסף להתקין.
+צריך macOS ואת Command Line Tools של Apple (<span dir="ltr">`xcode-select --install`</span>). אין שום דבר נוסף להתקין.
+
+<div dir="ltr">
 
 ```bash
 git clone https://github.com/yybd/devrun.git
@@ -21,16 +25,18 @@ cd devrun
 ./install.sh
 ```
 
-אחר כך פותחים את <http://127.0.0.1:7321/>. המדידה הראשונה נמשכת כמה דקות. הדף בעברית ובאנגלית.
+</div>
 
-הסקריפט `install.sh` עושה שני דברים: מוסיף את הפקודות `devrun` ו-`diskwatch` לתיקייה `~/.local/bin`, ומפעיל את השרת של diskwatch. אין למחוק את התיקייה ששוכפלה, כי הפקודות רצות מתוכה.
+אחר כך פותחים את <span dir="ltr"><http://127.0.0.1:7321/></span>. המדידה הראשונה נמשכת כמה דקות. הדף בעברית ובאנגלית.
+
+הסקריפט <span dir="ltr">`install.sh`</span> עושה שני דברים: מוסיף את הפקודות <span dir="ltr">`devrun`</span> ו-<span dir="ltr">`diskwatch`</span> לתיקייה <span dir="ltr">`~/.local/bin`</span>, ומפעיל את השרת של diskwatch. אין למחוק את התיקייה ששוכפלה, כי הפקודות רצות מתוכה.
 
 | כדי | מריצים |
 |---|---|
-| לפתוח את הדף | `diskwatch open` |
+| לפתוח את הדף | <span dir="ltr">`diskwatch open`</span> |
 | למדוד עכשיו | הכפתור שבדף |
-| לעדכן | `git pull && ./install.sh` |
-| לעצור ולהסיר מהכניסה למחשב | `diskwatch uninstall` |
+| לעדכן | <span dir="ltr">`git pull && ./install.sh`</span> |
+| לעצור ולהסיר מהכניסה למחשב | <span dir="ltr">`diskwatch uninstall`</span> |
 
 השרת הוא LaunchAgent של macOS: הוא עולה בכל כניסה למשתמש, וחוזר לבד אם נעצר. לא צריך להשאיר חלון או טרמינל פתוח.
 
@@ -40,43 +46,43 @@ cd devrun
 
 ### 1. תיקיות הפרויקטים
 
-`~/Developer`, ‏`~/Projects`, ‏`~/code` ודומות להן, או התיקיות שבוחרים תחת **הגדרות** בדף. בתוכן, בכל עומק, הוא מחפש תיקיות שנוצרות בבנייה:
+<span dir="ltr">`~/Developer`</span>, <span dir="ltr">`~/Projects`</span>, <span dir="ltr">`~/code`</span> ודומות להן, או התיקיות שבוחרים תחת **הגדרות** בדף. בתוכן, בכל עומק, הוא מחפש תיקיות שנוצרות בבנייה:
 
 | תיקייה | מי יוצר אותה |
 |---|---|
-| `node_modules`, `.next`, `.turbo` | JavaScript |
-| `target` | Rust, Maven |
-| `.build`, `DerivedData`, `Pods` | Swift, Xcode, CocoaPods |
-| `.gradle` | Android, Gradle |
-| `.venv`, `venv` | Python |
-| `build`, `dist`, `out` | כלים רבים |
+| <span dir="ltr">`node_modules`</span>, <span dir="ltr">`.next`</span>, <span dir="ltr">`.turbo`</span> | JavaScript |
+| <span dir="ltr">`target`</span> | Rust, Maven |
+| <span dir="ltr">`.build`</span>, <span dir="ltr">`DerivedData`</span>, <span dir="ltr">`Pods`</span> | Swift, Xcode, CocoaPods |
+| <span dir="ltr">`.gradle`</span> | Android, Gradle |
+| <span dir="ltr">`.venv`</span>, <span dir="ltr">`venv`</span> | Python |
+| <span dir="ltr">`build`</span>, <span dir="ltr">`dist`</span>, <span dir="ltr">`out`</span> | כלים רבים |
 
-כל תיקייה כזאת נספרת תחת הפרויקט שלה: התיקייה החיצונית ביותר מעליה שיש בה `.git`. אם אין git, הפרויקט הוא שתי רמות התיקיות הראשונות. worktrees של Claude Code נספרים תחת הפרויקט שלהם, ומוצגים גם בנפרד.
+כל תיקייה כזאת נספרת תחת הפרויקט שלה: התיקייה החיצונית ביותר מעליה שיש בה <span dir="ltr">`.git`</span>. אם אין git, הפרויקט הוא שתי רמות התיקיות הראשונות. worktrees של Claude Code נספרים תחת הפרויקט שלהם, ומוצגים גם בנפרד.
 
 ### 2. מקומות קבועים
 
 | סוג | איפה | מה יש שם |
 |---|---|---|
-| Apple | `~/Library/Developer`, `/Library/Developer` | סימולטורים, DerivedData, ארכיונים, קובצי תמיכה במכשירים, Command Line Tools |
-| | `~/Library/Caches/CocoaPods`, `~/Library/Caches/org.swift.swiftpm`, `~/.swiftpm` | חבילות שהורדו |
-| Android | `~/Library/Android`, `~/.android`, `~/.gradle`, `~/.m2` | SDK, אמולטורים, חבילות שהורדו |
-| JavaScript | `~/.npm`, `~/Library/pnpm`, `~/.bun`, `~/.nvm`, `~/.yarn` | חבילות וגרסאות Node |
-| | בתוך `~/Library/Caches`: `ms-playwright`, `pnpm`, `Yarn`, `electron`, `node-gyp` | דפדפני בדיקה, הורדות |
-| Rust | `~/.cargo`, `~/.rustup`, `~/Library/Caches/cargo-xwin` | חבילות וכלי הידור |
-| Python | `~/.pyenv`, `~/.conda`, `~/.local/share/uv`, `~/Library/Caches/pip` | גרסאות Python וחבילות |
-| Homebrew | `/opt/homebrew`, `/usr/local/Cellar`, `~/Library/Caches/Homebrew` | כלים מותקנים, הורדות |
-| קונטיינרים | `~/.colima`, `~/.docker`, `~/.orbstack`, `~/.lima`, וגם `colima` ו-`lima` בתוך `~/Library/Caches` | דיסקים של מכונות וירטואליות ותמונות |
-| Claude | `~/.claude`, `~/.local/share/claude`, `~/Library/Application Support/Claude`, `~/Library/Logs/Claude`, התיקיות שלו בתוך `~/Library/Caches`, `/private/tmp/claude-<user id>` | היסטוריית שיחות, נתוני האפליקציה, קבצים זמניים |
-| כלי AI אחרים | `~/.ollama`, `~/.lmstudio`, `~/.codex`, `~/.gemini`, `~/.antigravity`, `~/.antigravity-ide`, והתיקיות שלהם בתוך `~/Library/Caches` | מודלים, היסטוריה |
+| Apple | <span dir="ltr">`~/Library/Developer`</span>, <span dir="ltr">`/Library/Developer`</span> | סימולטורים, DerivedData, ארכיונים, קובצי תמיכה במכשירים, Command Line Tools |
+| | <span dir="ltr">`~/Library/Caches/CocoaPods`</span>, <span dir="ltr">`~/Library/Caches/org.swift.swiftpm`</span>, <span dir="ltr">`~/.swiftpm`</span> | חבילות שהורדו |
+| Android | <span dir="ltr">`~/Library/Android`</span>, <span dir="ltr">`~/.android`</span>, <span dir="ltr">`~/.gradle`</span>, <span dir="ltr">`~/.m2`</span> | SDK, אמולטורים, חבילות שהורדו |
+| JavaScript | <span dir="ltr">`~/.npm`</span>, <span dir="ltr">`~/Library/pnpm`</span>, <span dir="ltr">`~/.bun`</span>, <span dir="ltr">`~/.nvm`</span>, <span dir="ltr">`~/.yarn`</span> | חבילות וגרסאות Node |
+| | בתוך <span dir="ltr">`~/Library/Caches`</span>: <span dir="ltr">`ms-playwright`</span>, <span dir="ltr">`pnpm`</span>, <span dir="ltr">`Yarn`</span>, <span dir="ltr">`electron`</span>, <span dir="ltr">`node-gyp`</span> | דפדפני בדיקה, הורדות |
+| Rust | <span dir="ltr">`~/.cargo`</span>, <span dir="ltr">`~/.rustup`</span>, <span dir="ltr">`~/Library/Caches/cargo-xwin`</span> | חבילות וכלי הידור |
+| Python | <span dir="ltr">`~/.pyenv`</span>, <span dir="ltr">`~/.conda`</span>, <span dir="ltr">`~/.local/share/uv`</span>, <span dir="ltr">`~/Library/Caches/pip`</span> | גרסאות Python וחבילות |
+| Homebrew | <span dir="ltr">`/opt/homebrew`</span>, <span dir="ltr">`/usr/local/Cellar`</span>, <span dir="ltr">`~/Library/Caches/Homebrew`</span> | כלים מותקנים, הורדות |
+| קונטיינרים | <span dir="ltr">`~/.colima`</span>, <span dir="ltr">`~/.docker`</span>, <span dir="ltr">`~/.orbstack`</span>, <span dir="ltr">`~/.lima`</span>, וגם <span dir="ltr">`colima`</span> ו-<span dir="ltr">`lima`</span> בתוך <span dir="ltr">`~/Library/Caches`</span> | דיסקים של מכונות וירטואליות ותמונות |
+| Claude | <span dir="ltr">`~/.claude`</span>, <span dir="ltr">`~/.local/share/claude`</span>, <span dir="ltr">`~/Library/Application Support/Claude`</span>, <span dir="ltr">`~/Library/Logs/Claude`</span>, התיקיות שלו בתוך <span dir="ltr">`~/Library/Caches`</span>, <span dir="ltr">`/private/tmp/claude-<user id>`</span> | היסטוריית שיחות, נתוני האפליקציה, קבצים זמניים |
+| כלי AI אחרים | <span dir="ltr">`~/.ollama`</span>, <span dir="ltr">`~/.lmstudio`</span>, <span dir="ltr">`~/.codex`</span>, <span dir="ltr">`~/.gemini`</span>, <span dir="ltr">`~/.antigravity`</span>, <span dir="ltr">`~/.antigravity-ide`</span>, והתיקיות שלהם בתוך <span dir="ltr">`~/Library/Caches`</span> | מודלים, היסטוריה |
 
 ### 3. כל השאר, למקרה שכלי לא מופיע ברשימה
 
-כל תיקייה נסתרת בתיקיית הבית (‏`~/.something`) חוץ מהפח, כל מה שבתוך `~/.local/share`, וכל מה שבתוך `~/Library/Caches`. כלי שלא מופיע בטבלה יופיע כאן לבד, תחת "אחר". גם המטמונים של אפליקציות רגילות מופיעים שם.
+כל תיקייה נסתרת בתיקיית הבית (<span dir="ltr">`~/.something`</span>) חוץ מהפח, כל מה שבתוך <span dir="ltr">`~/.local/share`</span>, וכל מה שבתוך <span dir="ltr">`~/Library/Caches`</span>. כלי שלא מופיע בטבלה יופיע כאן לבד, תחת "אחר". גם המטמונים של אפליקציות רגילות מופיעים שם.
 
 ### איפה הוא לא מחפש
 
 - מסמכים, תמונות, אפליקציות וקוד המקור.
-- `~/Library/Containers`, שבה אפליקציות מבודדות (גם Docker Desktop) שומרות את הנתונים שלהן.
+- <span dir="ltr">`~/Library/Containers`</span>, שבה אפליקציות מבודדות (גם Docker Desktop) שומרות את הנתונים שלהן.
 - תיקיות שהוצאו תחת **הגדרות**.
 - תיקיות ש-macOS חוסם. הדף מציג כמה תיקיות לא נקראו.
 
@@ -92,11 +98,13 @@ cd devrun
 
 תחת **הגדרות** בדף בוחרים את תיקיות הפרויקטים (כמה שרוצים), תיקיות שלא לכלול, ואת שעת המדידה היומית (03:30, אלא אם משנים). אם המחשב ישן בשעה הזאת, המדידה תרוץ כשיתעורר.
 
-את הפורט משנים רק בקובץ `~/.config/devrun/config.json`; דוגמה נמצאת ב-`config.example.json`. אחרי השינוי מריצים `diskwatch install`.
+את הפורט משנים רק בקובץ <span dir="ltr">`~/.config/devrun/config.json`</span>; דוגמה נמצאת ב-<span dir="ltr">`config.example.json`</span>. אחרי השינוי מריצים <span dir="ltr">`diskwatch install`</span>.
 
 ## devrun
 
-מוסיפים `devrun run --` לפני בנייה או בדיקה:
+מוסיפים <span dir="ltr">`devrun run --`</span> לפני בנייה או בדיקה:
+
+<div dir="ltr">
 
 ```bash
 devrun run -- npm install        # runs as usual, same exit code
@@ -106,34 +114,42 @@ devrun clean 20260102-101500     # what would be removed
 devrun clean 20260102-101500 --yes   # remove it
 ```
 
+</div>
+
 | | |
 |---|---|
 | **ניתן להסרה** | מה שלא היה לפני ההרצה וניתן לבנות מחדש: תיקיות DerivedData חדשות, סימולטורים, דפדפני Playwright, ותיקיות בנייה בפרויקט ש-git מתעלם מהן |
-| **לעולם לא מוסר** | קוד מקור, `.env`, כל מה ש-git עוקב אחריו, ותיקייה שהוחלפה מאז. מחוץ לריפו של git, שום דבר בפרויקט |
-| **נשאר, אלא אם מוסיפים `--used`** | תיקייה שהשתמשו בה אחרי ההרצה |
-| **רק מדווח** | מה שנכתב למטמונים שמשותפים לכל הפרויקטים: npm, ‏pnpm, ‏Gradle, ‏Cargo ואחרים |
+| **לעולם לא מוסר** | קוד מקור, <span dir="ltr">`.env`</span>, כל מה ש-git עוקב אחריו, ותיקייה שהוחלפה מאז. מחוץ לריפו של git, שום דבר בפרויקט |
+| **נשאר, אלא אם מוסיפים <span dir="ltr">`--used`</span>** | תיקייה שהשתמשו בה אחרי ההרצה |
+| **רק מדווח** | מה שנכתב למטמונים שמשותפים לכל הפרויקטים: npm, pnpm, Gradle, Cargo ואחרים |
 
 הוא לא רואה תמונות של Docker או דיסקים של אמולטורים. מה שתוכנה אחרת כתבה למטמון משותף בזמן ההרצה נספר גם הוא, וקובץ שם שגדל במקומו לא נראה.
 
 ## איפה הנתונים נשמרים
 
-בקבצים האלה מופיעים שמות התיקיות והפרויקטים שלך, ולכן הם מחוץ לריפו ונשארים במחשב. את `~/DevRuns` רק המשתמש שלך יכול לקרוא, כי פקודות שנרשמו עלולות להכיל סודות.
+בקבצים האלה מופיעים שמות התיקיות והפרויקטים שלך, ולכן הם מחוץ לריפו ונשארים במחשב. את <span dir="ltr">`~/DevRuns`</span> רק המשתמש שלך יכול לקרוא, כי פקודות שנרשמו עלולות להכיל סודות.
 
 | קובץ | מה יש בו |
 |---|---|
-| `~/.config/devrun/config.json` | ההגדרות |
-| `~/DevRuns/disk-history.jsonl` | המדידות היומיות |
-| `~/DevRuns/runs`, `~/DevRuns/ledger.md` | ההרצות שנרשמו, וטבלה שלהן |
-| `~/Library/Logs/diskwatch.log` | היומן של השרת |
+| <span dir="ltr">`~/.config/devrun/config.json`</span> | ההגדרות |
+| <span dir="ltr">`~/DevRuns/disk-history.jsonl`</span> | המדידות היומיות |
+| <span dir="ltr">`~/DevRuns/runs`</span>, <span dir="ltr">`~/DevRuns/ledger.md`</span> | ההרצות שנרשמו, וטבלה שלהן |
+| <span dir="ltr">`~/Library/Logs/diskwatch.log`</span> | היומן של השרת |
 
 ## אבטחה
 
-הדף עונה רק ב-`127.0.0.1`: מחשבים אחרים ברשת לא יכולים לפתוח אותו, ואתרים אחרים בדפדפן לא יכולים לקרוא אותו או לשנות את ההגדרות.
+הדף עונה רק ב-<span dir="ltr">`127.0.0.1`</span>: מחשבים אחרים ברשת לא יכולים לפתוח אותו, ואתרים אחרים בדפדפן לא יכולים לקרוא אותו או לשנות את ההגדרות.
 
 ## בדיקות
+
+<div dir="ltr">
 
 ```bash
 python3 -m unittest discover -s tests
 ```
 
+</div>
+
 רישיון MIT.
+
+</div>
