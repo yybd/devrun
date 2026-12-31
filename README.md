@@ -82,9 +82,15 @@ shown separately.
 
 ### 3. Everything else, in case a tool is not listed
 
-Every hidden folder in your home folder (`~/.something`), except the Trash, everything in
-`~/.local/share`, and everything in `~/Library/Caches`. A tool that is not in the table shows up here
-by itself, under "Other". So do the caches of ordinary apps.
+Not a list of chosen folders: **everything** found in these three places, with all that is inside it.
+
+- every hidden folder in your home folder (`~/.something`), except the Trash
+- `~/.local/share`
+- `~/Library/Caches`
+
+A folder the tool knows is shown under its kind; any other is shown under "Other", so a new tool shows
+up by itself. The caches of ordinary apps are there too. Links to other folders are skipped. A tool
+that keeps its data elsewhere, such as `~/Library/Application Support`, is not found.
 
 ### What it does not look at
 
