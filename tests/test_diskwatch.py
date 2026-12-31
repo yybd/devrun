@@ -111,7 +111,7 @@ class T(unittest.TestCase):
             self.assertEqual(d["past"]["7"]["date"], old["date"])
             self.assertIsNone(d["past"]["30"])
             self.assertEqual(d["about"]["url"], f"http://127.0.0.1:{PORT}/")
-            self.assertIn({"path": "~/.newtool", "dir": True}, d["covers"]["found"]["other"])
+            self.assertIn(("~/.newtool", True), [(x["path"], x["dir"]) for x in d["covers"]["found"]["other"]])
             self.assertEqual(ask("/data", Host="evil.example")[0], 403)
             self.assertEqual(ask("/../devrun.py")[0], 404)
             self.assertEqual(ask("/measure", "POST")[0], 403)

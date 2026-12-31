@@ -92,7 +92,7 @@ Not a list of chosen folders: **everything** found in these places, with all tha
 - `~/.local` and `~/.local/share`
 - `~/Library/Caches`
 
-A folder the tool knows is shown under its kind; any other is shown under "Other", so a new tool shows
+A folder the tool knows is listed under "Fixed places"; any other is listed here, so a new tool shows
 up by itself. The caches of ordinary apps are there too. Links to other folders are skipped. A tool
 that keeps its data elsewhere, such as `~/Library/Application Support`, is not found.
 
@@ -136,7 +136,7 @@ Every place is declared the same way:
 - `item_names`, on a folder in `inside`, shows readable names for what it holds: `xcode-projects`,
   `simulators` or `claude-projects`.
 - The kind (Apple, JavaScript) is the group the place is written in. You can add a group, with an `id` and
-  a `name`. What is in no group is "Other".
+  a `name`. What is in no group goes to "Everything else".
 - `*` may stand only in the last part of a path. `/` at the end (`~/.*/`) means folders only, and
   `{uid}` is your user number.
 - A place inside another one is counted once, with the outer one.
@@ -159,6 +159,9 @@ At the top of each kind's tab, "What is measured here" lists where it looks.
 
 - It reads sizes, not your files. The only files it opens are the two small ones in which Xcode writes
   a project's path and a simulator's name.
+- Every row shows the same three things, also after opening it: a name, a path, and what is there. For a
+  place in the lists they are its `name`, `path` and `what`. A folder that is in no list goes by its own
+  name, and "what is there" says which wide place found it.
 - Click a row to open it: the build folders of a project, or the project and device behind a
   DerivedData folder, a simulator or a Claude Code history.
 - What is smaller than 100 MB is gathered in one row at the end. Under 10 MB, only the name is shown.

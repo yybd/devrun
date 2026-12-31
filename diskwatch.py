@@ -455,11 +455,12 @@ def covers():
     c, l, known = config(), lists(), kinds()
     found = {}
     hand = [short(p) for p in c["add"]]
-    names = {short(p): x["name"] for x in declared(l) if not pattern(x).endswith("/*") for p in expand(x["path"])}
-    names.update({short(p): y["name"] for x in declared(l) for y in x.get("inside", []) for p in expand(f"{x['path']}/{y['path']}")})
+    says = lambda x: {k: x[k] for k in ("name", "what") if k in x}
+    about = {short(p): {"what": x["name"]} for x in l["rest"]["places"] for p in expand(x["path"])}  # which wide place found it
+    about.update({short(p): says(x) for x in declared(l) if not pattern(x).endswith("/*") for p in expand(x["path"])})
+    about.update({short(p): says(y) for x in declared(l) for y in x.get("inside", []) for p in expand(f"{x['path']}/{y['path']}")})
     for p in sorted(places(c)):
-        found.setdefault(group(short(p), hand, known), []).append(
-            {"path": short(p), "dir": p.is_dir(), **({"name": names[short(p)]} if short(p) in names else {})})
+        found.setdefault(group(short(p), hand, known), []).append({"path": short(p), "dir": p.is_dir(), **about.get(short(p), {})})
     return {"projects": [short(p) for p in c["projects"]], "exclude": [short(p) for p in sorted(c["exclude"])],
             "add": hand, "remove": [short(p) for p in c["remove"]], "build": l["projects"]["build_folders"],
             "kinds": l["fixed"]["kinds"], "rest": l["rest"], "files": {k: short(list_file(k)) for k in LISTS}, "found": found}
