@@ -136,8 +136,8 @@ Every place is declared the same way:
   place is then measured item by item, and what you did not name is shown under "Everything else", so
   nothing is lost from the sum.
 - `if_deleted` is optional and says what happens if you delete the folder yourself: `rebuilt`, `downloaded`,
-  `reinstall`, `partly` or `lost`. Without it the page says "Not known",
-  or "Open to see" for a place whose answer differs from one folder inside it to another. It is information only: diskwatch
+  `reinstall`, `partly` or `lost`. Without it the page says "Not known".
+  A place that has `inside` does not take it: only the paths inside do. It is information only: diskwatch
   deletes nothing, and devrun does not use it.
 - `item_names`, on a folder in `inside`, shows readable names for what it holds: `xcode-projects`,
   `simulators` or `claude-projects`.
@@ -165,8 +165,8 @@ At the top of each kind's tab, "What is measured here" lists where it looks.
 
 - It reads sizes, not your files. The only files it opens are the two small ones in which Xcode writes
   a project's path and a simulator's name.
-- Every row shows the same things, also after opening it: a name, a path, what is there, and what happens
-  if it is deleted. For a place in the lists they are its `name`, `path`, `what` and `if_deleted`. A folder that is in no list goes by its own
+- Every row shows the same things, also after opening it: a name, a path, what is there, and, for a path that can be
+  deleted by itself, what happens then. For a place in the lists they are its `name`, `path`, `what` and `if_deleted`. A folder that is in no list goes by its own
   name, and "what is there" says which wide place found it.
 - Click a row to open it: the build folders of a project, or the project and device behind a
   DerivedData folder, a simulator or a Claude Code history.

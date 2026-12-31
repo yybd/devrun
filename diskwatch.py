@@ -73,6 +73,8 @@ def check_places(rows):
     "inside" names the folders in it."""
     for x in rows:
         x["name"]
+        if x.get("inside") and "if_deleted" in x:
+            raise ValueError(f"if_deleted belongs to the paths inside, not to the place: {x['path']}")
         for y in x.get("inside", []):
             y["name"]
             if y.get("item_names", "simulators") not in READERS:

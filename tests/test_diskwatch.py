@@ -200,6 +200,7 @@ class T(unittest.TestCase):
         one = lambda id="x", **place: {"kinds": [{"id": id, "name": "X", "places": [place] if place else []}]}
         for bad in ("{", "{}", one(name="x", path="~/*"), one(name="x", path="~/a/*/b"), one(name="x", path="Library"),
                     one(path="~/a"), one(name="x"), one("other"), one(name="x", path="~/a", inside=[{"name": "y", "path": "b/c"}]),
+                    one(name="x", path="~/a", if_deleted="lost", inside=[{"name": "y", "path": "b"}]),
                     one(name="x", path="~/a", inside=[{"name": "y", "path": "b", "item_names": "z"}])):
             put("2-fixed.json", bad)
             r = subprocess.run([sys.executable, TOOL, "measure"], capture_output=True, text=True, env=self.env)
