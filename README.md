@@ -101,11 +101,14 @@ that keeps its data elsewhere, such as `~/Library/Application Support`, is not f
 
 ## Reading the page
 
+The page has four tabs: an overview, and one for each kind of place above, with its size in the title.
+At the bottom of each tab, "What is measured here" lists where it looks.
+
 - It reads sizes, not your files. The only files it opens are the two small ones in which Xcode writes
   a project's path and a simulator's name.
 - Click a row to open it: the build folders of a project, or the project and device behind a
   DerivedData folder, a simulator or a Claude Code history.
-- Places under 10 MB are not stored. The tables show projects above 100 MB and places above 300 MB.
+- What is smaller than 100 MB is gathered in one row at the end. Under 10 MB, only the name is shown.
 - "What grew" appears after the second daily measurement.
 - Files shared between folders (hard links, APFS clones) can be counted twice, so sums are estimates.
 
