@@ -123,7 +123,7 @@ function draw(){t=T[lang];document.documentElement.lang=lang;document.documentEl
  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t[e.dataset.t]);$('lang').textContent=t.other_lang;
  $('measure').textContent=D&&D.measuring?t.measuring:t.measure;$('measure').disabled=!D||D.measuring;
  if(!D){$('status').textContent=t.offline;return}
- const s=D.now;$('body').hidden=!s;covers(D.covers);
+ const s=D.now;$('body').hidden=!s||!$('form').hidden;covers(D.covers);
  $('status').textContent=(D.error?t.failed+' '+D.error+' · ':'')+(s?`${t.last} ${day(s.date)} ${s.time} · ${t.next} ${D.at}`+(s.unmeasured.length?` · ${s.unmeasured.length} ${t.unm}`:''):t.none);
  if(!s)return;const p=D.past[$('days').value];
  const list=(o,q,f)=>Object.entries(o).map(([key,v])=>({key,n:f(v),old:q?(key in q?f(q[key]):0):null,v})).sort((a,b)=>b.n-a.n);
@@ -155,7 +155,7 @@ function folders(box,list){const add=v=>{const r=el('div','row'),i=el('input'),b
  const c=el('div','row'),pick=el('button','',t.add),type=el('button','',t.type);c.append(pick,type);$(box).replaceChildren(c);list.forEach(add);type.onclick=()=>add('').focus();
  pick.onclick=async()=>{pick.disabled=true;try{const r=await post('choose');const p=r.ok?(await r.json()).path:'';if(p)add(p)}catch{}pick.disabled=false}}
 const values=box=>[...$(box).querySelectorAll('input')].map(i=>i.value.trim()).filter(Boolean);
-function form(on){$('form').hidden=!on;$('settings').setAttribute('aria-expanded',on);$('said').textContent='';if(on&&D){folders('fProjects',D.covers.projects);folders('fExclude',D.covers.exclude);$('fAt').value=D.at;about(D.about)}}
+function form(on){$('form').hidden=!on;$('body').hidden=on||!D||!D.now;if(!on&&D&&D.now)trend(D.series);$('settings').setAttribute('aria-expanded',on);$('said').textContent='';if(on&&D){folders('fProjects',D.covers.projects);folders('fExclude',D.covers.exclude);$('fAt').value=D.at;about(D.about)}}
 function about(a){const T=el('table');[[t.aUrl,a.url],[t.aFolder,a.folder],[t.aData,a.data],[t.aConf,a.config]].forEach(([k,v])=>{const r=el('tr');r.append(el('td','',k),el('td','name',ltr(v)));T.append(r)});$('about').replaceChildren(T);
  const dir=a.folder.replace(/[^\w@%+=:,.\/~-]/g,'\\$&'),all=[[t.iOpen,'diskwatch open'],[t.iUpdate,`cd ${dir} && git pull && ./install.sh`],[t.iStop,'diskwatch uninstall'],[t.iBack,'diskwatch install'],[t.iAll,'diskwatch uninstall; rm ~/.local/bin/devrun ~/.local/bin/diskwatch']];
  $('cmds').replaceChildren(el('p','soft',t.iWhere),...all.map(([h,c])=>{const d=el('div','cmd'),r=el('div','row'),b=el('button','',t.copy);b.onclick=async()=>{try{await navigator.clipboard.writeText(c);b.textContent=t.copied;setTimeout(()=>b.textContent=t.copy,1500)}catch{}};r.append(el('code','',c),b);d.append(el('div','',h),r);return d}),el('p','soft',t.iRest))}
