@@ -44,6 +44,7 @@ class T(unittest.TestCase):
         self.assertAlmostEqual(s["projects"]["~/work/app"]["bytes"] / 1e6, 26, delta=.5)
         self.assertAlmostEqual(s["projects"]["~/work/app"]["worktrees"] / 1e6, 14, delta=.5)
         self.assertEqual(set(s["places"]), {"~/.newtool", "~/.claude/projects"})
+        self.assertEqual(s["projects"]["~/work/app"]["count"], 2)
         self.assertEqual(set(s["projects"]["~/work/app"]["parts"]), {"target", ".claude/worktrees/w/target"})
         self.assertNotIn(str(self.home), json.dumps(s))
 
@@ -87,7 +88,7 @@ class T(unittest.TestCase):
             d = json.loads(ask("/data")[1])
             self.assertEqual(d["past"]["7"]["date"], old["date"])
             self.assertIsNone(d["past"]["30"])
-            self.assertIn("~/.newtool", d["covers"]["found"]["other"])
+            self.assertIn({"path": "~/.newtool", "dir": True}, d["covers"]["found"]["other"])
             self.assertEqual(ask("/data", Host="evil.example")[0], 403)
             self.assertEqual(ask("/../devrun.py")[0], 404)
             self.assertEqual(ask("/measure", "POST")[0], 403)

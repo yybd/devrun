@@ -224,8 +224,9 @@ def sample():
     for (root, p), (n, _) in zip(bs, sizes[len(ps):]):
         name, wt = project(root, p)
         folders.add(name)
-        row = projects.setdefault(short(name), {"bytes": 0, "worktrees": 0, "parts": {}})
+        row = projects.setdefault(short(name), {"bytes": 0, "worktrees": 0, "count": 0, "parts": {}})
         row["bytes"] += n or 0
+        row["count"] += 1
         row["worktrees"] += (n or 0) if wt else 0
         if n and n >= SMALL:
             row["parts"][str(p.relative_to(name))] = n
@@ -288,8 +289,8 @@ def covers():
     """What is looked at, for the page: the rules, and every place they find right now."""
     c = config()
     found = {}
-    for p in sorted(map(short, places())):
-        found.setdefault(group(p), []).append(p)
+    for p in sorted(places()):
+        found.setdefault(group(short(p)), []).append({"path": short(p), "dir": p.is_dir()})
     return {"projects": [short(p) for p in c["projects"]], "exclude": [short(p) for p in sorted(c["exclude"])],
             "build": sorted(BUILD), "each": ["~/" + p for p in SPLIT + [".local/share"]], "single": ["~/" + p for p in SINGLE] + FIXED,
             "found": found}

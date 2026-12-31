@@ -18,6 +18,9 @@ git clone <this repo> devrun && cd devrun && ./install.sh
 The page is at <http://127.0.0.1:7321/>, in English or Hebrew. The first measurement takes a few
 minutes. To stop and remove the server: `diskwatch uninstall`.
 
+The server is a macOS LaunchAgent: it runs in the background, starts at every login and comes back
+if it stops. No window or terminal has to stay open.
+
 ## devrun
 
 ```bash
