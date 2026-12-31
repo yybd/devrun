@@ -31,7 +31,7 @@ BUILD = {"node_modules", "target", ".build", "build", "dist", "out", ".next", ".
 GROUPS = [  # first match wins; anything else is "other"
     ("claude", [".claude", ".local/share/claude", "Library/Application Support/Claude", "Library/Logs/Claude",
                 "Library/Caches/claude-cli-nodejs", "Library/Caches/com.anthropic."]),
-    ("ai", [".ollama", ".lmstudio", ".gemini", ".antigravity", ".antigravity-ide", ".codex", ".cache/huggingface",
+    ("ai", [".ollama", ".lmstudio", ".gemini", ".antigravity", ".antigravity-ide", ".codex",
             "Library/Caches/Codex", "Library/Caches/com.google.antigravity", "Library/Caches/antigravity-updater"]),
     ("containers", [".colima", ".docker", ".orbstack", ".lima", "Library/Caches/colima", "Library/Caches/lima"]),
     ("apple", ["Library/Developer", "Library/Caches/CocoaPods", "Library/Caches/org.swift.swiftpm", ".swiftpm"]),

@@ -120,6 +120,17 @@ class T(unittest.TestCase):
             p.wait()
             p.stdout.close()
 
+    def test_readme_names_every_place(self):
+        import diskwatch as d
+        text = (ROOT / "README.md").read_text()
+        for n in d.BUILD:
+            self.assertIn(f"`{n}`", text)
+        for _, prefixes in d.GROUPS:
+            for p in prefixes:
+                last = p.rstrip(".").split("/")[-1]
+                if last not in ("Codex", "antigravity-updater", "antigravity", "claude-cli-nodejs", "com.anthropic"):  # "their folders in Caches"
+                    self.assertIn(last, text, p)
+
     def test_due(self):
         import diskwatch as d
         w, day = d.Watch(), datetime(2026, 5, 2, 9, 0)

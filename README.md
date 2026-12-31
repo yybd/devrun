@@ -2,82 +2,153 @@
 
 Two small tools for macOS that answer "what is development doing to my disk?"
 
-- **devrun** runs a build or a test, writes down what it left on the disk, and removes exactly that.
-- **diskwatch** is a local server that measures, once a day, every place development tools write
-  to, and shows on one page what holds the disk and what grew.
+| Tool | What it does |
+|---|---|
+| **diskwatch** | Runs in the background, measures once a day the places development tools write to, and shows on one page what holds the disk and what grew. It never removes anything. |
+| **devrun** | Runs a build or a test, writes down what it left on the disk, and can remove exactly that. |
 
-Python 3.9 or later (the one in Apple's Command Line Tools is enough), no other dependencies.
 Nothing leaves your computer.
 
 ## Install
 
+You need macOS and Apple's Command Line Tools (`xcode-select --install`). There is nothing else to
+install.
+
 ```bash
-git clone <this repo> devrun && cd devrun && ./install.sh
+git clone https://github.com/yybd/devrun.git
+cd devrun
+./install.sh
 ```
 
-The page is at <http://127.0.0.1:7321/>, in English or Hebrew. The first measurement takes a few
-minutes. To stop and remove the server: `diskwatch uninstall`.
+Then open <http://127.0.0.1:7321/>. The first measurement takes a few minutes. The page is in
+English and Hebrew.
 
-The server is a macOS LaunchAgent: it runs in the background, starts at every login and comes back
-if it stops. No window or terminal has to stay open.
+`install.sh` does two things: it links the commands `devrun` and `diskwatch` into `~/.local/bin`, and
+it starts the diskwatch server. Keep the folder you cloned, because the commands run from it.
+
+| To | Run |
+|---|---|
+| Open the page | `diskwatch open` |
+| Measure now | the button on the page |
+| Update | `git pull && ./install.sh` |
+| Stop it and remove it from login | `diskwatch uninstall` |
+
+The server is a macOS LaunchAgent: it starts at every login and comes back if it stops. No window or
+terminal has to stay open.
+
+## What diskwatch looks at
+
+It does not scan the whole computer. It looks in three kinds of places.
+
+### 1. Your projects folders
+
+`~/Developer`, `~/Projects`, `~/code` and similar, or the folders you choose under **Settings** on the
+page. Inside them, at any depth, it looks for folders that builds create:
+
+| Folder | Made by |
+|---|---|
+| `node_modules`, `.next`, `.turbo` | JavaScript |
+| `target` | Rust, Maven |
+| `.build`, `DerivedData`, `Pods` | Swift, Xcode, CocoaPods |
+| `.gradle` | Android, Gradle |
+| `.venv`, `venv` | Python |
+| `build`, `dist`, `out` | many tools |
+
+Each one is counted under its project: the outermost folder above it that has `.git`. Without git,
+the first two folder levels are used. Claude Code worktrees count under their project and are also
+shown separately.
+
+### 2. Fixed places
+
+| Kind | Where | What is there |
+|---|---|---|
+| Apple | `~/Library/Developer`, `/Library/Developer` | simulators, DerivedData, archives, device support, Command Line Tools |
+| | `~/Library/Caches/CocoaPods`, `~/Library/Caches/org.swift.swiftpm`, `~/.swiftpm` | downloaded packages |
+| Android | `~/Library/Android`, `~/.android`, `~/.gradle`, `~/.m2` | SDK, emulators, downloaded packages |
+| JavaScript | `~/.npm`, `~/Library/pnpm`, `~/.bun`, `~/.nvm`, `~/.yarn` | packages and Node versions |
+| | `~/Library/Caches/`: `ms-playwright`, `pnpm`, `Yarn`, `electron`, `node-gyp` | test browsers, downloads |
+| Rust | `~/.cargo`, `~/.rustup`, `~/Library/Caches/cargo-xwin` | packages and toolchains |
+| Python | `~/.pyenv`, `~/.conda`, `~/.local/share/uv`, `~/Library/Caches/pip` | Python versions and packages |
+| Homebrew | `/opt/homebrew`, `/usr/local/Cellar`, `~/Library/Caches/Homebrew` | installed tools, downloads |
+| Containers | `~/.colima`, `~/.docker`, `~/.orbstack`, `~/.lima`, and `colima`, `lima` in `~/Library/Caches` | virtual machine disks and images |
+| Claude | `~/.claude`, `~/.local/share/claude`, `~/Library/Application Support/Claude`, `~/Library/Logs/Claude`, its folders in `~/Library/Caches`, `/private/tmp/claude-<user id>` | conversation history, the app's data, temporary files |
+| Other AI tools | `~/.ollama`, `~/.lmstudio`, `~/.codex`, `~/.gemini`, `~/.antigravity`, `~/.antigravity-ide`, and their folders in `~/Library/Caches` | models, history |
+
+### 3. Everything else, in case a tool is not listed
+
+Every hidden folder in your home folder (`~/.something`), except the Trash, everything in
+`~/.local/share`, and everything in `~/Library/Caches`. A tool that is not in the table shows up here
+by itself, under "Other". So do the caches of ordinary apps.
+
+### What it does not look at
+
+- Documents, photos, applications and your source code.
+- `~/Library/Containers`, where sandboxed apps (Docker Desktop too) keep their data.
+- Folders you left out under **Settings**.
+- Folders macOS protects. The page says how many could not be read.
+
+## Reading the page
+
+- It reads sizes, not your files. The only files it opens are the two small ones in which Xcode writes
+  a project's path and a simulator's name.
+- Click a row to open it: the build folders of a project, or the project and device behind a
+  DerivedData folder, a simulator or a Claude Code history.
+- Places under 10 MB are not stored. The tables show projects above 100 MB and places above 300 MB.
+- "What grew" appears after the second daily measurement.
+- Files shared between folders (hard links, APFS clones) can be counted twice, so sums are estimates.
+
+## Settings
+
+Open **Settings** on the page to choose the projects folders (as many as you like), folders to leave
+out, and the hour of the daily measurement (03:30 unless you change it). If the computer slept
+through the hour, it measures on waking.
+
+The port can be changed only in the file, `~/.config/devrun/config.json`; see `config.example.json`.
+Run `diskwatch install` after changing it.
 
 ## devrun
 
+Put `devrun run --` before a build or a test:
+
 ```bash
-devrun run -- xcodebuild -scheme MyApp build   # runs as usual, same exit code
-devrun list                                    # every run and what it still holds
-devrun show 20261231-201237                    # item by item
-devrun clean 20261231-201237                   # what would go
-devrun clean 20261231-201237 --yes             # remove it
+devrun run -- npm install        # runs as usual, same exit code
+devrun list                      # every run and what it still holds
+devrun show 20260102-101500      # one run, item by item
+devrun clean 20260102-101500     # what would be removed
+devrun clean 20260102-101500 --yes   # remove it
 ```
 
-`~/DevRuns/ledger.md` is the table of all runs; one JSON file per run is in `~/DevRuns/runs`.
+| | |
+|---|---|
+| **Can be removed** | What did not exist before the run and can be built again: new DerivedData folders, simulators, Playwright browsers, and build folders in the project that git ignores |
+| **Never removed** | Source files, `.env`, anything git tracks, a folder that was replaced since. Outside a git repo, nothing in the project |
+| **Kept unless you add `--used`** | A folder something used after the run |
+| **Only reported** | What was written to caches all projects share: npm, pnpm, Gradle, Cargo and others |
 
-**Removable:** what did not exist before the run and is rebuilt on demand: new folders in
-Xcode's DerivedData, new simulators, new Playwright browsers, and build folders in the project
-(`node_modules`, `target`, `.build`…) that git ignores.
+It does not see Docker images or emulator disks. What another program wrote to a shared cache during
+the run is counted too, and a file there that grew in place is not seen.
 
-**Never removed:** source files, `.env`, anything git tracks, a folder that was replaced since,
-and a folder a later run used (unless `--used`). Outside a git repo nothing in the project is
-removable.
+## Where your data is kept
 
-**Only reported:** growth in caches all projects share (npm, pnpm, Gradle, Cargo, SwiftPM…). It
-is measured in the background after the run, and a file that grew in place is not seen. What
-another program wrote during the run is counted too. Docker images and emulator disks are not
-covered.
+These files hold your folder and project names, so they are outside this repo and stay on your
+computer. `~/DevRuns` can be read only by you, because recorded commands may hold secrets.
 
-## diskwatch
+| File | What is in it |
+|---|---|
+| `~/.config/devrun/config.json` | your settings |
+| `~/DevRuns/disk-history.jsonl` | the daily measurements |
+| `~/DevRuns/runs`, `~/DevRuns/ledger.md` | the recorded runs, and a table of them |
+| `~/Library/Logs/diskwatch.log` | the server's log |
 
-It measures build folders inside your projects (and how much of that sits in Claude Code
-worktrees), and the fixed places: Xcode and simulators, Android, JavaScript, Rust, Python,
-Homebrew, containers, Claude Code and other AI tools. Every hidden folder in your home folder and
-every folder in `~/Library/Caches` is listed from the disk, so a new tool shows up by itself.
+## Security
 
-Every row opens to what is inside it: the build folders of a project, and which project or device
-stands behind a DerivedData folder, a simulator or a Claude Code history. The page's last section
-lists exactly what is measured, and what is not.
-
-- It only measures. It never removes anything.
-- The page answers on `127.0.0.1` only, not to other computers.
-- A measurement runs at low priority. If the computer slept through the hour, it runs on waking.
-- Files shared between folders (hard links, APFS clones) can be counted twice.
-- Folders macOS protects cannot be read; the page says how many.
-
-Open **Settings** on the page to choose the projects folders (as many as you like), the folders to
-leave out and the hour. The same settings are in `~/.config/devrun/config.json`; the format is in
-`config.example.json`, and the port can be changed only there. Without settings, diskwatch looks
-in the usual folders (`~/Developer`, `~/Projects`, `~/code`…).
-
-A project is the outermost folder with `.git` above a build folder; without git, the first two
-folder levels.
-
-## Your data
-
-Settings and measurements hold your folder and project names, so they live outside this repo:
-`~/.config/devrun` and `~/DevRuns` (readable only by you; recorded commands may hold secrets).
+The page answers only on `127.0.0.1`: other computers on the network cannot open it, and other sites
+in your browser cannot read it or change its settings.
 
 ## Tests
 
-`python3 -m unittest discover -s tests`
+```bash
+python3 -m unittest discover -s tests
+```
 
 MIT licence.
