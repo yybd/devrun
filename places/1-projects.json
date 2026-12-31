@@ -1,5 +1,5 @@
 {
-  "name": {"en": "Projects", "he": "פרויקטים"},
+  "name": {"en": "Projects", "he": "סביבת הפרויקטים"},
   "about": {"en": "What was created inside your projects folders: build folders, at any depth. Not the source code.", "he": "מה שנוצר בתוך תיקיות הפרויקטים: תיקיות בנייה, בכל עומק. לא קוד המקור."},
 
   "look_in": [

@@ -47,7 +47,8 @@ terminal has to stay open.
 
 ## What diskwatch looks at
 
-Only what development leaves behind and **may be deleted**, in two categories. All of it is declared in files you
+Only what development leaves behind and **may be deleted**, in three environments,
+by where the file is. All of it is declared in files you
 can read and change: see [The lists](#the-lists). What is declared is measured with everything inside it;
 what is not declared is not measured.
 
@@ -82,24 +83,43 @@ Each one is counted under its project: the outermost folder above it that has `.
 the first two folder levels are used. Claude Code worktrees count under their project and are also
 shown separately. A folder with one of these names that holds your own source is counted too.
 
-### 2. Development outputs: what was created or downloaded outside the projects
+### 2. Tools: what each tool keeps in a folder of its own
 
 | Kind | Place |
 |---|---|
-| Claude | Claude Code (`~/.claude`), Claude desktop app (`~/Library/Application Support/Claude`), Claude logs (`~/Library/Logs/Claude`), Claude Code cache (`~/Library/Caches/claude-cli-nodejs`), Claude app caches (`~/Library/Caches/com.anthropic.*`), Claude Code temporary files (`/private/tmp/claude-<user id>`) |
-| Other AI tools | Codex cache (`~/Library/Caches/Codex`), Antigravity cache (`~/Library/Caches/com.google.antigravity`), Antigravity updates (`~/Library/Caches/antigravity-updater`), OpenCode app (`~/Library/Application Support/ai.opencode.desktop`), OpenCode updates (`~/Library/Caches/@opencode*`), Codex app (`~/Library/Application Support/Codex`), Codex (`~/.codex`), Gemini CLI (`~/.gemini`), Antigravity conversations (`~/.gemini/antigravity`), Antigravity IDE conversations (`~/.gemini/antigravity-ide`), Antigravity CLI conversations (`~/.gemini/antigravity-cli`) |
+| Claude | Claude Code (`~/.claude`), Claude desktop app (`~/Library/Application Support/Claude`) |
+| Other AI tools | OpenCode app (`~/Library/Application Support/ai.opencode.desktop`), Codex app (`~/Library/Application Support/Codex`), Codex (`~/.codex`), Gemini CLI (`~/.gemini`), Antigravity conversations (`~/.gemini/antigravity`), Antigravity IDE conversations (`~/.gemini/antigravity-ide`), Antigravity CLI conversations (`~/.gemini/antigravity-cli`) |
 | Code editors | Visual Studio Code (`~/Library/Application Support/Code`), Cursor (`~/Library/Application Support/Cursor`), Antigravity (`~/Library/Application Support/Antigravity`), Antigravity IDE (`~/Library/Application Support/Antigravity IDE`) |
-| Apple | Xcode (`~/Library/Developer/Xcode`), Simulators (`~/Library/Developer/CoreSimulator`), Other Apple tools (`~/Library/Developer`), CocoaPods (`~/Library/Caches/CocoaPods`), Swift Package Manager (`~/Library/Caches/org.swift.swiftpm`), Clang compiler (`{user_cache}`), Sparkle (`~/Library/Caches/Sparkle_generate_appcast`), Simulator system caches (`/Library/Developer/CoreSimulator`) |
+| Apple | Xcode (`~/Library/Developer/Xcode`), Simulators (`~/Library/Developer/CoreSimulator`), Other Apple tools (`~/Library/Developer`), Simulator system caches (`/Library/Developer/CoreSimulator`) |
 | Android | Android emulators (`~/.android`), Gradle (`~/.gradle`) |
-| JavaScript | npm (`~/.npm`), pnpm (`~/Library/pnpm`), Playwright (`~/Library/Caches/ms-playwright`), pnpm cache (`~/Library/Caches/pnpm`), Yarn cache (`~/Library/Caches/Yarn`), node-gyp (`~/Library/Caches/node-gyp`), Electron (`~/Library/Caches/electron`), pkg (`~/.pkg-cache`), TypeScript (`~/Library/Caches/typescript`), Yarn (`~/.yarn/berry`), Bun (`~/.bun/install`), Expo (`~/.expo`) |
-| Rust | Cargo (`~/.cargo`), cargo-xwin (`~/Library/Caches/cargo-xwin`) |
-| Python | pip (`~/Library/Caches/pip`) |
+| JavaScript | npm (`~/.npm`), pnpm (`~/Library/pnpm`), pkg (`~/.pkg-cache`), Yarn (`~/.yarn/berry`), Bun (`~/.bun/install`), Expo (`~/.expo`) |
+| Rust | Cargo (`~/.cargo`) |
 | Java | Maven (`~/.m2`) |
-| Go | Go packages (`~/go`), Go build cache (`~/Library/Caches/go-build`), Playwright for Go (`~/Library/Caches/ms-playwright-go`) |
+| Go | Go packages (`~/go`) |
 | Dart | Dart analysis (`~/.dartServer`), pub (`~/.pub-cache`) |
+| Containers | Colima (`~/.colima`), OrbStack (`~/.orbstack`), Lima (`~/.lima`) |
+| General | NuGet (`~/.nuget`), PlatformIO (`~/.platformio`) |
+
+### 3. System: what was left in the folders all apps share
+
+- `~/Library/Caches`: Caches of all apps
+- `~/Library/Logs`: Logs of all apps
+- `~/.cache`: Caches of command-line tools
+- `/private/tmp`: Temporary files
+- `{user_cache}`: Caches macOS makes for each user
+
+| Kind | Place |
+|---|---|
+| Claude | Claude logs (`~/Library/Logs/Claude`), Claude Code cache (`~/Library/Caches/claude-cli-nodejs`), Claude app caches (`~/Library/Caches/com.anthropic.*`), Claude Code temporary files (`/private/tmp/claude-<user id>`) |
+| Other AI tools | Codex cache (`~/Library/Caches/Codex`), Antigravity cache (`~/Library/Caches/com.google.antigravity`), Antigravity updates (`~/Library/Caches/antigravity-updater`), OpenCode updates (`~/Library/Caches/@opencode*`) |
+| Apple | CocoaPods (`~/Library/Caches/CocoaPods`), Swift Package Manager (`~/Library/Caches/org.swift.swiftpm`), Clang compiler (`{user_cache}`), Sparkle (`~/Library/Caches/Sparkle_generate_appcast`) |
+| JavaScript | Playwright (`~/Library/Caches/ms-playwright`), pnpm cache (`~/Library/Caches/pnpm`), Yarn cache (`~/Library/Caches/Yarn`), node-gyp (`~/Library/Caches/node-gyp`), Electron (`~/Library/Caches/electron`), TypeScript (`~/Library/Caches/typescript`) |
+| Rust | cargo-xwin (`~/Library/Caches/cargo-xwin`) |
+| Python | pip (`~/Library/Caches/pip`) |
+| Go | Go build cache (`~/Library/Caches/go-build`), Playwright for Go (`~/Library/Caches/ms-playwright-go`) |
 | Homebrew | Homebrew downloads (`~/Library/Caches/Homebrew`) |
-| Containers | Colima (`~/.colima`), OrbStack (`~/.orbstack`), Lima (`~/.lima`), Colima cache (`~/Library/Caches/colima`), Lima cache (`~/Library/Caches/lima`) |
-| General | NuGet (`~/.nuget`), Shared cache of tools (`~/.cache`), Other caches (`~/Library/Caches`), PlatformIO (`~/.platformio`) |
+| Containers | Colima cache (`~/Library/Caches/colima`), Lima cache (`~/Library/Caches/lima`) |
+| General | Shared cache of tools (`~/.cache`), Other caches (`~/Library/Caches`) |
 
 Some of these hold work of yours: conversations, archives, simulators, virtual machines. The page says
 of every path what happens if it is deleted.
@@ -123,14 +143,15 @@ as they are, under "What is measured here".
 | [`places/0-kinds.json`](places/0-kinds.json) | the kinds a path can have |
 | [`places/0-not-measured.json`](places/0-not-measured.json) | what is not measured, as the page shows it |
 | [`places/1-projects.json`](places/1-projects.json) | where projects are looked for, and the build folders measured inside them |
-| [`places/2-outputs.json`](places/2-outputs.json) | development outputs: the places outside the projects, and their paths |
-| [`places/3-devrun.json`](places/3-devrun.json) | for devrun: what it can remove, and the caches it only reports |
+| [`places/2-tools.json`](places/2-tools.json) | the tools: their places and paths |
+| [`places/3-system.json`](places/3-system.json) | the system: the shared folders, and the places and paths in them |
+| [`places/4-devrun.json`](places/4-devrun.json) | for devrun: what it can remove, and the caches it only reports |
 
-### Category, place, path and kind
+### Environment, place, path and kind
 
 | Word | What it is | For example |
 |---|---|---|
-| **Category** | where it was created: in the projects or outside them. Each category is a file | development outputs |
+| **Environment** | where the file is: in a project, in a folder of a tool, or in a folder all apps share. Each one is a file | system |
 | **Place** | a tool or a subject. It is a name, not a folder | pip |
 | **Path** | a folder or a file on the disk. It has a size, and it can be deleted | `~/Library/Caches/pip` |
 | **Kind** | the field a path belongs to | Python |
@@ -184,6 +205,8 @@ And in general:
 - Declare only what may be deleted: the cache of a tool, and not the tool or its settings.
 - A path is measured with everything inside it. If a path inside it is declared too, that one is counted by
   itself, and not twice.
+- The environment follows from the path: inside one of the `shared_folders` of `3-system.json` it is the
+  system, anywhere else it is a tool's. A path in the wrong file is an error.
 - `*` may stand only in the last part of a path. `{uid}` is your user number, and `{user_cache}` is the
   folder macOS gives each user for caches. Links are skipped.
 
@@ -192,7 +215,7 @@ the original, so `git pull` does not touch it, and it does not receive later add
 Changes show on the page at the next refresh and are counted from the next measurement. A mistake in a
 file is shown on the page with the name of the file, and nothing is measured until it is fixed.
 
-**Take care with `3-devrun.json`**: `devrun clean` deletes what a run created in the places under
+**Take care with `4-devrun.json`**: `devrun clean` deletes what a run created in the places under
 `removable`, and the build folders it created that git ignores. A place under `removable` must be inside
 `~/Library` or a hidden folder.
 
@@ -202,9 +225,9 @@ To add or remove a single path, Settings is enough.
 
 ## Reading the page
 
-The page has three tabs: an overview, and one for each category, with its size in the title. The overview also
-sums each kind, from the projects and the outputs together. At the top of a category's tab, "What is measured
-here" shows its declarations.
+The page has four tabs: an overview, and one for each environment, with its size in the title. The overview
+also sums each kind, from all of them together. At the top of an environment's tab, "What is measured here"
+shows its declarations.
 
 - It reads sizes, not your files. The only files it opens are the two small ones in which Xcode writes
   a project's path and a simulator's name.
@@ -220,7 +243,7 @@ here" shows its declarations.
 Open **Settings** on the page to choose:
 
 - **Projects**: the projects folders, as many as you like, and folders inside them to leave out.
-- **Development outputs**: folders to add, each with its kind, and paths to remove from the measurement.
+- **Tools and system**: folders to add, each with its kind, and paths to remove from the measurement.
   Removing a path deletes nothing from the disk. What is already declared inside an added folder is
   counted by itself and not twice.
 - **Daily measurement**: the hour, 03:30 unless you change it. If the computer slept through it, it

@@ -65,9 +65,10 @@ class T(unittest.TestCase):
         self.assertAlmostEqual(s["places"]["~/Library/Application Support"] / 1e6, 12, delta=.5)  # nothing counted twice
         l = d.lists()
         cats, kinds = d.totals(s, l, d.lookup(d.declared(l) + [{"path": "~/Library/Application Support", "kind": "rust"}]))
-        self.assertAlmostEqual(cats["outputs"] / 1e6, 34, delta=1)
-        self.assertAlmostEqual(kinds["claude"]["outputs"] / 1e6, 11, delta=.5)
-        self.assertAlmostEqual(kinds["rust"]["outputs"] / 1e6, 12, delta=.5)
+        self.assertAlmostEqual(cats["tools"] / 1e6, 23, delta=1)
+        self.assertAlmostEqual(cats["system"] / 1e6, 11, delta=.5)  # .cache is a folder all tools share
+        self.assertAlmostEqual(kinds["claude"]["tools"] / 1e6, 11, delta=.5)
+        self.assertAlmostEqual(kinds["rust"]["tools"] / 1e6, 12, delta=.5)
         self.assertAlmostEqual(kinds["rust"]["projects"] / 1e6, 26, delta=.5)  # target, in the projects
 
     def test_a_path_inside_a_declared_one_is_counted_once(self):
@@ -181,7 +182,7 @@ class T(unittest.TestCase):
                 self.assertTrue(f"`{n}`" in text, f"{n} is missing from {name}")
             for x in d.declared(l):
                 self.assertTrue(x["path"].replace("{uid}", "").replace("{user_cache}/", "").rstrip("*").split("/")[-1].strip() in text
-                                or l["outputs"]["places"][x["place"]]["path"] in text, f"{x['path']} is missing from {name}")
+                                or l[x["category"]]["places"][x["place"]]["path"] in text, f"{x['path']} is missing from {name}")
 
     def test_the_lists_are_read_from_the_files(self):
         import diskwatch as d
@@ -193,7 +194,7 @@ class T(unittest.TestCase):
             (own / name).write_text(value if isinstance(value, str) else json.dumps(value))
 
         def one(*paths, **place):
-            return {"name": "Outputs", "about": "x", "places": [{"name": "x", "path": "~/.tool", "paths": list(paths), **place}]}
+            return {"name": "Tools", "about": "x", "places": [{"name": "x", "path": "~/.tool", "paths": list(paths), **place}]}
         y = {"name": "y", "path": "b", "kind": "js"}
         self.put("work/app/my-output/x", 15)
         self.put("work/app/deep/my/output/x", 16)
@@ -205,20 +206,20 @@ class T(unittest.TestCase):
         self.assertFalse([p for p in a["places"] if "tool" in p])
         put("1-projects.json", {**projects, "build_folders": [{"name": "my-output", "made_by": "Me", "kind": "js"}, {"name": "my/output", "made_by": "Me", "kind": "js"}]})
         good = one({**y, "path": "data-*"}, {**y, "path": "data-b", "kind": "rust"})
-        put("2-outputs.json", good)
+        put("2-tools.json", good)
         s = self.go()[-1]
-        self.assertEqual(set(s["places"]), {"~/.tool/data-a", "~/.tool/data-b"})
+        self.assertEqual(set(s["places"]), {"~/.tool/data-a", "~/.tool/data-b", "~/.cache"})  # .cache is in the list of the system
         self.assertEqual(set(s["projects"]["~/work/app"]["parts"]), {"my-output", "deep/my/output"})
-        self.assertEqual(d.lookup(d.declared({"outputs": good}))("~/.tool/data-b/x")["kind"], "rust")  # a full name wins over one with *
+        self.assertEqual(d.lookup(d.declared({"tools": good, "system": {"places": []}}))("~/.tool/data-b/x")["kind"], "rust")  # a full name wins over one with *
         self.assertTrue(s["lists"]["projects"] != a["lists"]["projects"] and s["lists"]["places"] != a["lists"]["places"])
         whole = {"path": ".", "kind": "js"}
         for bad in ("{", "{}", one(whole, path="~/*"), one(whole, path="~/.*/"), one(whole, path="~/a/*/b"), one(whole, path="Library"), one(),
                     one(whole, name=None, paths=None), one({"path": "b", "kind": "js"}), one({**y, "path": "b/c"}), one(whole, y), one(y, y),
                     one(whole, if_deleted="lost"), one({**y, "item_names": "z"}), one({"name": "y", "path": "b"}), one({**y, "kind": "z"}),
-                    one({**y, "if_deleted": "z"})):
-            put("2-outputs.json", bad)
+                    one({**y, "if_deleted": "z"}), one(whole, path="~/Library/Caches/x")):
+            put("2-tools.json", bad)
             r = subprocess.run([sys.executable, TOOL, "measure"], capture_output=True, text=True, env=self.env)
-            self.assertIn("ValueError: ~/.config/devrun/places/2-outputs.json: ", r.stderr.splitlines()[-1], bad)
+            self.assertIn("ValueError: ~/.config/devrun/places/2-tools.json: ", r.stderr.splitlines()[-1], bad)
         self.assertEqual(json.loads(self.hist.read_text().splitlines()[-1])["places"], s["places"])  # the last good one stays
 
     def test_the_code_names_no_place(self):

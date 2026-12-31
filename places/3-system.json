@@ -1,0 +1,268 @@
+{
+  "name": {"en": "System", "he": "סביבת המערכת"},
+  "about": {"en": "What the work left in the folders all apps share: caches, logs and temporary files.", "he": "מה שהעבודה השאירה בתיקיות שמשותפות לכל האפליקציות: מטמונים, יומנים וקבצים זמניים."},
+
+  "shared_folders_note": "The folders that make up this environment. A path inside one of them is declared in this file, and any other path in 2-tools.json.",
+  "shared_folders": [
+    {"path": "~/Library/Caches", "description": {"en": "Caches of all apps", "he": "המטמונים של כל האפליקציות"}},
+    {"path": "~/Library/Logs", "description": {"en": "Logs of all apps", "he": "היומנים של כל האפליקציות"}},
+    {"path": "~/.cache", "description": {"en": "Caches of command-line tools", "he": "המטמונים של כלי שורת הפקודה"}},
+    {"path": "/private/tmp", "description": {"en": "Temporary files", "he": "קבצים זמניים"}},
+    {"path": "{user_cache}", "description": {"en": "Caches macOS makes for each user", "he": "מטמונים ש-macOS יוצר לכל משתמש"}}
+  ],
+
+  "how_to_read": [
+    "Only what may be deleted is declared here. Tools, settings and sign-ins are not, so they are not measured.",
+    "A place is a tool or a subject, for example pip. It is a name, not a folder.",
+    "A path is a folder or a file on the disk. Every place has one path or more, in \"paths\", and each path has a kind.",
+    "The \"path\" of a place is where its paths are; \".\" in \"paths\" means that folder itself.",
+    "Everything inside a declared path is measured with it. What is not declared is not measured.",
+    "When a path inside it is declared too, that one is counted by itself and not twice."
+  ],
+
+  "places": [
+    {
+      "name": {"en": "Claude logs", "he": "היומנים של Claude"},
+      "path": "~/Library/Logs/Claude",
+      "description": {"en": "Logs", "he": "יומנים"},
+      "paths": [
+        {"path": ".", "kind": "claude", "if_deleted": "lost"}
+      ]
+    },
+
+    {
+      "name": {"en": "Claude Code cache", "he": "המטמון של Claude Code"},
+      "path": "~/Library/Caches/claude-cli-nodejs",
+      "description": {"en": "Cache and logs", "he": "מטמון ויומנים"},
+      "paths": [
+        {"path": ".", "kind": "claude", "if_deleted": "rebuilt"}
+      ]
+    },
+
+    {
+      "name": {"en": "Claude app caches", "he": "המטמונים של אפליקציית Claude"},
+      "path": "~/Library/Caches/com.anthropic.*",
+      "description": {"en": "Caches", "he": "מטמונים"},
+      "paths": [
+        {"path": ".", "kind": "claude", "if_deleted": "rebuilt"}
+      ]
+    },
+
+    {
+      "name": {"en": "Claude Code temporary files", "he": "קבצים זמניים של Claude Code"},
+      "path": "/private/tmp/claude-{uid}",
+      "description": {"en": "Temporary files of sessions", "he": "קבצים זמניים של שיחות"},
+      "paths": [
+        {"path": ".", "kind": "claude", "if_deleted": "lost"}
+      ]
+    },
+
+    {
+      "name": {"en": "Codex cache", "he": "המטמון של Codex"},
+      "path": "~/Library/Caches/Codex",
+      "description": {"en": "Cache", "he": "מטמון"},
+      "paths": [
+        {"path": ".", "kind": "ai", "if_deleted": "rebuilt"}
+      ]
+    },
+
+    {
+      "name": {"en": "Antigravity cache", "he": "המטמון של Antigravity"},
+      "path": "~/Library/Caches/com.google.antigravity",
+      "description": {"en": "Cache", "he": "מטמון"},
+      "paths": [
+        {"path": ".", "kind": "ai", "if_deleted": "rebuilt"}
+      ]
+    },
+
+    {
+      "name": {"en": "Antigravity updates", "he": "העדכונים של Antigravity"},
+      "path": "~/Library/Caches/antigravity-updater",
+      "description": {"en": "Downloaded updates", "he": "עדכונים שהורדו"},
+      "paths": [
+        {"path": ".", "kind": "ai", "if_deleted": "downloaded"}
+      ]
+    },
+
+    {
+      "name": {"en": "OpenCode updates", "he": "עדכונים של OpenCode"},
+      "path": "~/Library/Caches/@opencode*",
+      "description": {"en": "Downloaded updates", "he": "עדכונים שהורדו"},
+      "paths": [
+        {"path": ".", "kind": "ai", "if_deleted": "downloaded"}
+      ]
+    },
+
+    {
+      "name": "CocoaPods",
+      "path": "~/Library/Caches/CocoaPods",
+      "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
+      "paths": [
+        {"path": ".", "kind": "apple", "if_deleted": "downloaded"}
+      ]
+    },
+
+    {
+      "name": "Swift Package Manager",
+      "path": "~/Library/Caches/org.swift.swiftpm",
+      "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
+      "paths": [
+        {"path": ".", "kind": "apple", "if_deleted": "downloaded"}
+      ]
+    },
+
+    {
+      "name": {"en": "Clang compiler", "he": "המהדר Clang"},
+      "path": "{user_cache}",
+      "description": {"en": "Compiled modules", "he": "מודולים מהודרים"},
+      "paths": [
+        {"name": {"en": "Module cache", "he": "מטמון מודולים"}, "path": "clang",
+         "kind": "apple", "if_deleted": "rebuilt"}
+      ]
+    },
+
+    {
+      "name": "Sparkle",
+      "path": "~/Library/Caches/Sparkle_generate_appcast",
+      "description": {"en": "Unpacked versions, from preparing updates", "he": "גרסאות שחולצו בהכנת עדכונים"},
+      "paths": [
+        {"path": ".", "kind": "apple", "if_deleted": "rebuilt"}
+      ]
+    },
+
+    {
+      "name": "Playwright",
+      "path": "~/Library/Caches/ms-playwright",
+      "description": {"en": "Test browsers", "he": "דפדפני בדיקה"},
+      "paths": [
+        {"path": ".", "kind": "js", "if_deleted": "downloaded"}
+      ]
+    },
+
+    {
+      "name": {"en": "pnpm cache", "he": "המטמון של pnpm"},
+      "path": "~/Library/Caches/pnpm",
+      "description": {"en": "Cache", "he": "מטמון"},
+      "paths": [
+        {"path": ".", "kind": "js", "if_deleted": "downloaded"}
+      ]
+    },
+
+    {
+      "name": {"en": "Yarn cache", "he": "המטמון של Yarn"},
+      "path": "~/Library/Caches/Yarn",
+      "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
+      "paths": [
+        {"path": ".", "kind": "js", "if_deleted": "downloaded"}
+      ]
+    },
+
+    {
+      "name": "node-gyp",
+      "path": "~/Library/Caches/node-gyp",
+      "description": {"en": "Node headers for native modules", "he": "קובצי Node לבניית מודולים"},
+      "paths": [
+        {"path": ".", "kind": "js", "if_deleted": "downloaded"}
+      ]
+    },
+
+    {
+      "name": "Electron",
+      "path": "~/Library/Caches/electron",
+      "description": {"en": "Downloaded versions", "he": "גרסאות שהורדו"},
+      "paths": [
+        {"path": ".", "kind": "js", "if_deleted": "downloaded"}
+      ]
+    },
+
+    {
+      "name": "TypeScript",
+      "path": "~/Library/Caches/typescript",
+      "description": {"en": "Downloaded types", "he": "הגדרות טיפוסים שהורדו"},
+      "paths": [
+        {"path": ".", "kind": "js", "if_deleted": "downloaded"}
+      ]
+    },
+
+    {
+      "name": "cargo-xwin",
+      "path": "~/Library/Caches/cargo-xwin",
+      "description": {"en": "Windows SDK for cross-building", "he": "SDK של Windows לבנייה"},
+      "paths": [
+        {"path": ".", "kind": "rust", "if_deleted": "downloaded"}
+      ]
+    },
+
+    {
+      "name": "pip",
+      "path": "~/Library/Caches/pip",
+      "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
+      "paths": [
+        {"path": ".", "kind": "python", "if_deleted": "downloaded"}
+      ]
+    },
+
+    {
+      "name": {"en": "Go build cache", "he": "מטמון הבנייה של Go"},
+      "path": "~/Library/Caches/go-build",
+      "description": {"en": "Compiled code", "he": "קוד מהודר"},
+      "paths": [
+        {"path": ".", "kind": "go", "if_deleted": "rebuilt"}
+      ]
+    },
+
+    {
+      "name": {"en": "Playwright for Go", "he": "Playwright ל-Go"},
+      "path": "~/Library/Caches/ms-playwright-go",
+      "description": {"en": "Test driver", "he": "מנהל ההתקן לבדיקות"},
+      "paths": [
+        {"path": ".", "kind": "go", "if_deleted": "downloaded"}
+      ]
+    },
+
+    {
+      "name": {"en": "Homebrew downloads", "he": "ההורדות של Homebrew"},
+      "path": "~/Library/Caches/Homebrew",
+      "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
+      "paths": [
+        {"path": ".", "kind": "homebrew", "if_deleted": "downloaded"}
+      ]
+    },
+
+    {
+      "name": {"en": "Colima cache", "he": "המטמון של Colima"},
+      "path": "~/Library/Caches/colima",
+      "description": {"en": "Downloaded images", "he": "תמונות שהורדו"},
+      "paths": [
+        {"path": ".", "kind": "containers", "if_deleted": "downloaded"}
+      ]
+    },
+
+    {
+      "name": {"en": "Lima cache", "he": "המטמון של Lima"},
+      "path": "~/Library/Caches/lima",
+      "description": {"en": "Downloaded images", "he": "תמונות שהורדו"},
+      "paths": [
+        {"path": ".", "kind": "containers", "if_deleted": "downloaded"}
+      ]
+    },
+
+    {
+      "name": {"en": "Shared cache of tools", "he": "מטמון משותף של כלים"},
+      "path": "~/.cache",
+      "description": {"en": "Models, browsers and packages that many tools download", "he": "מודלים, דפדפנים וחבילות שכלים רבים מורידים"},
+      "paths": [
+        {"path": ".", "kind": "general", "if_deleted": "downloaded"}
+      ]
+    },
+
+    {
+      "name": {"en": "Other caches", "he": "מטמונים אחרים"},
+      "path": "~/Library/Caches",
+      "description": {"en": "Caches of all apps, apart from the tools named in this file", "he": "מטמונים של כל האפליקציות, חוץ מהכלים שרשומים בקובץ הזה"},
+      "paths": [
+        {"path": ".", "kind": "general", "if_deleted": "rebuilt"}
+      ]
+    }
+  ]
+}
