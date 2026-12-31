@@ -50,6 +50,10 @@ worktrees), and the fixed places: Xcode and simulators, Android, JavaScript, Rus
 Homebrew, containers, Claude Code and other AI tools. Every hidden folder in your home folder and
 every folder in `~/Library/Caches` is listed from the disk, so a new tool shows up by itself.
 
+Every row opens to what is inside it: the build folders of a project, and which project or device
+stands behind a DerivedData folder, a simulator or a Claude Code history. The page's last section
+lists exactly what is measured, and what is not.
+
 - It only measures. It never removes anything.
 - The page answers on `127.0.0.1` only, not to other computers.
 - A measurement runs at low priority. If the computer slept through the hour, it runs on waking.

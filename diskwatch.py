@@ -11,7 +11,7 @@ write to, and shows on one page what holds the disk and what grew.
 It only measures; it never removes anything. The page is served to this computer only.
 Settings, all optional: ~/.config/devrun/config.json (see config.example.json).
 """
-import json, os, plistlib, subprocess, sys, threading, time
+import json, os, plistlib, re, subprocess, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -22,9 +22,9 @@ STORE = HOME / "DevRuns"
 HISTORY = STORE / "disk-history.jsonl"
 CONFIG = HOME / ".config/devrun/config.json"
 LIB = HOME / "Library"
-CLAUDE_APP = LIB / "Application Support/Claude"
 LABEL = "local.diskwatch"
 SMALL = 10_000_000  # places below this are not stored
+PART = 100_000_000  # nor parts of a place below this
 USUAL_ROOTS = ["Developer", "Projects", "projects", "Code", "code", "dev", "src", "repos", "workspace"]
 BUILD = {"node_modules", "target", ".build", "build", "dist", "out", ".next", ".venv", "venv", "Pods",
          "DerivedData", ".gradle", ".turbo"}
@@ -72,16 +72,20 @@ def kids(p):
         return []
 
 
+SPLIT = [".claude", "Library/Application Support/Claude", "Library/Caches", "Library/Developer/Xcode",
+         "Library/Developer/CoreSimulator"]  # each folder in these is a place of its own
+SINGLE = ["Library/pnpm", "Library/Android", "Library/Logs/Claude"]
+
+
 def places():
     """Every fixed place, none inside another. Hidden folders and caches are listed from the
     disk, so a tool installed tomorrow shows up by itself."""
-    split = [HOME / ".claude", CLAUDE_APP, LIB / "Caches", LIB / "Developer/Xcode"]
-    out = [k for s in split for k in kids(s)]
+    out = [k for s in SPLIT for k in kids(HOME / s)]
     out += [p for p in kids(HOME) if p.name.startswith(".") and p.is_dir()
             and p.name not in (".Trash", ".claude", ".local")]
     out += [p for q in kids(HOME / ".local") for p in (kids(q) if q.name == "share" else [q])]
-    out += [p for p in kids(LIB / "Developer") if p.name != "Xcode"]
-    out += [LIB / "pnpm", LIB / "Android", LIB / "Logs/Claude"]
+    out += [p for p in kids(LIB / "Developer") if p.name not in ("Xcode", "CoreSimulator")]
+    out += [HOME / p for p in SINGLE]
     if "DEVRUN_HOME" not in os.environ:
         out += [Path(p) for p in FIXED]
     return [p for p in out if p.exists() and not p.is_symlink()]
@@ -127,28 +131,67 @@ def group(path):
 
 
 def du(p):
-    """Bytes on disk, or None when it could not be measured (never a false zero)."""
+    """(bytes on disk, {direct subfolder: bytes}), or (None, {}) when it could not be
+    measured (never a false zero)."""
     try:
-        r = subprocess.run(["du", "-skx", str(p)], capture_output=True, text=True, errors="replace", timeout=1800)
-        return int(r.stdout.split()[0]) * 1024
+        r = subprocess.run(["du", "-kx", "-d", "1", str(p)], capture_output=True, text=True, errors="replace", timeout=1800)
+        rows = [x.split("\t", 1) for x in r.stdout.splitlines() if "\t" in x]
+        return int(rows[-1][0]) * 1024, {Path(x).name: int(n) * 1024 for n, x in rows[:-1]}
     except (subprocess.TimeoutExpired, OSError, IndexError, ValueError):
-        return None
+        return None, {}
+
+
+def plist(p):
+    try:
+        return plistlib.loads(p.read_bytes())
+    except Exception:  # missing, unreadable or not a plist
+        return {}
+
+
+def label(place, name, projects):
+    """A readable name for a part whose folder name says little: which project or which device."""
+    where = short(place)
+    if where == "~/Library/Developer/Xcode/DerivedData":
+        w = plist(place / name / "info.plist").get("WorkspacePath")
+        return short(Path(w).parent) if w else name
+    if where == "~/Library/Developer/CoreSimulator/Devices":
+        d = plist(place / name / "device.plist")
+        return f"{d['name']} ({str(d.get('runtime', '')).rsplit('.', 1)[-1]})" if d.get("name") else name
+    if where == "~/.claude/projects":  # Claude Code writes the path with every other sign as a dash
+        dash = lambda p: re.sub(r"[^A-Za-z0-9]", "-", str(p))
+        for p in sorted(projects, key=lambda p: -len(str(p))):
+            if name == dash(p) or name.startswith(dash(p) + "-"):
+                rest = name[len(dash(p)):].strip("-")
+                return short(p) + (f" ({rest})" if rest else "")
+        return name.replace(dash(HOME) + "-", "~ ", 1)
+    return name
 
 
 def sample():
     ps, bs = places(), list(build_dirs(config()))
     with ThreadPoolExecutor(6) as pool:
         sizes = list(pool.map(du, ps + [b for _, b in bs]))
-    projects, missed = {}, [short(p) for p, n in zip(ps + [b for _, b in bs], sizes) if n is None]
-    for (root, p), n in zip(bs, sizes[len(ps):]):
+    projects, folders = {}, set()
+    missed = [short(p) for p, (n, _) in zip(ps + [b for _, b in bs], sizes) if n is None]
+    for (root, p), (n, _) in zip(bs, sizes[len(ps):]):
         name, wt = project(root, p)
-        row = projects.setdefault(short(name), {"bytes": 0, "worktrees": 0})
+        folders.add(name)
+        row = projects.setdefault(short(name), {"bytes": 0, "worktrees": 0, "parts": {}})
         row["bytes"] += n or 0
         row["worktrees"] += (n or 0) if wt else 0
+        if n and n >= SMALL:
+            row["parts"][str(p.relative_to(name))] = n
+    parts, labels = {}, {}
+    for p, (n, sub) in zip(ps, sizes):
+        big = {k: v for k, v in sub.items() if v >= PART}
+        if big:
+            parts[short(p)] = big
+            named = {k: label(p, k, folders) for k in big}
+            labels.update({f"{short(p)}/{k}": v for k, v in named.items() if v != k})
     st = os.statvfs(HOME)
     return {"date": date.today().isoformat(), "time": time.strftime("%H:%M"),
             "free": st.f_bavail * st.f_frsize, "disk": st.f_blocks * st.f_frsize,
-            "places": {short(p): n for p, n in zip(ps, sizes) if n and n >= SMALL},
+            "places": {short(p): n for p, (n, _) in zip(ps, sizes) if n and n >= SMALL}, "parts": parts, "labels": labels,
             "projects": {k: v for k, v in projects.items() if v["bytes"] >= SMALL}, "unmeasured": missed}
 
 
@@ -192,10 +235,21 @@ def runs(limit=30):
     return out
 
 
+def covers():
+    """What is looked at, for the page: the rules, and every place they find right now."""
+    c = config()
+    found = {}
+    for p in sorted(map(short, places())):
+        found.setdefault(group(p), []).append(p)
+    return {"projects": [short(p) for p in c["projects"]], "exclude": [short(p) for p in sorted(c["exclude"])],
+            "build": sorted(BUILD), "each": ["~/" + p for p in SPLIT + [".local/share"]], "single": ["~/" + p for p in SINGLE] + FIXED,
+            "found": found}
+
+
 def data(state):
     hist = history()
     out = {"measuring": state["measuring"], "error": state["error"], "at": config()["at"], "runs": runs(),
-           "series": [{"date": h["date"], "free": h["free"]} for h in hist], "now": None, "past": {}}
+           "series": [{"date": h["date"], "free": h["free"]} for h in hist], "now": None, "past": {}, "covers": covers()}
     if hist:
         full = lambda s: dict(s, totals=totals(s))
         now, today = hist[-1], date.fromisoformat(hist[-1]["date"])

@@ -44,7 +44,27 @@ class T(unittest.TestCase):
         self.assertAlmostEqual(s["projects"]["~/work/app"]["bytes"] / 1e6, 26, delta=.5)
         self.assertAlmostEqual(s["projects"]["~/work/app"]["worktrees"] / 1e6, 14, delta=.5)
         self.assertEqual(set(s["places"]), {"~/.newtool", "~/.claude/projects"})
+        self.assertEqual(set(s["projects"]["~/work/app"]["parts"]), {"target", ".claude/worktrees/w/target"})
         self.assertNotIn(str(self.home), json.dumps(s))
+
+    def test_labels_say_which_project_or_device(self):
+        import plistlib
+        import diskwatch as d
+        home, d.HOME = d.HOME, self.home
+        try:
+            for rel, value in (("Library/Developer/Xcode/DerivedData/App-abc/info.plist", {"WorkspacePath": f"{self.home}/work/app/App.xcodeproj"}),
+                               ("Library/Developer/CoreSimulator/Devices/U1/device.plist", {"name": "iPhone 17", "runtime": "x.SimRuntime.iOS-26-0"})):
+                f = self.home / rel
+                f.parent.mkdir(parents=True)
+                f.write_bytes(plistlib.dumps(value))
+            app = self.home / "work/app"
+            dash = "".join(c if c.isalnum() else "-" for c in str(app))
+            self.assertEqual(d.label(self.home / "Library/Developer/Xcode/DerivedData", "App-abc", []), "~/work/app")
+            self.assertEqual(d.label(self.home / "Library/Developer/CoreSimulator/Devices", "U1", []), "iPhone 17 (iOS-26-0)")
+            self.assertEqual(d.label(self.home / ".claude/projects", dash, {app}), "~/work/app")
+            self.assertEqual(d.label(self.home / ".claude/projects", dash + "--claude-worktrees-x", {app}), "~/work/app (claude-worktrees-x)")
+        finally:
+            d.HOME = home
 
     def test_server(self):
         s = self.go()[-1]
@@ -67,6 +87,7 @@ class T(unittest.TestCase):
             d = json.loads(ask("/data")[1])
             self.assertEqual(d["past"]["7"]["date"], old["date"])
             self.assertIsNone(d["past"]["30"])
+            self.assertIn("~/.newtool", d["covers"]["found"]["other"])
             self.assertEqual(ask("/data", Host="evil.example")[0], 403)
             self.assertEqual(ask("/../devrun.py")[0], 404)
             self.assertEqual(ask("/measure", "POST")[0], 403)
