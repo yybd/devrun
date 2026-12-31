@@ -12,7 +12,7 @@
   ],
 
   "how_to_read": [
-    "Only what may be deleted is declared here. Tools, settings and sign-ins are not, so they are not measured.",
+    "Everything that belongs to development and may be deleted is declared: caches, sessions, and versions, models and machines that were downloaded. Programs, settings and sign-ins are not.",
     "A place is a tool or a subject, for example pip. It is a name, not a folder.",
     "A path is a folder or a file on the disk. Every place has one path or more, in \"paths\", and each path has a kind.",
     "The \"path\" of a place is where its paths are; \".\" in \"paths\" means that folder itself.",

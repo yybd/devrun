@@ -110,6 +110,24 @@
       "description": {"en": "Versions prepared for release", "he": "גרסאות שהוכנו להפצה"}
     },
     {
+      "name": "releases",
+      "kind": "general",
+      "made_by": {"en": "Release scripts", "he": "סקריפטים של הפצה"},
+      "description": {"en": "Versions prepared for release", "he": "גרסאות שהוכנו להפצה"}
+    },
+    {
+      "name": "dist-web",
+      "kind": "general",
+      "made_by": {"en": "Many tools", "he": "כלים רבים"},
+      "description": {"en": "Build output for the web", "he": "תוצרי בנייה לאתר"}
+    },
+    {
+      "name": ".bundle",
+      "kind": "general",
+      "made_by": {"en": "Packaging scripts, Ruby Bundler", "he": "סקריפטים של אריזה, Ruby Bundler"},
+      "description": {"en": "Files gathered to package an app", "he": "קבצים שנאספו לאריזת אפליקציה"}
+    },
+    {
       "name": "build-device",
       "kind": "apple",
       "made_by": "xcodebuild",

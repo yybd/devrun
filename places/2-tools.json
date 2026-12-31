@@ -1,9 +1,9 @@
 {
   "name": {"en": "Tools", "he": "סביבת הכלים"},
-  "about": {"en": "What each tool keeps in a folder of its own, and can be deleted. The tools themselves are not measured.", "he": "מה שכל כלי שומר בתיקייה משלו, ואפשר למחוק. הכלים עצמם לא נמדדים."},
+  "about": {"en": "What each tool keeps in a folder of its own, and can be deleted. The programs themselves are not measured.", "he": "מה שכל כלי שומר בתיקייה משלו, ואפשר למחוק. התוכנות עצמן לא נמדדות."},
 
   "how_to_read": [
-    "Only what may be deleted is declared here. Tools, settings and sign-ins are not, so they are not measured.",
+    "Everything that belongs to development and may be deleted is declared: caches, sessions, and versions, models and machines that were downloaded. Programs, settings and sign-ins are not.",
     "A place is a tool or a subject, for example pip. It is a name, not a folder.",
     "A path is a folder or a file on the disk. Every place has one path or more, in \"paths\", and each path has a kind.",
     "The \"path\" of a place is where its paths are; \".\" in \"paths\" means that folder itself.",
@@ -43,6 +43,9 @@
         {"name": {"en": "Simulator builds", "he": "בניות לסימולטור"}, "path": "simulator-builds",
          "description": {"en": "Apps built for the iOS Simulator", "he": "אפליקציות שנבנו לסימולטור"},
          "kind": "claude"},
+        {"name": {"en": "Virtual machine", "he": "מכונה וירטואלית"}, "path": "vm_bundles",
+         "description": {"en": "The machine Cowork runs in", "he": "המכונה ש-Cowork רץ בתוכה"},
+         "kind": "claude", "if_deleted": "downloaded"},
         {"name": {"en": "Cowork sessions", "he": "שיחות Cowork"}, "path": "local-agent-mode-sessions",
          "kind": "claude", "if_deleted": "lost"},
         {"name": {"en": "Session records", "he": "רישומי שיחות"}, "path": "claude-code-sessions",
@@ -142,6 +145,43 @@
          "kind": "ai", "if_deleted": "lost"},
         {"name": {"en": "Browser recordings", "he": "הקלטות דפדפן"}, "path": "browser_recordings",
          "kind": "ai", "if_deleted": "lost"}
+      ]
+    },
+
+    {
+      "name": {"en": "Antigravity backup", "he": "הגיבוי של Antigravity"},
+      "path": "~/.gemini/antigravity-backup",
+      "description": {"en": "A copy of conversations and what was made in them", "he": "עותק של שיחות ומה שנוצר בהן"},
+      "paths": [
+        {"name": {"en": "Conversations", "he": "שיחות"}, "path": "conversations",
+         "kind": "ai", "if_deleted": "lost"},
+        {"name": {"en": "Work files", "he": "קובצי עבודה"}, "path": "brain",
+         "kind": "ai", "if_deleted": "lost"},
+        {"name": {"en": "Browser recordings", "he": "הקלטות דפדפן"}, "path": "browser_recordings",
+         "kind": "ai", "if_deleted": "lost"}
+      ]
+    },
+
+    {
+      "name": "LM Studio",
+      "path": "~/.lmstudio",
+      "description": {"en": "Models and engines", "he": "מודלים ומנועים"},
+      "paths": [
+        {"name": {"en": "Models", "he": "מודלים"}, "path": "models",
+         "kind": "ai", "if_deleted": "downloaded"},
+        {"name": {"en": "Engines and plugins", "he": "מנועים ותוספים"}, "path": "extensions",
+         "description": {"en": "Programs that run the models, by version", "he": "תוכנות שמריצות את המודלים, לפי גרסה"},
+         "kind": "ai", "if_deleted": "downloaded"}
+      ]
+    },
+
+    {
+      "name": "Ollama",
+      "path": "~/.ollama",
+      "description": {"en": "Models", "he": "מודלים"},
+      "paths": [
+        {"name": {"en": "Models", "he": "מודלים"}, "path": "models",
+         "kind": "ai", "if_deleted": "downloaded"}
       ]
     },
 
@@ -256,6 +296,40 @@
       "paths": [
         {"name": {"en": "Caches", "he": "מטמונים"}, "path": "Caches",
          "kind": "apple", "if_deleted": "rebuilt"}
+      ]
+    },
+
+    {
+      "name": {"en": "Simulator systems", "he": "מערכות לסימולטור"},
+      "path": "/System/Library/AssetsV2",
+      "description": {"en": "Versions of iOS and other systems, downloaded for the simulators", "he": "גרסאות של iOS ומערכות אחרות שהורדו לסימולטורים"},
+      "paths": [
+        {"name": {"en": "Versions", "he": "גרסאות"}, "path": "com_apple_MobileAsset_*SimulatorRuntime",
+         "description": {"en": "Deleted with: xcrun simctl runtime delete", "he": "מוחקים עם: xcrun simctl runtime delete"},
+         "kind": "apple", "if_deleted": "downloaded", "item_names": "simulator-systems"}
+      ]
+    },
+
+    {
+      "name": "Android SDK",
+      "path": "~/Library/Android/sdk",
+      "description": {"en": "Downloaded versions. The rest of the SDK is not measured", "he": "גרסאות שהורדו. שאר ה-SDK לא נמדד"},
+      "paths": [
+        {"name": {"en": "Emulator systems", "he": "מערכות לאמולטור"}, "path": "system-images",
+         "description": {"en": "Versions of Android for the emulators", "he": "גרסאות Android לאמולטורים"},
+         "kind": "android", "if_deleted": "downloaded"},
+        {"name": "NDK", "path": "ndk",
+         "description": {"en": "Compilers for native code, by version", "he": "מהדרים לקוד Native, לפי גרסה"},
+         "kind": "android", "if_deleted": "downloaded"},
+        {"name": {"en": "Build tools", "he": "כלי בנייה"}, "path": "build-tools",
+         "description": {"en": "By version", "he": "לפי גרסה"},
+         "kind": "android", "if_deleted": "downloaded"},
+        {"name": {"en": "Platforms", "he": "פלטפורמות"}, "path": "platforms",
+         "description": {"en": "By Android version", "he": "לפי גרסת Android"},
+         "kind": "android", "if_deleted": "downloaded"},
+        {"name": {"en": "Sources", "he": "קוד המקור של Android"}, "path": "sources",
+         "description": {"en": "By Android version", "he": "לפי גרסת Android"},
+         "kind": "android", "if_deleted": "downloaded"}
       ]
     },
 
@@ -459,6 +533,9 @@
       "path": "~/.platformio",
       "description": {"en": "Downloads", "he": "הורדות"},
       "paths": [
+        {"name": {"en": "Packages", "he": "חבילות"}, "path": "packages",
+         "description": {"en": "Compilers and frameworks for the boards", "he": "מהדרים וספריות ללוחות"},
+         "kind": "general", "if_deleted": "downloaded"},
         {"name": {"en": "Cache", "he": "מטמון"}, "path": ".cache",
          "kind": "general", "if_deleted": "downloaded"}
       ]

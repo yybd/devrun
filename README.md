@@ -73,6 +73,9 @@ page. Inside them, at any depth, it looks for folders that builds create:
 | `dist` | Many tools | General |
 | `out` | Many tools | General |
 | `release` | Release scripts | General |
+| `releases` | Release scripts | General |
+| `dist-web` | Many tools | General |
+| `.bundle` | Packaging scripts, Ruby Bundler | General |
 | `build-device` | xcodebuild | Apple |
 | `build-sim` | xcodebuild | Apple |
 | `gen/apple/Externals` | Tauri | Apple |
@@ -88,10 +91,10 @@ shown separately. A folder with one of these names that holds your own source is
 | Kind | Place |
 |---|---|
 | Claude | Claude Code (`~/.claude`), Claude desktop app (`~/Library/Application Support/Claude`) |
-| Other AI tools | OpenCode app (`~/Library/Application Support/ai.opencode.desktop`), Codex app (`~/Library/Application Support/Codex`), Codex (`~/.codex`), Gemini CLI (`~/.gemini`), Antigravity conversations (`~/.gemini/antigravity`), Antigravity IDE conversations (`~/.gemini/antigravity-ide`), Antigravity CLI conversations (`~/.gemini/antigravity-cli`) |
+| Other AI tools | OpenCode app (`~/Library/Application Support/ai.opencode.desktop`), Codex app (`~/Library/Application Support/Codex`), Codex (`~/.codex`), Gemini CLI (`~/.gemini`), Antigravity conversations (`~/.gemini/antigravity`), Antigravity IDE conversations (`~/.gemini/antigravity-ide`), Antigravity CLI conversations (`~/.gemini/antigravity-cli`), Antigravity backup (`~/.gemini/antigravity-backup`), LM Studio (`~/.lmstudio`), Ollama (`~/.ollama`) |
 | Code editors | Visual Studio Code (`~/Library/Application Support/Code`), Cursor (`~/Library/Application Support/Cursor`), Antigravity (`~/Library/Application Support/Antigravity`), Antigravity IDE (`~/Library/Application Support/Antigravity IDE`) |
-| Apple | Xcode (`~/Library/Developer/Xcode`), Simulators (`~/Library/Developer/CoreSimulator`), Other Apple tools (`~/Library/Developer`), Simulator system caches (`/Library/Developer/CoreSimulator`) |
-| Android | Android emulators (`~/.android`), Gradle (`~/.gradle`) |
+| Apple | Xcode (`~/Library/Developer/Xcode`), Simulators (`~/Library/Developer/CoreSimulator`), Simulator systems (`/System/Library/AssetsV2`), Other Apple tools (`~/Library/Developer`), Simulator system caches (`/Library/Developer/CoreSimulator`) |
+| Android | Android SDK (`~/Library/Android/sdk`), Android emulators (`~/.android`), Gradle (`~/.gradle`) |
 | JavaScript | npm (`~/.npm`), pnpm (`~/Library/pnpm`), pkg (`~/.pkg-cache`), Yarn (`~/.yarn/berry`), Bun (`~/.bun/install`), Expo (`~/.expo`) |
 | Rust | Cargo (`~/.cargo`) |
 | Java | Maven (`~/.m2`) |
@@ -126,7 +129,7 @@ of every path what happens if it is deleted.
 
 ### What it does not measure
 
-- **Development tools** you installed: Xcode, SDKs, Homebrew, Node versions, models. They are not meant to be deleted.
+- **Development tools** you installed: Xcode, Homebrew, languages such as Node and Rust, editor extensions. They are not meant to be deleted.
 - Settings, sign-ins, documents, photos, and your source code with its git history.
 - `~/Library/Containers`, where sandboxed apps (Docker Desktop too) keep their data.
 - A new tool that is in no list. Add its folder under **Settings**, or declare it in the file.
@@ -195,14 +198,14 @@ Of a **path**, in `paths`:
   `partly` or `lost`. Without it the page says "Not known". It is information only: diskwatch deletes
   nothing, and devrun does not use it.
 - `item_names`: optional, shows readable names for what it holds: `xcode-projects`,
-  `simulators` or `claude-projects`.
+  `simulators`, `simulator-systems` or `claude-projects`.
 
 And in general:
 
 - A text can be plain, or given in English and Hebrew as above.
 - A build folder in `1-projects.json` has `made_by` instead of `path`. Its `name` can also be the end of a
   path: `gen/apple/Externals`.
-- Declare only what may be deleted: the cache of a tool, and not the tool or its settings.
+- Declare only what may be deleted: the caches, sessions, versions, models and machines of a tool, and not the program or its settings.
 - A path is measured with everything inside it. If a path inside it is declared too, that one is counted by
   itself, and not twice.
 - The environment follows from the path: inside one of the `shared_folders` of `3-system.json` it is the
@@ -219,7 +222,7 @@ file is shown on the page with the name of the file, and nothing is measured unt
 `removable`, and the build folders it created that git ignores. A place under `removable` must be inside
 `~/Library` or a hidden folder.
 
-`release` is listed there under `never_remove`: it is measured, and devrun never removes it.
+`release` and `releases` are listed there under `never_remove`: they are measured, and devrun never removes them.
 
 To add or remove a single path, Settings is enough.
 

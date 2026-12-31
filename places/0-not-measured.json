@@ -8,7 +8,7 @@
     },
     {
       "name": {"en": "Development tools", "he": "כלי פיתוח"},
-      "description": {"en": "Programs, SDKs, extensions and models you installed, with their settings: they are not meant to be deleted", "he": "תוכנות, SDK, הרחבות ומודלים שהתקנת, עם ההגדרות שלהם: הם לא מיועדים למחיקה"}
+      "description": {"en": "Programs, language versions and extensions you installed, with their settings and sign-ins: they are not meant to be deleted", "he": "תוכנות, גרסאות של שפות והרחבות שהתקנת, עם ההגדרות והכניסות לחשבון: הם לא מיועדים למחיקה"}
     },
     {
       "name": {"en": "History of the source code", "he": "ההיסטוריה של קוד המקור"},
@@ -22,7 +22,7 @@
     {
       "name": {"en": "Other apps’ data", "he": "נתונים של אפליקציות אחרות"},
       "path": "~/Library/Application Support",
-      "description": {"en": "Only the declared caches and sessions are measured there", "he": "נמדדים שם רק המטמונים והשיחות שמוצהרים"}
+      "description": {"en": "Only the declared paths are measured there", "he": "נמדדים שם רק הנתיבים שמוצהרים"}
     },
     {
       "name": {"en": "Protected folders", "he": "תיקיות מוגנות"},

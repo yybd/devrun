@@ -26,7 +26,7 @@
   ],
 
   "never_remove_note": "Build folders of 1-projects.json that are measured and never removed: they may hold versions you already published.",
-  "never_remove": ["release"],
+  "never_remove": ["release", "releases"],
 
   "removable_note": "Each new item a run creates directly inside these can be removed.",
   "removable": [

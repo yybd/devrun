@@ -387,7 +387,7 @@ def plist(p):
         return {}
 
 
-READERS = ("xcode-projects", "simulators", "claude-projects")  # what item_names may be
+READERS = ("xcode-projects", "simulators", "simulator-systems", "claude-projects")  # what item_names may be
 
 
 def label(reader, place, name, projects):
@@ -398,6 +398,9 @@ def label(reader, place, name, projects):
     if reader == "simulators":
         d = plist(place / name / "device.plist")
         return f"{d['name']} ({str(d.get('runtime', '')).rsplit('.', 1)[-1]})" if d.get("name") else name
+    if reader == "simulator-systems":  # the folder of each platform holds one folder for a version
+        v = plist(place / name / "Info.plist").get("MobileAssetProperties", {}).get("SimulatorVersion")
+        return f"{re.sub('^.*_|SimulatorRuntime$', '', place.name)} {v}" if v else name
     if reader == "claude-projects":  # Claude Code writes the path with every other sign as a dash
         dash = lambda p: re.sub(r"[^A-Za-z0-9]", "-", str(p))
         for p in sorted(projects, key=lambda p: -len(str(p))):

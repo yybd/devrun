@@ -71,6 +71,9 @@ cd devrun
 | <span dir="ltr">`dist`</span> | כלים רבים | כללי |
 | <span dir="ltr">`out`</span> | כלים רבים | כללי |
 | <span dir="ltr">`release`</span> | סקריפטים של הפצה | כללי |
+| <span dir="ltr">`releases`</span> | סקריפטים של הפצה | כללי |
+| <span dir="ltr">`dist-web`</span> | כלים רבים | כללי |
+| <span dir="ltr">`.bundle`</span> | סקריפטים של אריזה, Ruby Bundler | כללי |
 | <span dir="ltr">`build-device`</span> | xcodebuild | Apple |
 | <span dir="ltr">`build-sim`</span> | xcodebuild | Apple |
 | <span dir="ltr">`gen/apple/Externals`</span> | Tauri | Apple |
@@ -84,10 +87,10 @@ cd devrun
 | סוג | מקום |
 |---|---|
 | Claude | Claude Code (<span dir="ltr">`~/.claude`</span>), אפליקציית Claude (<span dir="ltr">`~/Library/Application Support/Claude`</span>) |
-| כלי AI אחרים | אפליקציית OpenCode (<span dir="ltr">`~/Library/Application Support/ai.opencode.desktop`</span>), אפליקציית Codex (<span dir="ltr">`~/Library/Application Support/Codex`</span>), Codex (<span dir="ltr">`~/.codex`</span>), Gemini CLI (<span dir="ltr">`~/.gemini`</span>), שיחות של Antigravity (<span dir="ltr">`~/.gemini/antigravity`</span>), שיחות של Antigravity IDE (<span dir="ltr">`~/.gemini/antigravity-ide`</span>), שיחות של Antigravity CLI (<span dir="ltr">`~/.gemini/antigravity-cli`</span>) |
+| כלי AI אחרים | אפליקציית OpenCode (<span dir="ltr">`~/Library/Application Support/ai.opencode.desktop`</span>), אפליקציית Codex (<span dir="ltr">`~/Library/Application Support/Codex`</span>), Codex (<span dir="ltr">`~/.codex`</span>), Gemini CLI (<span dir="ltr">`~/.gemini`</span>), שיחות של Antigravity (<span dir="ltr">`~/.gemini/antigravity`</span>), שיחות של Antigravity IDE (<span dir="ltr">`~/.gemini/antigravity-ide`</span>), שיחות של Antigravity CLI (<span dir="ltr">`~/.gemini/antigravity-cli`</span>), הגיבוי של Antigravity (<span dir="ltr">`~/.gemini/antigravity-backup`</span>), LM Studio (<span dir="ltr">`~/.lmstudio`</span>), Ollama (<span dir="ltr">`~/.ollama`</span>) |
 | עורכי קוד | Visual Studio Code (<span dir="ltr">`~/Library/Application Support/Code`</span>), Cursor (<span dir="ltr">`~/Library/Application Support/Cursor`</span>), Antigravity (<span dir="ltr">`~/Library/Application Support/Antigravity`</span>), Antigravity IDE (<span dir="ltr">`~/Library/Application Support/Antigravity IDE`</span>) |
-| Apple | Xcode (<span dir="ltr">`~/Library/Developer/Xcode`</span>), סימולטורים (<span dir="ltr">`~/Library/Developer/CoreSimulator`</span>), כלים אחרים של Apple (<span dir="ltr">`~/Library/Developer`</span>), מטמוני המערכת של הסימולטורים (<span dir="ltr">`/Library/Developer/CoreSimulator`</span>) |
-| Android | אמולטורים של Android (<span dir="ltr">`~/.android`</span>), Gradle (<span dir="ltr">`~/.gradle`</span>) |
+| Apple | Xcode (<span dir="ltr">`~/Library/Developer/Xcode`</span>), סימולטורים (<span dir="ltr">`~/Library/Developer/CoreSimulator`</span>), מערכות לסימולטור (<span dir="ltr">`/System/Library/AssetsV2`</span>), כלים אחרים של Apple (<span dir="ltr">`~/Library/Developer`</span>), מטמוני המערכת של הסימולטורים (<span dir="ltr">`/Library/Developer/CoreSimulator`</span>) |
+| Android | Android SDK (<span dir="ltr">`~/Library/Android/sdk`</span>), אמולטורים של Android (<span dir="ltr">`~/.android`</span>), Gradle (<span dir="ltr">`~/.gradle`</span>) |
 | JavaScript | npm (<span dir="ltr">`~/.npm`</span>), pnpm (<span dir="ltr">`~/Library/pnpm`</span>), pkg (<span dir="ltr">`~/.pkg-cache`</span>), Yarn (<span dir="ltr">`~/.yarn/berry`</span>), Bun (<span dir="ltr">`~/.bun/install`</span>), Expo (<span dir="ltr">`~/.expo`</span>) |
 | Rust | Cargo (<span dir="ltr">`~/.cargo`</span>) |
 | Java | Maven (<span dir="ltr">`~/.m2`</span>) |
@@ -121,7 +124,7 @@ cd devrun
 
 ### מה הוא לא מודד
 
-- **כלי פיתוח** שהתקנתם: Xcode, SDK, Homebrew, גרסאות Node, מודלים. הם לא מיועדים למחיקה.
+- **כלי פיתוח** שהתקנתם: Xcode, Homebrew, שפות כמו Node ו-Rust, הרחבות של עורכים. הם לא מיועדים למחיקה.
 - הגדרות, כניסות לחשבון, מסמכים, תמונות, וקוד המקור עם היסטוריית git שלו.
 - <span dir="ltr">`~/Library/Containers`</span>, שבה אפליקציות מבודדות (גם Docker Desktop) שומרות את הנתונים שלהן.
 - כלי חדש שלא מופיע ברשימה. מוסיפים את התיקייה שלו תחת **הגדרות**, או מצהירים עליו בקובץ.
@@ -189,13 +192,13 @@ cd devrun
 - <span dir="ltr">`name`</span> ו-<span dir="ltr">`description`</span>: השם הוא חובה, חוץ מאשר ב-<span dir="ltr">`.`</span>.
 - <span dir="ltr">`kind`</span>: ערך <span dir="ltr">`id`</span> מתוך <span dir="ltr">`0-kinds.json`</span>.
 - <span dir="ltr">`if_deleted`</span>: רשות, מה קורה אם מוחקים אותו בעצמכם: <span dir="ltr">`rebuilt`</span> (נבנה מחדש), <span dir="ltr">`downloaded`</span> (יורד שוב), <span dir="ltr">`reinstall`</span> (צריך להתקין שוב), <span dir="ltr">`partly`</span> (חלק אובד) או <span dir="ltr">`lost`</span> (אובד). בלי השדה הדף כותב "לא ידוע". זה מידע בלבד: diskwatch לא מוחק דבר, ו-devrun לא משתמש בשדה.
-- <span dir="ltr">`item_names`</span>: רשות, מציג שמות קריאים למה שיש בה: <span dir="ltr">`xcode-projects`</span>, <span dir="ltr">`simulators`</span> או <span dir="ltr">`claude-projects`</span>.
+- <span dir="ltr">`item_names`</span>: רשות, מציג שמות קריאים למה שיש בה: <span dir="ltr">`xcode-projects`</span>, <span dir="ltr">`simulators`</span>, <span dir="ltr">`simulator-systems`</span> או <span dir="ltr">`claude-projects`</span>.
 
 ובאופן כללי:
 
 - טקסט יכול להיות פשוט, או באנגלית ובעברית כמו בדוגמה.
 - לתיקיית בנייה בקובץ <span dir="ltr">`1-projects.json`</span> יש <span dir="ltr">`made_by`</span> במקום <span dir="ltr">`path`</span>. השם שלה יכול להיות גם סוף של נתיב: <span dir="ltr">`gen/apple/Externals`</span>.
-- מצהירים רק על מה שמועמד למחיקה: המטמון של כלי, ולא הכלי או ההגדרות שלו.
+- מצהירים רק על מה שמועמד למחיקה: המטמונים, השיחות, הגרסאות, המודלים והמכונות של כלי, ולא התוכנה או ההגדרות שלה.
 - נתיב נמדד עם כל מה שבתוכו. אם גם נתיב שבתוכו מוצהר, הוא נספר בפני עצמו, ולא פעמיים.
 - הסביבה נקבעת לפי הנתיב: בתוך אחת מ-<span dir="ltr">`shared_folders`</span> שבקובץ <span dir="ltr">`3-system.json`</span> זו סביבת המערכת, ובכל מקום אחר סביבת הכלים. נתיב בקובץ הלא נכון הוא שגיאה.
 - <span dir="ltr">`*`</span> מותר רק בחלק האחרון של הנתיב. <span dir="ltr">`{uid}`</span> הוא מספר המשתמש במחשב, ו-<span dir="ltr">`{user_cache}`</span> היא התיקייה ש-macOS נותן לכל משתמש למטמונים. על קישורים מדלגים.
@@ -204,7 +207,7 @@ cd devrun
 
 **זהירות עם <span dir="ltr">`4-devrun.json`</span>**: הפקודה <span dir="ltr">`devrun clean`</span> מוחקת את מה שהרצה יצרה במקומות שתחת <span dir="ltr">`removable`</span>, ואת תיקיות הבנייה שהיא יצרה ו-git מתעלם מהן. מקום תחת <span dir="ltr">`removable`</span> חייב להיות בתוך <span dir="ltr">`~/Library`</span> או בתיקייה נסתרת.
 
-התיקייה <span dir="ltr">`release`</span> רשומה שם תחת <span dir="ltr">`never_remove`</span>: היא נמדדת, ו-devrun לעולם לא מסיר אותה.
+התיקיות <span dir="ltr">`release`</span> ו-<span dir="ltr">`releases`</span> רשומות שם תחת <span dir="ltr">`never_remove`</span>: הן נמדדות, ו-devrun לעולם לא מסיר אותן.
 
 כדי להוסיף או להסיר נתיב אחד, מספיק להשתמש בהגדרות.
 
