@@ -136,7 +136,8 @@ Every place is declared the same way:
   place is then measured item by item, and what you did not name is shown under "Everything else", so
   nothing is lost from the sum.
 - `if_deleted` is optional and says what happens if you delete the folder yourself: `rebuilt`, `downloaded`,
-  `reinstall`, `partly` or `lost`. Without it the page says "Not known". It is information only: diskwatch
+  `reinstall`, `partly` or `lost`. Without it the page says "Not known",
+  or "Open to see" for a place whose answer differs from one folder inside it to another. It is information only: diskwatch
   deletes nothing, and devrun does not use it.
 - `item_names`, on a folder in `inside`, shows readable names for what it holds: `xcode-projects`,
   `simulators` or `claude-projects`.
