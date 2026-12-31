@@ -292,7 +292,9 @@ def covers():
     for p in sorted(places()):
         found.setdefault(group(short(p)), []).append({"path": short(p), "dir": p.is_dir()})
     return {"projects": [short(p) for p in c["projects"]], "exclude": [short(p) for p in sorted(c["exclude"])],
-            "build": sorted(BUILD), "each": ["~/" + p for p in SPLIT + [".local/share"]], "single": ["~/" + p for p in SINGLE] + FIXED,
+            "build": sorted(BUILD),
+            "groups": {g: [p if p.startswith("/") else "~/" + p + ("*" if p.endswith(".") else "") for p in ps]
+                       + [f for f in FIXED if group(f) == g and f not in ps] for g, ps in GROUPS},
             "found": found}
 
 
