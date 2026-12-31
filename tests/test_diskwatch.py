@@ -189,8 +189,8 @@ class T(unittest.TestCase):
         self.assertIn("~/.tool", a["places"])
         base["1-projects.json"]["build_folders"] = [{"name": "my-output", "made_by": "Me"}]
         base["2-fixed.json"]["kinds"] = [{"id": "mine", "name": "Mine", "places": [
-            {"name": "x", "path": p} for p in ("~/.tool/*", "~/.tool/data/*", "~/.newtool")]}]
-        base["3-everything-else.json"]["skip"] = [{"name": "x", "path": "~/.claude"}]
+            {"name": "x", "path": p, "paths": [{"path": "."}]} for p in ("~/.tool/*", "~/.tool/data/*", "~/.newtool")]}]
+        base["3-everything-else.json"]["skip"] = [{"name": "x", "path": "~/.claude", "paths": [{"path": "."}]}]
         for n, v in base.items():
             put(n, v)
         s = self.go()[-1]
@@ -199,21 +199,22 @@ class T(unittest.TestCase):
         self.assertTrue(s["lists"]["projects"] != a["lists"]["projects"] and s["lists"]["places"] != a["lists"]["places"])
         one = lambda id="x", **place: {"kinds": [{"id": id, "name": "X", "places": [place] if place else []}]}
         for bad in ("{", "{}", one(name="x", path="~/*"), one(name="x", path="~/a/*/b"), one(name="x", path="Library"),
-                    one(path="~/a"), one(name="x"), one("other"), one(name="x", path="~/a", inside=[{"name": "y", "path": "b/c"}]),
-                    one(name="x", path="~/a", if_deleted="lost", inside=[{"name": "y", "path": "b"}]),
-                    one(name="x", path="~/a", inside=[{"name": "y", "path": "b", "item_names": "z"}])):
+                    one(path="~/a"), one(name="x"), one("other"), one(name="x", path="~/a", paths=[{"name": "y", "path": "b/c"}]),
+                    one(name="x", path="~/a", paths=[{"path": "."}, {"name": "y", "path": "b"}]),
+                    one(name="x", path="~/a", if_deleted="lost", paths=[{"name": "y", "path": "b"}]),
+                    one(name="x", path="~/a", paths=[{"name": "y", "path": "b", "item_names": "z"}])):
             put("2-fixed.json", bad)
             r = subprocess.run([sys.executable, TOOL, "measure"], capture_output=True, text=True, env=self.env)
             self.assertIn("ValueError: ~/.config/devrun/places/2-fixed.json: ", r.stderr.splitlines()[-1], bad)
         self.assertEqual(json.loads(self.hist.read_text().splitlines()[-1])["places"], s["places"])  # the last good one stays
 
-    def test_a_place_with_inside_is_measured_item_by_item(self):
+    def test_a_place_with_paths_is_measured_item_by_item(self):
         own = self.home / ".config/devrun/places"
         own.mkdir()
         self.put(".tool/data/x", 11)
         self.put(".tool/unlisted/x", 12)
         (own / "2-fixed.json").write_text(json.dumps({"kinds": [{"id": "mine", "name": "Mine", "places": [
-            {"name": "Tool", "path": "~/.tool", "inside": [{"name": "Its data", "path": "data"}]}]}]}))
+            {"name": "Tool", "path": "~/.tool", "paths": [{"name": "Its data", "path": "data"}]}]}]}))
         s = self.go()[-1]
         self.assertEqual({p for p in s["places"] if "tool/" in p}, {"~/.tool/data", "~/.tool/unlisted"})  # nothing is lost
         out = subprocess.run([sys.executable, "-c", "import json, diskwatch as d; print(json.dumps(d.covers()['found']['mine']))"],
@@ -224,12 +225,12 @@ class T(unittest.TestCase):
         import diskwatch as d
         l = d.lists()
         known = {v["id"] for v in l["if_deleted"]["values"]}
-        for x in d.declared(l):  # a place says it, or what is inside it does
-            self.assertTrue(x.get("if_deleted") in known or x.get("inside"), x["path"])
+        for x in d.declared(l):  # only the paths of a place say it
+            self.assertTrue(x["paths"], x["path"])
         own = self.home / ".config/devrun/places"
         own.mkdir()
         (own / "2-fixed.json").write_text(json.dumps({"kinds": [{"id": "mine", "name": "Mine", "places": [
-            {"name": "x", "path": "~/.tool", "inside": [{"name": "y", "path": "z", "if_deleted": "whatever"}]}]}]}))
+            {"name": "x", "path": "~/.tool", "paths": [{"name": "y", "path": "z", "if_deleted": "whatever"}]}]}]}))
         r = subprocess.run([sys.executable, TOOL, "measure"], capture_output=True, text=True, env=self.env)
         self.assertIn("if_deleted is not in 0-if-deleted.json: whatever", r.stderr)
 
@@ -239,7 +240,7 @@ class T(unittest.TestCase):
         l = d.lists()
         own = d.read_list("devrun")
         rows = d.declared(l) + l["rest"]["places"] + l["rest"]["skip"] + own["shared"] + own["removable"]
-        words = {x["path"] for x in rows} | {x["path"] + "/" + y["path"] for x in rows for y in x.get("inside", [])}
+        words = {x["path"] for x in rows} | {x["path"] + "/" + y["path"] for x in rows for y in x.get("paths", [])}
         words |= {n for n in d.build_names(l) if n not in ("build", "dist", "out", "target")} | set(l["projects"]["worktrees"])
         for f in ("diskwatch.py", "devrun.py", "page.html"):
             text = (ROOT / f).read_text()

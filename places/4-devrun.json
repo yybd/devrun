@@ -6,27 +6,27 @@
     {
       "name": "__pycache__",
       "made_by": "Python",
-      "what": {"en": "Compiled Python", "he": "Python מהודר"}
+      "description": {"en": "Compiled Python", "he": "Python מהודר"}
     },
     {
       "name": "coverage",
       "made_by": {"en": "Test tools", "he": "כלי בדיקה"},
-      "what": {"en": "Coverage reports", "he": "דוחות כיסוי"}
+      "description": {"en": "Coverage reports", "he": "דוחות כיסוי"}
     },
     {
       "name": ".pytest_cache",
       "made_by": "pytest",
-      "what": {"en": "Cache", "he": "מטמון"}
+      "description": {"en": "Cache", "he": "מטמון"}
     },
     {
       "name": ".dart_tool",
       "made_by": "Dart, Flutter",
-      "what": {"en": "Build cache", "he": "מטמון בנייה"}
+      "description": {"en": "Build cache", "he": "מטמון בנייה"}
     },
     {
       "name": ".swiftpm",
       "made_by": "Swift",
-      "what": {"en": "Package settings and cache", "he": "הגדרות ומטמון של חבילות"}
+      "description": {"en": "Package settings and cache", "he": "הגדרות ומטמון של חבילות"}
     }
   ],
 
@@ -35,19 +35,19 @@
     {
       "name": "DerivedData",
       "path": "~/Library/Developer/Xcode/DerivedData",
-      "what": {"en": "A new folder for each project built", "he": "תיקייה חדשה לכל פרויקט שנבנה"},
+      "description": {"en": "A new folder for each project built", "he": "תיקייה חדשה לכל פרויקט שנבנה"},
       "keep": ["*.noindex"]
     },
     {
       "name": {"en": "Simulators", "he": "סימולטורים"},
       "path": "~/Library/Developer/CoreSimulator/Devices",
-      "what": {"en": "New simulated devices", "he": "מכשירים מדומים חדשים"},
+      "description": {"en": "New simulated devices", "he": "מכשירים מדומים חדשים"},
       "remove_with": "simctl"
     },
     {
       "name": "Playwright",
       "path": "~/Library/Caches/ms-playwright",
-      "what": {"en": "Test browsers", "he": "דפדפני בדיקה"}
+      "description": {"en": "Test browsers", "he": "דפדפני בדיקה"}
     }
   ],
 
@@ -56,52 +56,52 @@
     {
       "name": "npm",
       "path": "~/.npm",
-      "what": {"en": "Downloaded packages", "he": "חבילות שהורדו"}
+      "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"}
     },
     {
       "name": "pnpm",
       "path": "~/Library/pnpm",
-      "what": {"en": "Downloaded packages", "he": "חבילות שהורדו"}
+      "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"}
     },
     {
       "name": "Gradle",
       "path": "~/.gradle",
-      "what": {"en": "Downloaded packages and build cache", "he": "חבילות שהורדו ומטמון בנייה"}
+      "description": {"en": "Downloaded packages and build cache", "he": "חבילות שהורדו ומטמון בנייה"}
     },
     {
       "name": "Cargo",
       "path": "~/.cargo",
-      "what": {"en": "Downloaded packages", "he": "חבילות שהורדו"}
+      "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"}
     },
     {
       "name": {"en": "Shared cache", "he": "מטמון משותף"},
       "path": "~/.cache",
-      "what": {"en": "Caches of many tools", "he": "מטמונים של כלים רבים"}
+      "description": {"en": "Caches of many tools", "he": "מטמונים של כלים רבים"}
     },
     {
       "name": "Android",
       "path": "~/.android",
-      "what": {"en": "Emulators and settings", "he": "אמולטורים והגדרות"}
+      "description": {"en": "Emulators and settings", "he": "אמולטורים והגדרות"}
     },
     {
       "name": "Swift Package Manager",
       "path": "~/Library/Caches/org.swift.swiftpm",
-      "what": {"en": "Downloaded packages", "he": "חבילות שהורדו"}
+      "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"}
     },
     {
       "name": "CocoaPods",
       "path": "~/Library/Caches/CocoaPods",
-      "what": {"en": "Downloaded packages", "he": "חבילות שהורדו"}
+      "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"}
     },
     {
       "name": "Homebrew",
       "path": "~/Library/Caches/Homebrew",
-      "what": {"en": "Downloaded packages", "he": "חבילות שהורדו"}
+      "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"}
     },
     {
       "name": "pip",
       "path": "~/Library/Caches/pip",
-      "what": {"en": "Downloaded packages", "he": "חבילות שהורדו"}
+      "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"}
     }
   ]
 }

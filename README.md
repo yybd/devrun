@@ -47,7 +47,7 @@ terminal has to stay open.
 
 ## What diskwatch looks at
 
-It does not scan the whole computer. It looks in three kinds of places, and all of them are written in
+It does not scan the whole computer. It looks in three areas, and all of them are written in
 files you can read and change: see [The lists](#the-lists).
 
 ### 1. Your projects folders
@@ -70,7 +70,7 @@ shown separately.
 
 ### 2. Fixed places
 
-| Kind | Where | What is there |
+| Kind | Where | Description |
 |---|---|---|
 | Apple | `~/Library/Developer`, `/Library/Developer` | simulators, DerivedData, archives, device support, Command Line Tools |
 | | `~/Library/Caches/CocoaPods`, `~/Library/Caches/org.swift.swiftpm`, `~/.swiftpm` | downloaded packages |
@@ -116,32 +116,60 @@ as they are, under "What is measured here".
 | [`places/3-everything-else.json`](places/3-everything-else.json) | the wide places where an unknown tool shows up, and what to skip and what is not measured |
 | [`places/4-devrun.json`](places/4-devrun.json) | for devrun: what it can remove, and the caches it only reports |
 
-Every place is declared the same way:
+### Kind, place and path
+
+| Word | What it is | For example |
+|---|---|---|
+| **Kind** | a group of places | Python |
+| **Place** | a tool or a subject. It is a name, not a folder | pip |
+| **Path** | a folder or a file on the disk. It has a size, and it can be deleted | `~/Library/Caches/pip` |
+
+Every place has one path or more. What happens after deleting is said of a path, never of a place.
 
 ```json
 {
   "name": "npm",
   "path": "~/.npm",
-  "what": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
-  "inside": [
+  "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
+  "paths": [
     {"name": {"en": "Packages", "he": "חבילות"}, "path": "_cacache", "if_deleted": "downloaded"},
     {"name": {"en": "Logs", "he": "יומנים"}, "path": "_logs", "if_deleted": "lost"}
+  ]
+},
+{
+  "name": "pip",
+  "path": "~/Library/Caches/pip",
+  "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
+  "paths": [
+    {"path": ".", "if_deleted": "downloaded"}
   ]
 }
 ```
 
-- `name` and `path` are required. `what` is what you will find there. A text can be plain, or given in
-  English and Hebrew as above. A build folder has `made_by` instead of `path`.
-- `inside` is optional and names folders in the place, each with `name`, `path` (one name) and `what`. The
-  place is then measured item by item, and what you did not name is shown under "Everything else", so
-  nothing is lost from the sum.
-- `if_deleted` is optional and says what happens if you delete the folder yourself: `rebuilt`, `downloaded`,
-  `reinstall`, `partly` or `lost`. Without it the page says "Not known".
-  A place that has `inside` does not take it: only the paths inside do. It is information only: diskwatch
-  deletes nothing, and devrun does not use it.
-- `item_names`, on a folder in `inside`, shows readable names for what it holds: `xcode-projects`,
+Of a **place**:
+
+- `name`: how it is called.
+- `path`: where its paths are.
+- `description`: optional, what it holds.
+- `paths`: the list of its paths, at least one.
+
+Of a **path**, in `paths`:
+
+- `path`: one name, under the `path` of the place. `.` means that folder itself, and is then the only one.
+- `name` and `description`: `name` is required, except for `.`.
+- `if_deleted`: optional, what happens if you delete it yourself: `rebuilt`, `downloaded`, `reinstall`,
+  `partly` or `lost`. Without it the page says "Not known". It is information only: diskwatch deletes
+  nothing, and devrun does not use it.
+- `item_names`: optional, shows readable names for what it holds: `xcode-projects`,
   `simulators` or `claude-projects`.
-- The kind (Apple, JavaScript) is the group the place is written in. You can add a group, with an `id` and
+
+And in general:
+
+- A text can be plain, or given in English and Hebrew as above. A build folder has `made_by` instead of `path`.
+- The paths of a place are measured one by one. What is there and you did not name is shown under
+  "Everything else", so nothing is lost from the sum.
+- The wide places in `3-everything-else.json` have no `paths`: everything found there is shown.
+- The kind is the group the place is written in. You can add a group, with an `id` and
   a `name`. What is in no group goes to "Everything else".
 - `*` may stand only in the last part of a path. `/` at the end (`~/.*/`) means folders only, and
   `{uid}` is your user number.
@@ -160,16 +188,15 @@ To add or remove a single place, Settings is enough.
 
 ## Reading the page
 
-The page has four tabs: an overview, and one for each kind of place above, with its size in the title.
-At the top of each kind's tab, "What is measured here" lists where it looks.
+The page has four tabs: an overview, and one for each area above, with its size in the title.
+At the top of each area's tab, "What is measured here" lists where it looks.
 
 - It reads sizes, not your files. The only files it opens are the two small ones in which Xcode writes
   a project's path and a simulator's name.
-- Every row shows the same things, also after opening it: a name, a path, what is there, and, for a path that can be
-  deleted by itself, what happens then. For a place in the lists they are its `name`, `path`, `what` and `if_deleted`. A folder that is in no list goes by its own
-  name, and "what is there" says which wide place found it.
-- Click a row to open it: the build folders of a project, or the project and device behind a
-  DerivedData folder, a simulator or a Claude Code history.
+- The list shows places: name, path and description. Click a place to see its paths, in the same form, and
+  there also what happens if a path is deleted. A project opens the same way, to its build folders.
+- A folder that is in no list goes by its own name, and its description says which wide place found it.
+- Some paths open too, for example DerivedData to its projects and the simulators to their devices.
 - What is smaller than 100 MB is gathered in one row at the end. Under 10 MB, only the name is shown.
 - "What grew" appears after the second daily measurement.
 - Files shared between folders (hard links, APFS clones) can be counted twice, so sums are estimates.

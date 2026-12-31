@@ -5,27 +5,27 @@
     {
       "id": "rebuilt",
       "name": {"en": "Rebuilt", "he": "נבנה מחדש"},
-      "what": {"en": "The tool makes it again by itself. The next run is slower.", "he": "הכלי יוצר אותו שוב לבד. ההרצה הבאה תהיה איטית יותר."}
+      "description": {"en": "The tool makes it again by itself. The next run is slower.", "he": "הכלי יוצר אותו שוב לבד. ההרצה הבאה תהיה איטית יותר."}
     },
     {
       "id": "downloaded",
       "name": {"en": "Downloaded again", "he": "יורד שוב"},
-      "what": {"en": "Comes back from the internet, by itself or with the tool’s install command.", "he": "חוזר מהאינטרנט, לבד או בפקודת ההתקנה של הכלי."}
+      "description": {"en": "Comes back from the internet, by itself or with the tool’s install command.", "he": "חוזר מהאינטרנט, לבד או בפקודת ההתקנה של הכלי."}
     },
     {
       "id": "reinstall",
       "name": {"en": "Needs installing", "he": "צריך להתקין שוב"},
-      "what": {"en": "Programs stop working until you install them again.", "he": "תוכנות יפסיקו לעבוד עד שתתקין אותן שוב."}
+      "description": {"en": "Programs stop working until you install them again.", "he": "תוכנות יפסיקו לעבוד עד שתתקין אותן שוב."}
     },
     {
       "id": "partly",
       "name": {"en": "Partly lost", "he": "חלק אובד"},
-      "what": {"en": "Some of it comes back and some does not.", "he": "חלק חוזר וחלק לא."}
+      "description": {"en": "Some of it comes back and some does not.", "he": "חלק חוזר וחלק לא."}
     },
     {
       "id": "lost",
       "name": {"en": "Lost", "he": "אובד"},
-      "what": {"en": "Exists only here. Nothing brings it back.", "he": "נמצא רק כאן. שום דבר לא יחזיר אותו."}
+      "description": {"en": "Exists only here. Nothing brings it back.", "he": "נמצא רק כאן. שום דבר לא יחזיר אותו."}
     }
   ]
 }

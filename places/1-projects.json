@@ -17,77 +17,77 @@
     {
       "name": "node_modules",
       "made_by": "npm, pnpm, Yarn, Bun",
-      "what": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
+      "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
       "if_deleted": "downloaded"
     },
     {
       "name": ".next",
       "made_by": "Next.js",
-      "what": {"en": "Build output and cache", "he": "תוצרי בנייה ומטמון"},
+      "description": {"en": "Build output and cache", "he": "תוצרי בנייה ומטמון"},
       "if_deleted": "rebuilt"
     },
     {
       "name": ".turbo",
       "made_by": "Turborepo",
-      "what": {"en": "Build cache", "he": "מטמון בנייה"},
+      "description": {"en": "Build cache", "he": "מטמון בנייה"},
       "if_deleted": "rebuilt"
     },
     {
       "name": "target",
       "made_by": "Rust, Maven",
-      "what": {"en": "Compiled code", "he": "קוד מהודר"},
+      "description": {"en": "Compiled code", "he": "קוד מהודר"},
       "if_deleted": "rebuilt"
     },
     {
       "name": ".build",
       "made_by": "Swift",
-      "what": {"en": "Compiled code and packages", "he": "קוד מהודר וחבילות"},
+      "description": {"en": "Compiled code and packages", "he": "קוד מהודר וחבילות"},
       "if_deleted": "rebuilt"
     },
     {
       "name": "DerivedData",
       "made_by": "Xcode",
-      "what": {"en": "Compiled code and indexes", "he": "קוד מהודר ואינדקסים"},
+      "description": {"en": "Compiled code and indexes", "he": "קוד מהודר ואינדקסים"},
       "if_deleted": "rebuilt"
     },
     {
       "name": "Pods",
       "made_by": "CocoaPods",
-      "what": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
+      "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
       "if_deleted": "downloaded"
     },
     {
       "name": ".gradle",
       "made_by": "Gradle",
-      "what": {"en": "Build cache", "he": "מטמון בנייה"},
+      "description": {"en": "Build cache", "he": "מטמון בנייה"},
       "if_deleted": "rebuilt"
     },
     {
       "name": ".venv",
       "made_by": "Python",
-      "what": {"en": "Virtual environment with its packages", "he": "סביבה וירטואלית והחבילות שלה"},
+      "description": {"en": "Virtual environment with its packages", "he": "סביבה וירטואלית והחבילות שלה"},
       "if_deleted": "reinstall"
     },
     {
       "name": "venv",
       "made_by": "Python",
-      "what": {"en": "Virtual environment with its packages", "he": "סביבה וירטואלית והחבילות שלה"},
+      "description": {"en": "Virtual environment with its packages", "he": "סביבה וירטואלית והחבילות שלה"},
       "if_deleted": "reinstall"
     },
     {
       "name": "build",
       "made_by": {"en": "Many tools", "he": "כלים רבים"},
-      "what": {"en": "Build output", "he": "תוצרי בנייה"}
+      "description": {"en": "Build output", "he": "תוצרי בנייה"}
     },
     {
       "name": "dist",
       "made_by": {"en": "Many tools", "he": "כלים רבים"},
-      "what": {"en": "Build output", "he": "תוצרי בנייה"}
+      "description": {"en": "Build output", "he": "תוצרי בנייה"}
     },
     {
       "name": "out",
       "made_by": {"en": "Many tools", "he": "כלים רבים"},
-      "what": {"en": "Build output", "he": "תוצרי בנייה"}
+      "description": {"en": "Build output", "he": "תוצרי בנייה"}
     }
   ],
 

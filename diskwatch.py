@@ -62,21 +62,25 @@ def lists():
     known = {v["id"] for v in l["if_deleted"]["values"]}
     for which, rows in (("projects", l["projects"]["build_folders"]), ("fixed", declared(l))):
         for x in rows:
-            for y in [x, *x.get("inside", [])]:
+            for y in x.get("paths", [x]):
                 if y.get("if_deleted") not in {None, *known}:
                     raise ValueError(f"{short(list_file(which))}: if_deleted is not in {LISTS['if_deleted']}: {y['if_deleted']}")
     return l
 
 
 def check_places(rows):
-    """Every place is declared with a name and a path; "what" says what is there and
-    "inside" names the folders in it."""
+    """A place is a tool or a subject ("pip"), a path is a folder or a file on the disk.
+    A place has a name, the path where it is, and one path or more in "paths"; only
+    a path says what happens if it is deleted."""
     for x in rows:
         x["name"]
-        if x.get("inside") and "if_deleted" in x:
-            raise ValueError(f"if_deleted belongs to the paths inside, not to the place: {x['path']}")
-        for y in x.get("inside", []):
-            y["name"]
+        if "if_deleted" in x:
+            raise ValueError(f"if_deleted belongs to a path in \"paths\", not to the place: {x['path']}")
+        if len(x.get("paths", [])) > 1 and any(y["path"] == "." for y in x["paths"]):
+            raise ValueError(f"\".\" is the whole folder and must be the only path of {x['path']}")
+        for y in x.get("paths", []):
+            if y["path"] != ".":
+                y["name"]
             if y.get("item_names", "simulators") not in READERS:
                 raise ValueError(f"item_names must be one of: {', '.join(READERS)}")
             if not y["path"] or "/" in y["path"]:
@@ -118,6 +122,9 @@ def check_fixed(c):
     for k in c["kinds"]:
         k["name"]
         check_places(k["places"])
+        for x in k["places"]:
+            if not x.get("paths"):
+                raise ValueError(f"a place needs one path or more, in \"paths\": {x['path']}")
 
 
 def check_rest(c):
@@ -252,8 +259,8 @@ def expand(pattern):
         return []
 
 
-def pattern(x):  # a place that says what is inside it is measured item by item
-    return x["path"].rstrip("/") + "/*" if x.get("inside") else x["path"]
+def pattern(x):  # a place is measured item by item, unless its only path is "." (the whole folder)
+    return x["path"].rstrip("/") + "/*" if any(y["path"] != "." for y in x.get("paths", [])) else x["path"]
 
 
 def declared(l):
@@ -262,7 +269,7 @@ def declared(l):
 
 def found_places():
     """Every place the lists find, none inside another. A folder whose content is listed one by one
-    ("inside", or a path that ends in /*) is not a place itself."""
+    ("paths", or a path that ends in /*) is not a place itself."""
     l = lists()
     patterns = [pattern(x) for x in declared(l) + l["rest"]["places"]]
     if "DEVRUN_HOME" in os.environ:  # the tests look only inside their own home folder
@@ -385,7 +392,7 @@ def sample():
             sizes[i] = max(n, 0), sub
     l = lists()
     worktrees = [Path(w).parts for w in l["projects"]["worktrees"]]
-    readers = {f"{x['path']}/{y['path']}": y["item_names"] for x in declared(l) for y in x.get("inside", []) if "item_names" in y}
+    readers = {f"{x['path']}/{y['path']}": y["item_names"] for x in declared(l) for y in x.get("paths", []) if "item_names" in y}
     projects, folders = {}, set()
     missed = [short(p) for p, (n, _) in zip(ps + [b for _, b in bs], sizes) if n is None]
     for (root, p), (n, _) in zip(bs, sizes[len(ps):]):
@@ -469,10 +476,14 @@ def covers():
     c, l, known = config(), lists(), kinds()
     found = {}
     hand = [short(p) for p in c["add"]]
-    says = lambda x: {k: x[k] for k in ("name", "what", "if_deleted") if k in x}
-    about = {short(p): {"what": x["name"]} for x in l["rest"]["places"] for p in expand(x["path"])}  # which wide place found it
-    about.update({short(p): says(x) for x in declared(l) if not pattern(x).endswith("/*") for p in expand(x["path"])})
-    about.update({short(p): says(y) for x in declared(l) for y in x.get("inside", []) for p in expand(f"{x['path']}/{y['path']}")})
+    says = lambda x: {k: x[k] for k in ("name", "description", "if_deleted") if k in x}
+    about = {short(p): {"description": x["name"]} for x in l["rest"]["places"] for p in expand(x["path"])}  # which wide place found it
+    for x in declared(l):  # which place holds it, and what the list says of it
+        about.update({short(p): {"place": x["path"]} for p in expand(pattern(x))})
+        for y in x["paths"]:
+            whole = y["path"] == "."
+            for p in expand(x["path"] if whole else f"{x['path']}/{y['path']}"):
+                about[short(p)] = {**(says(x) if whole else {}), **says(y), "place": x["path"], "whole": whole}
     for p in sorted(places(c)):
         found.setdefault(group(short(p), hand, known), []).append({"path": short(p), "dir": p.is_dir(), **about.get(short(p), {})})
     return {"projects": [short(p) for p in c["projects"]], "exclude": [short(p) for p in sorted(c["exclude"])],
