@@ -1,0 +1,90 @@
+import json, os, subprocess, sys, tempfile, time, unittest
+from pathlib import Path
+
+TOOL = Path(__file__).resolve().parents[1] / "devrun.py"
+
+
+class T(unittest.TestCase):
+    def setUp(self):
+        self.t = tempfile.TemporaryDirectory()
+        self.home = Path(self.t.name).resolve() / "home"
+        self.repo = Path(self.t.name).resolve() / "app"
+        self.dd = self.home / "Library/Developer/Xcode/DerivedData"
+        (self.dd / "Old-abc").mkdir(parents=True)
+        (self.home / ".npm").mkdir()
+        self.repo.mkdir()
+        self.sh("git init -q && printf 'build/\\nnode_modules/\\n.env\\n' > .gitignore && echo x > main.c && mkdir node_modules && echo keep > node_modules/old")
+
+    def tearDown(self):
+        self.t.cleanup()
+
+    def sh(self, c):
+        subprocess.run(c, shell=True, check=True, cwd=self.repo)
+
+    def dr(self, *a):
+        return subprocess.run([sys.executable, TOOL, *a], cwd=self.repo, capture_output=True, text=True,
+                              env={**os.environ, "DEVRUN_HOME": str(self.home), "DEVRUN_WAIT": "1"})
+
+    def run_(self, script):
+        r = self.dr("run", "--", "sh", "-c", script)
+        f = sorted((self.home / "DevRuns/runs").glob("*.json"))[-1]
+        return r, json.loads(f.read_text())
+
+    def test_records_and_removes_only_what_is_new(self):
+        r, run = self.run_(f"mkdir build && head -c 300000 /dev/urandom > build/o; echo S=1 > .env; echo n > new.c; echo y > node_modules/added;"
+                           f"mkdir '{self.dd}/New-xyz' && echo a > '{self.dd}/New-xyz/f'; echo b > '{self.dd}/Old-abc/f'; echo c > '{self.home}/.npm/c'; exit 3")
+        self.assertEqual(r.returncode, 3)
+        self.assertEqual({Path(x["path"]).name for x in run["items"]}, {"build", "New-xyz"})
+        self.assertEqual([Path(x["path"]).name for x in run["other"]], [".env"])
+        self.assertEqual({Path(x["path"]).name for x in run["shared"]}, {".npm", "Old-abc"})
+        self.assertGreaterEqual(run["items"][1]["bytes"], 300000)
+        self.dr("clean", run["id"])
+        self.assertTrue((self.repo / "build").exists())
+        out = self.dr("clean", run["id"], "--yes").stdout
+        self.assertIn("Removed", out)
+        self.assertFalse((self.repo / "build").exists() or (self.dd / "New-xyz").exists())
+        for p in (self.repo / ".env", self.repo / "new.c", self.repo / "main.c", self.repo / "node_modules/old",
+                  self.repo / "node_modules/added", self.dd / "Old-abc/f", self.home / ".npm/c"):
+            self.assertTrue(p.exists(), p)
+
+    def test_keeps_what_was_replaced(self):
+        _, run = self.run_("mkdir build && echo 1 > build/o")
+        self.sh("mv build moved && mkdir build && echo mine > build/mine")
+        self.assertIn("replaced", self.dr("clean", run["id"], "--yes", "--used").stdout)
+        self.assertTrue((self.repo / "build/mine").exists())
+
+    def test_keeps_what_is_tracked_now(self):
+        _, run = self.run_("mkdir build && echo 1 > build/o")
+        self.sh("git add -f build/o")
+        self.assertIn("keep", self.dr("clean", run["id"], "--yes", "--used").stdout)
+        self.assertTrue((self.repo / "build/o").exists())
+
+    def test_keeps_what_was_used_later(self):
+        _, run = self.run_("mkdir build && echo 1 > build/o")
+        f = self.home / f"DevRuns/runs/{run['id']}.json"
+        run["end"] -= 60
+        f.write_text(json.dumps(run))
+        self.assertIn("used after", self.dr("clean", run["id"], "--yes").stdout)
+        self.assertTrue((self.repo / "build/o").exists())
+        self.dr("clean", run["id"], "--yes", "--used")
+        self.assertFalse((self.repo / "build").exists())
+
+    def test_outside_git_nothing_of_the_project_is_removable(self):
+        d = Path(self.t.name) / "plain"
+        d.mkdir()
+        subprocess.run([sys.executable, TOOL, "run", "--", "mkdir", "build"], cwd=d, capture_output=True,
+                       env={**os.environ, "DEVRUN_HOME": str(self.home), "DEVRUN_WAIT": "1"})
+        run = json.loads(sorted((self.home / "DevRuns/runs").glob("*.json"))[-1].read_text())
+        self.assertEqual(run["items"], [])
+
+    def test_xcode_caches_for_all_projects_stay(self):
+        _, run = self.run_(f"mkdir '{self.dd}/ModuleCache.noindex' && echo a > '{self.dd}/ModuleCache.noindex/f'")
+        self.assertEqual(run["items"], [])
+        self.assertEqual([Path(x["path"]).name for x in run["shared"]], ["ModuleCache.noindex"])
+
+    def test_missing_command(self):
+        self.assertEqual(self.dr("run", "--", "no-such-cmd").returncode, 127)
+
+
+if __name__ == "__main__":
+    unittest.main()
