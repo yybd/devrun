@@ -60,9 +60,13 @@ lists exactly what is measured, and what is not.
 - Files shared between folders (hard links, APFS clones) can be counted twice.
 - Folders macOS protects cannot be read; the page says how many.
 
-Settings are optional, in `~/.config/devrun/config.json`; copy `config.example.json` to start.
-Without them, diskwatch looks for projects in the usual folders (`~/Developer`, `~/Projects`,
-`~/code`…). `exclude` keeps a folder out of the measurement.
+Open **Settings** on the page to choose the projects folders (as many as you like), the folders to
+leave out and the hour. The same settings are in `~/.config/devrun/config.json`; the format is in
+`config.example.json`, and the port can be changed only there. Without settings, diskwatch looks
+in the usual folders (`~/Developer`, `~/Projects`, `~/code`…).
+
+A project is the outermost folder with `.git` above a build folder; without git, the first two
+folder levels.
 
 ## Your data
 

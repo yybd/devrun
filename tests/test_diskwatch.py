@@ -75,8 +75,8 @@ class T(unittest.TestCase):
         try:
             p.stdout.readline()
 
-            def ask(path, method="GET", **h):
-                r = urllib.request.Request(f"http://127.0.0.1:{PORT}{path}", method=method, headers=h)
+            def ask(path, method="GET", body=None, **h):
+                r = urllib.request.Request(f"http://127.0.0.1:{PORT}{path}", method=method, headers=h, data=body)
                 try:
                     with urllib.request.urlopen(r, timeout=5) as x:
                         return x.status, x.read()
@@ -98,6 +98,22 @@ class T(unittest.TestCase):
                     break
                 time.sleep(.1)
             self.assertEqual((d["measuring"], d["error"]), (False, ""))
+
+            self.put("more/site/node_modules/x", 11)
+            send = lambda **c: ask("/config", "POST", json.dumps({"exclude": [], "at": "04:15", **c}).encode(), **{"X-Diskwatch": "1"})[0]
+            self.assertEqual(ask("/config", "POST", b"{}")[0], 403)
+            for bad in ([], ["~/missing"], ["/"], [str(self.home)], ["relative"]):
+                self.assertEqual(send(projects=bad), 400, bad)
+            self.assertEqual(send(projects=["~/work"], at="25:00"), 400)
+            self.assertEqual(send(projects=["~/work", "~/more", "~/work/", "~/more/site"], exclude=["~/work/keys"]), 200)
+            c = json.loads((self.home / ".config/devrun/config.json").read_text())
+            self.assertEqual(c, {"projects": ["~/work", "~/more"], "exclude": ["~/work/keys"], "port": PORT, "at": "04:15"})
+            for _ in range(50):
+                d = json.loads(ask("/data")[1])
+                if not d["measuring"]:
+                    break
+                time.sleep(.1)
+            self.assertEqual(set(d["now"]["projects"]), {"~/work/app", "~/more/site"})
         finally:
             p.terminate()
             p.wait()

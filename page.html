@@ -13,15 +13,20 @@ button:disabled{color:var(--soft)}section,.tile{background:var(--card);border:1p
 .soft{color:var(--soft);font-size:13px}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}
 th{font-weight:500;color:var(--soft);font-size:13px;text-align:start}td,th{padding:6px 8px;border-bottom:1px solid var(--line)}tr:last-child td{border:0}
 .n{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}.name{overflow-wrap:anywhere;min-width:150px}
-.name button{border:0;background:none;padding:0;text-align:start;cursor:pointer}.name button::before{content:'▸';display:inline-block;width:18px;color:var(--soft)}[dir=rtl] .name button::before{content:'◂'}.name button[aria-expanded=true]::before,[dir=rtl] .name button[aria-expanded=true]::before{content:'▾'}.name button:hover{text-decoration:underline}.pad{padding-inline-start:26px}.sub td{font-size:13px}.sub .name{padding-inline-start:44px}.sub i{opacity:.55}dl{margin:0 0 8px}dt{font-weight:500;margin-top:10px}dd{margin:0;overflow-wrap:anywhere}summary{cursor:pointer;margin-top:8px}
+.name button{border:0;background:none;padding:0;text-align:start;cursor:pointer}.name button::before{content:'▸';display:inline-block;width:18px;color:var(--soft)}[dir=rtl] .name button::before{content:'◂'}.name button[aria-expanded=true]::before,[dir=rtl] .name button[aria-expanded=true]::before{content:'▾'}.name button:hover{text-decoration:underline}.pad{padding-inline-start:26px}.sub td{font-size:13px}.sub .name{padding-inline-start:44px}.sub i{opacity:.55}.h{display:block;font-weight:600;margin-top:14px}.row{display:flex;gap:8px;margin:6px 0}input{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:5px 10px}.row input{flex:1;min-width:0;direction:ltr}#fAt{margin-top:6px}dl{margin:0 0 8px}dt{font-weight:500;margin-top:10px}dd{margin:0;overflow-wrap:anywhere}summary{cursor:pointer;margin-top:8px}
 .track{width:32%;min-width:90px}.track i{display:block;height:10px;min-width:2px;background:var(--bar);border-radius:0;border-start-end-radius:4px;border-end-end-radius:4px}
 svg{display:block;width:100%;height:190px;direction:ltr}svg text{fill:var(--soft);font-size:12px}#tip{min-height:20px}[hidden]{display:none!important}
 </style>
 <main>
 <header><h1 data-t="title"></h1>
 <label class="soft"><span data-t="compare"></span> <select id="days"><option value="1" data-t="d1"></option><option value="7" data-t="d7"></option><option value="30" data-t="d30"></option></select></label>
-<button id="measure"></button><button id="lang"></button></header>
+<button id="measure"></button><button id="settings" data-t="settings" aria-expanded="false"></button><button id="lang"></button></header>
 <p class="soft" id="status" role="status"></p>
+<section id="form" hidden><h2 data-t="settings"></h2>
+<b class="h" data-t="sProj"></b><div class="soft" data-t="sProjNote"></div><div id="fProjects"></div>
+<b class="h" data-t="sEx"></b><div class="soft" data-t="sExNote"></div><div id="fExclude"></div>
+<label><b class="h" data-t="sAt"></b><input type="time" id="fAt" required></label>
+<p><button id="save" data-t="save"></button> <button id="cancel" data-t="cancel"></button> <span id="said" role="alert"></span></p></section>
 <div id="body" hidden>
 <div class="tiles" id="tiles"></div>
 <section><h2 data-t="trend"></h2><div id="trend"></div><div class="soft" id="tip"></div></section>
@@ -34,14 +39,14 @@ svg{display:block;width:100%;height:190px;direction:ltr}svg text{fill:var(--soft
 <p class="soft" data-t="note"></p>
 </div></main>
 <script>
-const T={en:{title:'Development disk use',compare:'Compare with',d1:'the day before',d7:'a week ago',d30:'a month ago',measure:'Measure now',measuring:'Measuring…',other_lang:'עברית',covers:'What is measured',cProj:'In projects: these folders, wherever they appear under',cEach:'Every folder found inside each of these',cHome:'Every hidden folder in the home folder',cSingle:'These places, when they exist',cEx:'Left out by your settings',cNot:'Not measured',cNotV:'documents, applications, app data in ~/Library/Containers, and source code',cFound:'found now',rest:'Everything else',
+const T={en:{title:'Development disk use',compare:'Compare with',d1:'the day before',d7:'a week ago',d30:'a month ago',measure:'Measure now',measuring:'Measuring…',other_lang:'עברית',settings:'Settings',sProj:'Projects folders',sProjNote:'Every project inside them is found by itself, at any depth.',sEx:'Leave out',sExNote:'Folders inside them that are not measured or shown.',sAt:'Daily measurement at',add:'Add folder…',type:'Type a path',remove:'Remove',save:'Save',cancel:'Cancel',saved:'Saved.',err:{},newset:'The measured folders changed since then',covers:'What is measured',cProj:'In projects: these folders, wherever they appear under',cEach:'Every folder found inside each of these',cHome:'Every hidden folder in the home folder',cSingle:'These places, when they exist',cEx:'Left out by your settings',cNot:'Not measured',cNotV:'documents, applications, app data in ~/Library/Containers, and source code',cFound:'found now',rest:'Everything else',
 trend:'Free space over time',kinds:'By kind',grew:'What grew most',projects:'Build output in projects',places:'Fixed places',runs:'Recent runs (devrun)',
 note:'Measures only, never removes. Files shared between folders can be counted twice, so sums are estimates.',
 free:'Free on this disk',mapped:'Held by development',top:'Grew most',of:'of',last:'Measured',next:'measures daily at',none:'No measurement yet. The first one takes a few minutes.',
 onlyone:'The line appears after the second daily measurement.',nopast:'No measurement that old yet',now:'Now',change:'Change since',kind:'Kind',project:'Project',place:'Place',wt:'In Claude worktrees',
 run:'Run',cmd:'Command',left:'Can be removed',gone:'Removed',noruns:'No runs recorded yet.',nogrow:'Nothing grew by more than 50 MB.',failed:'The last measurement failed:',offline:'The server does not answer.',unm:'places could not be read (protected by macOS)',
 g:{projects:'Build output in projects',claude:'Claude',ai:'Other AI tools',containers:'Containers',apple:'Apple',android:'Android',js:'JavaScript',rust:'Rust',python:'Python',homebrew:'Homebrew',other:'Other'}},
-he:{title:'מה הפיתוח תופס בדיסק',compare:'השוואה מול',d1:'היום הקודם',d7:'לפני שבוע',d30:'לפני חודש',measure:'מדוד עכשיו',measuring:'מודד…',other_lang:'English',covers:'מה נסקר',cProj:'בפרויקטים: התיקיות האלה, בכל מקום שהן מופיעות תחת',cEach:'כל תיקייה שנמצאת בתוך כל אחד מאלה',cHome:'כל תיקייה נסתרת בתיקיית הבית',cSingle:'המקומות האלה, אם הם קיימים',cEx:'הוצא מהמדידה בהגדרות שלך',cNot:'לא נמדד',cNotV:'מסמכים, אפליקציות, נתוני אפליקציות ב-~/Library/Containers, וקוד המקור',cFound:'נמצאו עכשיו',rest:'כל השאר',
+he:{title:'מה הפיתוח תופס בדיסק',compare:'השוואה מול',d1:'היום הקודם',d7:'לפני שבוע',d30:'לפני חודש',measure:'מדוד עכשיו',measuring:'מודד…',other_lang:'English',settings:'הגדרות',sProj:'תיקיות פרויקטים',sProjNote:'כל פרויקט שבתוכן נמצא לבד, בכל עומק.',sEx:'לא לכלול',sExNote:'תיקיות בתוכן שלא יימדדו ולא יוצגו.',sAt:'שעת המדידה היומית',add:'הוסף תיקייה…',type:'הקלד נתיב',remove:'הסר',save:'שמור',cancel:'ביטול',saved:'נשמר.',err:{'no such folder':'אין תיקייה כזאת:','too wide, choose a folder inside it':'התיקייה רחבה מדי, בחר תיקייה שבתוכה:','choose at least one projects folder':'צריך לפחות תיקיית פרויקטים אחת.','the hour must look like':'השעה לא תקינה.'},newset:'התיקיות הנמדדות השתנו מאז',covers:'מה נסקר',cProj:'בפרויקטים: התיקיות האלה, בכל מקום שהן מופיעות תחת',cEach:'כל תיקייה שנמצאת בתוך כל אחד מאלה',cHome:'כל תיקייה נסתרת בתיקיית הבית',cSingle:'המקומות האלה, אם הם קיימים',cEx:'הוצא מהמדידה בהגדרות שלך',cNot:'לא נמדד',cNotV:'מסמכים, אפליקציות, נתוני אפליקציות ב-~/Library/Containers, וקוד המקור',cFound:'נמצאו עכשיו',rest:'כל השאר',
 trend:'שטח פנוי לאורך זמן',kinds:'לפי סוג',grew:'מה גדל הכי הרבה',projects:'תוצרי בנייה בפרויקטים',places:'מקומות קבועים',runs:'הרצות אחרונות (devrun)',
 note:'רק מודד, לא מוחק. קבצים שמשותפים לכמה תיקיות עלולים להיספר פעמיים, ולכן הסכומים משוערים.',
 free:'פנוי בדיסק',mapped:'תפוס על ידי הפיתוח',top:'גדל הכי הרבה',of:'מתוך',last:'נמדד',next:'מדידה יומית בשעה',none:'עוד אין מדידה. הראשונה נמשכת כמה דקות.',
@@ -94,19 +99,29 @@ function draw(){t=T[lang];document.documentElement.lang=lang;document.documentEl
  const list=(o,q,f)=>Object.entries(o).map(([key,v])=>({key,n:f(v),old:q?(key in q?f(q[key]):0):null,v})).sort((a,b)=>b.n-a.n);
  const kinds=list(s.totals,p&&p.totals,v=>v),pr=list(s.projects,p&&p.projects,v=>v.bytes),pl=list(s.places,p&&p.places,v=>v);
  const restOf=(x,sub)=>{const r=x.n-sub.reduce((a,b)=>a+b.n,0);return sub.length&&r>1e8?[...sub,{key:'',label:t.rest,n:r,old:null}]:sub};
+ const same=p&&JSON.stringify([p.roots,p.left_out])==JSON.stringify([s.roots,s.left_out]);if(p&&!same){kinds.forEach(k=>{if(k.key=='projects')k.old=null});pr.forEach(x=>{if(!(x.key in p.projects))x.old=null})}
  kinds.forEach(k=>{k.label=t.g[k.key]||k.key;k.sub=k.key=='projects'?pr.slice(0,20):pl.filter(x=>s.groups[x.key]==k.key).slice(0,20);k.sub=restOf(k,k.sub.map(x=>({key:x.key,n:x.n,old:x.old})))});
  pr.forEach(x=>{x.extra=x.v.worktrees?size(x.v.worktrees):'';const q=p&&p.projects[x.key];x.sub=list(x.v.parts||{},p&&(q?q.parts:{}),v=>v)});
  pl.forEach(x=>{const q=p&&p.parts;x.sub=restOf(x,list(s.parts&&s.parts[x.key]||{},q&&(q[x.key]||{}),v=>v));x.sub.forEach(y=>y.label=y.label||(s.labels&&s.labels[x.key+'/'+y.key])&&ltr(s.labels[x.key+'/'+y.key]))});
- const grew=[...pr,...pl].filter(x=>p&&x.n-x.old>5e7).sort((a,b)=>(b.n-b.old)-(a.n-a.old)).slice(0,10),sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
+ const grew=[...pr,...pl].filter(x=>p&&x.old!=null&&x.n-x.old>5e7).sort((a,b)=>(b.n-b.old)-(a.n-a.old)).slice(0,10),sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
  const since=x=>{const f=document.createDocumentFragment();if(p)f.append(ltr(delta(x)),' '+t.change.toLowerCase()+' '+day(p.date));else f.append(t.nopast);return f};
  const fr=since(p?s.free-p.free:0);fr.prepend(t.of+' ',ltr(size(s.disk)),' · ');
- $('tiles').replaceChildren(tile(t.free,size(s.free),fr),tile(t.mapped,size(sum(s.totals)),since(p?sum(s.totals)-sum(p.totals):0)),
+ $('tiles').replaceChildren(tile(t.free,size(s.free),fr),tile(t.mapped,size(sum(s.totals)),same===false?t.newset:since(p?sum(s.totals)-sum(p.totals):0)),
   tile(t.top,grew[0]?delta(grew[0].n-grew[0].old):'—',grew[0]?ltr(grew[0].key):p?t.nogrow:t.nopast));
  trend(D.series);sized('kinds',t.kind,kinds,p);$('grewBox').hidden=!p;if(p){grew.length?sized('grew',t.place,grew,p):$('grew').replaceChildren(el('p','soft',t.nogrow))}
  sized('projects',t.project,pr.filter(x=>x.n>1e8),p,t.wt);sized('places',t.place,pl.filter(x=>x.n>3e8),p);
  D.runs.length?table('runs',[[t.run],[t.project],[t.cmd],[t.left,'n'],[t.gone,'n']],D.runs.map(r=>[el('td','',ltr(r.id)),el('td','',ltr(r.project)),el('td','name',ltr(r.command)),num(size(r.left)),num(r.removed?size(r.removed):'')])):$('runs').replaceChildren(el('p','soft',t.noruns))}
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'X-Diskwatch':'1'},body:b});
+function folders(box,list){const add=v=>{const r=el('div','row'),i=el('input'),b=el('button','',t.remove);i.value=v;i.placeholder='~/Developer';i.setAttribute('aria-label',t.place);b.onclick=()=>r.remove();r.append(i,b);$(box).lastChild.before(r);return i};
+ const c=el('div','row'),pick=el('button','',t.add),type=el('button','',t.type);c.append(pick,type);$(box).replaceChildren(c);list.forEach(add);type.onclick=()=>add('').focus();
+ pick.onclick=async()=>{pick.disabled=true;try{const r=await post('choose');const p=r.ok?(await r.json()).path:'';if(p)add(p)}catch{}pick.disabled=false}}
+const values=box=>[...$(box).querySelectorAll('input')].map(i=>i.value.trim()).filter(Boolean);
+function form(on){$('form').hidden=!on;$('settings').setAttribute('aria-expanded',on);$('said').textContent='';if(on&&D){folders('fProjects',D.covers.projects);folders('fExclude',D.covers.exclude);$('fAt').value=D.at}}
+$('settings').onclick=()=>form($('form').hidden);$('cancel').onclick=()=>form(false);
+$('save').onclick=async()=>{$('said').textContent='';try{const r=await post('config',JSON.stringify({projects:values('fProjects'),exclude:values('fExclude'),at:$('fAt').value}));
+ if(r.ok){form(false);await load();$('status').prepend(t.saved+' ')}else {const m=(await r.json()).error;$('said').replaceChildren(...Object.entries(t.err).filter(([k])=>m.startsWith(k)).flatMap(([k,v])=>[v+' ',ltr(m.slice(k.length+2))]));if(!$('said').textContent)$('said').textContent=m}}catch{$('said').textContent=t.offline}};
 let last='',timer;async function load(){clearTimeout(timer);let raw='';try{const r=await fetch('data');raw=await r.text();D=r.ok?JSON.parse(raw):null}catch{D=null}
  if(raw!==last||!D){last=raw;draw()}timer=setTimeout(load,D&&D.measuring?4000:60000)}
 $('measure').onclick=async()=>{$('measure').disabled=true;try{await fetch('measure',{method:'POST',headers:{'X-Diskwatch':'1'}})}catch{}load()};
-$('lang').onclick=()=>{lang=lang=='he'?'en':'he';localStorage.lang=lang;draw()};$('days').onchange=draw;addEventListener('resize',()=>D&&D.now&&trend(D.series));load();
+$('lang').onclick=()=>{lang=lang=='he'?'en':'he';localStorage.lang=lang;draw();if(!$('form').hidden)form(true)};$('days').onchange=draw;addEventListener('resize',()=>D&&D.now&&trend(D.series));load();
 </script></html>

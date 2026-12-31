@@ -63,6 +63,53 @@ def config():
             "port": int(c.get("port", 7321)), "at": c.get("at", "03:30")}
 
 
+def clean_folders(paths):
+    """The folders as they will be stored: real ones only, once each, none inside another."""
+    out = []
+    for raw in paths:
+        raw = str(raw).strip()
+        if not raw:
+            continue
+        p = Path(HOME / raw[2:] if raw.startswith("~/") else raw)
+        if not p.is_absolute() or not p.is_dir():
+            raise ValueError(f"no such folder: {raw}")
+        p = Path(os.path.realpath(p))
+        if p == p.parent or HOME == p or p in HOME.parents:
+            raise ValueError(f"too wide, choose a folder inside it: {raw}")
+        if not any(os.path.samefile(p, q) for q in out):
+            out.append(p)
+    return [p for p in out if not any(q in p.parents for q in out)]
+
+
+def save_config(new):
+    """Change what the page can set; every other key in the file stays."""
+    if not isinstance(new, dict) or not all(isinstance(new.get(k), list) for k in ("projects", "exclude")):
+        raise ValueError("bad settings")
+    if not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", str(new.get("at"))):
+        raise ValueError("the hour must look like 03:30")
+    projects = clean_folders(new["projects"])
+    if not projects:
+        raise ValueError("choose at least one projects folder")
+    try:
+        c = json.loads(CONFIG.read_text())
+    except FileNotFoundError:
+        c = {}
+    c.update(projects=[short(p) for p in projects], exclude=[short(p) for p in clean_folders(new["exclude"])], at=new["at"])
+    CONFIG.parent.mkdir(parents=True, exist_ok=True)
+    tmp = CONFIG.with_suffix(".tmp")
+    tmp.write_text(json.dumps(c, ensure_ascii=False, indent=2) + "\n")
+    tmp.chmod(0o600)
+    tmp.replace(CONFIG)
+
+
+def choose_folder():
+    """The system's own folder dialog; "" when it was cancelled."""
+    r = subprocess.run(["osascript", "-e", "tell me to activate", "-e", "POSIX path of (choose folder)"],
+                       capture_output=True, text=True, timeout=600)
+    p = r.stdout.strip()
+    return short(p.rstrip("/")) if p else ""
+
+
 # ---- measuring
 
 def kids(p):
@@ -168,7 +215,8 @@ def label(place, name, projects):
 
 
 def sample():
-    ps, bs = places(), list(build_dirs(config()))
+    conf = config()
+    ps, bs = places(), list(build_dirs(conf))
     with ThreadPoolExecutor(6) as pool:
         sizes = list(pool.map(du, ps + [b for _, b in bs]))
     projects, folders = {}, set()
@@ -192,7 +240,8 @@ def sample():
     return {"date": date.today().isoformat(), "time": time.strftime("%H:%M"),
             "free": st.f_bavail * st.f_frsize, "disk": st.f_blocks * st.f_frsize,
             "places": {short(p): n for p, (n, _) in zip(ps, sizes) if n and n >= SMALL}, "parts": parts, "labels": labels,
-            "projects": {k: v for k, v in projects.items() if v["bytes"] >= SMALL}, "unmeasured": missed}
+            "projects": {k: v for k, v in projects.items() if v["bytes"] >= SMALL}, "unmeasured": missed,
+            "roots": sorted(short(p) for p in conf["projects"]), "left_out": sorted(short(p) for p in conf["exclude"])}
 
 
 def history():
@@ -268,11 +317,14 @@ class Watch:
         self.state = {"measuring": False, "error": ""}
         self.lock = threading.Lock()
         self.retry = 0
+        self.again = False
 
-    def start(self):
-        """Measure in a separate low-priority process. False when one is already running."""
+    def start(self, again=False):
+        """Measure in a separate low-priority process. False when one is already running;
+        again=True then runs another right after it, for settings it did not see."""
         with self.lock:
             if self.state["measuring"]:
+                self.again = self.again or again
                 return False
             self.state.update(measuring=True, error="")
         threading.Thread(target=self._measure, daemon=True).start()
@@ -285,7 +337,11 @@ class Watch:
         if r.returncode:
             self.retry = time.time() + 3600
             self.state["error"] = (r.stderr.strip().splitlines() or ["failed"])[-1]
-        self.state["measuring"] = False
+        with self.lock:
+            self.state["measuring"] = False
+            again, self.again = self.again, False
+        if again:
+            self.start()
 
     def due(self, now):
         hist = history()
@@ -338,9 +394,30 @@ def handler(watch, port):
         def do_POST(self):
             if not self.ok_host():
                 return
-            if self.path != "/measure" or self.headers.get("X-Diskwatch") != "1":  # not sendable across sites
+            if self.headers.get("X-Diskwatch") != "1":  # another site cannot send this header
                 return self.reply(403)
-            self.reply(202 if watch.start() else 409)
+            if self.path == "/measure":
+                self.reply(202 if watch.start() else 409)
+            elif self.path == "/choose":
+                try:
+                    self.reply(200, json.dumps({"path": choose_folder()}, ensure_ascii=False).encode())
+                except (OSError, subprocess.TimeoutExpired):
+                    self.reply(500)
+            elif self.path == "/config":
+                try:
+                    size = int(self.headers.get("Content-Length") or 0)
+                    if not 0 < size < 100_000:
+                        raise ValueError("bad settings")
+                    before = config()
+                    save_config(json.loads(self.rfile.read(size)))
+                    after = config()
+                    if any(before[k] != after[k] for k in ("projects", "exclude")):
+                        watch.start(again=True)
+                    self.reply(200, b"{}")
+                except (OSError, ValueError) as e:
+                    self.reply(400, json.dumps({"error": str(e)}, ensure_ascii=False).encode())
+            else:
+                self.reply(404)
 
         def log_message(self, *a):
             pass
