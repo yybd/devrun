@@ -130,6 +130,19 @@ devrun clean 20260102-101500 --yes   # remove it
 It does not see Docker images or emulator disks. What another program wrote to a shared cache during
 the run is counted too, and a file there that grew in place is not seen.
 
+## Projects without git
+
+Both tools work without git, with one difference.
+
+- **diskwatch** measures them all the same, because it finds build folders by name. Git only tells it
+  which project a folder belongs to; without it, the first two folder levels are used.
+- **devrun** runs and records as usual, and can remove what was made outside the project, such as
+  DerivedData or a simulator. What was made inside the project is not recorded and not removed:
+  without git there is no safe way to tell a build folder from one of yours that has the same name.
+
+To let devrun handle such a project fully, run `git init` in it and list its build folders in
+`.gitignore`. GitHub is not needed.
+
 ## Where your data is kept
 
 These files hold your folder and project names, so they are outside this repo and stay on your
