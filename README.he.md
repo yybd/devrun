@@ -51,6 +51,8 @@ cd devrun
 
 הוא לא סורק את כל המחשב. הוא מחפש בשלושה סוגי מקומות.
 
+כל המקומות כתובים בקבצים שאפשר לקרוא ולערוך: ראו [הרשימות](#הרשימות).
+
 ### 1. תיקיות הפרויקטים
 
 <span dir="ltr">`~/Developer`</span>, <span dir="ltr">`~/Projects`</span>, <span dir="ltr">`~/code`</span> ודומות להן, או התיקיות שבוחרים תחת **הגדרות** בדף. בתוכן, בכל עומק, הוא מחפש תיקיות שנוצרות בבנייה:
@@ -84,10 +86,10 @@ cd devrun
 
 ### 3. כל השאר, למקרה שכלי לא מופיע ברשימה
 
-לא רשימה של תיקיות נבחרות, אלא **כל** מה שנמצא בשלושה מקומות, עם כל מה שבתוכו:
+לא רשימה של תיקיות נבחרות, אלא **כל** מה שנמצא במקומות האלה, עם כל מה שבתוכו:
 
 - כל תיקייה נסתרת בתיקיית הבית (<span dir="ltr">`~/.something`</span>), חוץ מהפח
-- <span dir="ltr">`~/.local/share`</span>
+- <span dir="ltr">`~/.local`</span> ו-<span dir="ltr">`~/.local/share`</span>
 - <span dir="ltr">`~/Library/Caches`</span>
 
 תיקייה שהכלי מכיר מופיעה תחת הסוג שלה, וכל השאר תחת "אחר", ולכן כלי חדש יופיע לבד. גם המטמונים של אפליקציות רגילות שם. על קישורים לתיקיות אחרות מדלגים. כלי ששומר נתונים במקום אחר, למשל ב-<span dir="ltr">`~/Library/Application Support`</span>, לא יתגלה.
@@ -98,6 +100,47 @@ cd devrun
 - <span dir="ltr">`~/Library/Containers`</span>, שבה אפליקציות מבודדות (גם Docker Desktop) שומרות את הנתונים שלהן.
 - תיקיות שהוצאו תחת **הגדרות**.
 - תיקיות ש-macOS חוסם. הדף מציג כמה תיקיות לא נקראו.
+
+## הרשימות
+
+בתוכנה עצמה אין שום רשימה: שני הכלים מחפשים את מה שכתוב בקבצים האלה, והדף מציג אותם כמו שהם, תחת "מה נסקר כאן".
+
+| קובץ | מה יש בו |
+|---|---|
+| <span dir="ltr">[`places/1-projects.json`](places/1-projects.json)</span> | איפה מחפשים פרויקטים, ואילו תיקיות בנייה נמדדות בתוכם |
+| <span dir="ltr">[`places/2-fixed.json`](places/2-fixed.json)</span> | הכלים המוכרים, לפי סוג |
+| <span dir="ltr">[`places/3-everything-else.json`](places/3-everything-else.json)</span> | המקומות הרחבים שבהם כלי לא מוכר מתגלה, על מה מדלגים, ומה לא נמדד |
+| <span dir="ltr">[`places/4-devrun.json`](places/4-devrun.json)</span> | עבור devrun: מה מותר לו להסיר, ועל אילו מטמונים הוא רק מדווח |
+
+כל מקום מוצהר באותה צורה:
+
+<div dir="ltr">
+
+```json
+{
+  "name": "npm",
+  "path": "~/.npm",
+  "what": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
+  "inside": [
+    {"name": {"en": "Logs", "he": "יומנים"}, "path": "_logs"}
+  ]
+}
+```
+
+</div>
+
+- <span dir="ltr">`name`</span> ו-<span dir="ltr">`path`</span> הם חובה. <span dir="ltr">`what`</span> מתאר מה יש שם. טקסט יכול להיות פשוט, או באנגלית ובעברית כמו בדוגמה. בתיקיית בנייה יש <span dir="ltr">`made_by`</span> במקום <span dir="ltr">`path`</span>.
+- <span dir="ltr">`inside`</span> הוא רשות, ונותן שמות לתיקיות שבתוך המקום. לכל אחת <span dir="ltr">`name`</span>, <span dir="ltr">`path`</span> (שם אחד) ו-<span dir="ltr">`what`</span>. המקום נמדד אז פריט אחר פריט, ומה שלא נרשם מופיע תחת "כל השאר", כך ששום דבר לא נעלם מהסכום.
+- <span dir="ltr">`item_names`</span>, על תיקייה שבתוך <span dir="ltr">`inside`</span>, מציג שמות קריאים למה שיש בה: <span dir="ltr">`xcode-projects`</span>, <span dir="ltr">`simulators`</span> או <span dir="ltr">`claude-projects`</span>.
+- הסוג (Apple, JavaScript) הוא הקבוצה שהמקום רשום בה. אפשר להוסיף קבוצה, עם <span dir="ltr">`id`</span> ו-<span dir="ltr">`name`</span>. מה שלא רשום באף קבוצה הוא "אחר".
+- <span dir="ltr">`*`</span> מותר רק בחלק האחרון של הנתיב. <span dir="ltr">`/`</span> בסוף (<span dir="ltr">`~/.*/`</span>) פירושו תיקיות בלבד, ו-<span dir="ltr">`{uid}`</span> הוא מספר המשתמש במחשב.
+- מקום שנמצא בתוך מקום אחר נספר פעם אחת, עם החיצוני.
+
+**כדי לשנות**, מעתיקים את הקובץ לתיקייה <span dir="ltr">`~/.config/devrun/places/`</span> ועורכים את העותק. הוא נקרא במקום המקור, ולכן <span dir="ltr">`git pull`</span> לא נוגע בו, אבל גם תוספות עתידיות במקור לא יגיעו אליו. השינוי מופיע בדף ברענון הבא, ונספר מהמדידה הבאה. אם יש טעות בקובץ, הדף מציג אותה עם שם הקובץ, ולא נמדד דבר עד שמתקנים.
+
+**זהירות עם <span dir="ltr">`4-devrun.json`</span>**: הפקודה <span dir="ltr">`devrun clean`</span> מוחקת את מה שהרצה יצרה במקומות שתחת <span dir="ltr">`removable`</span>, ואת תיקיות הבנייה שהיא יצרה ו-git מתעלם מהן. מקום תחת <span dir="ltr">`removable`</span> חייב להיות בתוך <span dir="ltr">`~/Library`</span> או בתיקייה נסתרת.
+
+כדי להוסיף או להסיר מקום אחד, מספיק להשתמש בהגדרות.
 
 ## איך קוראים את הדף
 
@@ -160,6 +203,7 @@ devrun clean 20260102-101500 --yes   # remove it
 | קובץ | מה יש בו |
 |---|---|
 | <span dir="ltr">`~/.config/devrun/config.json`</span> | ההגדרות |
+| <span dir="ltr">`~/.config/devrun/places`</span> | העותקים שלך של הרשימות, אם יצרת |
 | <span dir="ltr">`~/DevRuns/disk-history.jsonl`</span> | המדידות היומיות |
 | <span dir="ltr">`~/DevRuns/runs`</span>, <span dir="ltr">`~/DevRuns/ledger.md`</span> | ההרצות שנרשמו, וטבלה שלהן |
 | <span dir="ltr">`~/Library/Logs/diskwatch.log`</span> | היומן של השרת |

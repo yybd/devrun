@@ -1,4 +1,4 @@
-import json, os, subprocess, sys, tempfile, time, unittest, urllib.error, urllib.request
+import json, os, re, subprocess, sys, tempfile, time, unittest, urllib.error, urllib.request
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
@@ -77,10 +77,10 @@ class T(unittest.TestCase):
                 f.write_bytes(plistlib.dumps(value))
             app = self.home / "work/app"
             dash = "".join(c if c.isalnum() else "-" for c in str(app))
-            self.assertEqual(d.label(self.home / "Library/Developer/Xcode/DerivedData", "App-abc", []), "~/work/app")
-            self.assertEqual(d.label(self.home / "Library/Developer/CoreSimulator/Devices", "U1", []), "iPhone 17 (iOS-26-0)")
-            self.assertEqual(d.label(self.home / ".claude/projects", dash, {app}), "~/work/app")
-            self.assertEqual(d.label(self.home / ".claude/projects", dash + "--claude-worktrees-x", {app}), "~/work/app (claude-worktrees-x)")
+            self.assertEqual(d.label("xcode-projects", self.home / "Library/Developer/Xcode/DerivedData", "App-abc", []), "~/work/app")
+            self.assertEqual(d.label("simulators", self.home / "Library/Developer/CoreSimulator/Devices", "U1", []), "iPhone 17 (iOS-26-0)")
+            self.assertEqual(d.label("claude-projects", self.home / ".claude/projects", dash, {app}), "~/work/app")
+            self.assertEqual(d.label("claude-projects", self.home / ".claude/projects", dash + "--claude-worktrees-x", {app}), "~/work/app (claude-worktrees-x)")
         finally:
             d.HOME = home
 
@@ -164,13 +164,73 @@ class T(unittest.TestCase):
         import diskwatch as d
         for name in ("README.md", "README.he.md"):
             text = (ROOT / name).read_text()
-            for n in d.BUILD:
+            l = d.lists()
+            for n in d.build_names(l):
                 self.assertTrue(f"`{n}`" in text, f"{n} is missing from {name}")
-            for g, prefixes in d.GROUPS:
-                for p in prefixes:
-                    if g in ("claude", "ai") and p.startswith("Library/Caches/"):
+            for k in l["fixed"]["kinds"]:
+                for p in (x["path"] for x in k["places"]):
+                    if "/Library/Developer/" in p:
+                        p = "/Library/Developer"
+                    if k["id"] in ("claude", "ai") and p.startswith("~/Library/Caches/"):
                         continue  # the README says "its folders in ~/Library/Caches"
-                    self.assertTrue(p.split("/")[-1] in text, f"{p} is missing from {name}")
+                    self.assertTrue(p.replace("/*", "").replace("{uid}", "").split("/")[-1] in text, f"{p} is missing from {name}")
+
+    def test_the_lists_are_read_from_the_files(self):
+        own = self.home / ".config/devrun/places"
+        own.mkdir()
+        base = {n: json.loads((ROOT / "places" / n).read_text()) for n in ("1-projects.json", "2-fixed.json", "3-everything-else.json")}
+
+        def put(name, value):
+            (own / name).write_text(value if isinstance(value, str) else json.dumps(value))
+        self.put("work/app/my-output/x", 15)
+        self.put(".tool/data/a/x", 11)
+        self.put(".tool/data/b/x", 11)
+        a = self.go()[-1]
+        self.assertIn("~/.tool", a["places"])
+        base["1-projects.json"]["build_folders"] = [{"name": "my-output", "made_by": "Me"}]
+        base["2-fixed.json"]["kinds"] = [{"id": "mine", "name": "Mine", "places": [
+            {"name": "x", "path": p} for p in ("~/.tool/*", "~/.tool/data/*", "~/.newtool")]}]
+        base["3-everything-else.json"]["skip"] = [{"name": "x", "path": "~/.claude"}]
+        for n, v in base.items():
+            put(n, v)
+        s = self.go()[-1]
+        self.assertEqual(set(s["places"]), {"~/.newtool", "~/.tool/data/a", "~/.tool/data/b"})
+        self.assertEqual(set(s["projects"]["~/work/app"]["parts"]), {"my-output"})
+        self.assertTrue(s["lists"]["projects"] != a["lists"]["projects"] and s["lists"]["places"] != a["lists"]["places"])
+        one = lambda id="x", **place: {"kinds": [{"id": id, "name": "X", "places": [place] if place else []}]}
+        for bad in ("{", "{}", one(name="x", path="~/*"), one(name="x", path="~/a/*/b"), one(name="x", path="Library"),
+                    one(path="~/a"), one(name="x"), one("other"), one(name="x", path="~/a", inside=[{"name": "y", "path": "b/c"}]),
+                    one(name="x", path="~/a", inside=[{"name": "y", "path": "b", "item_names": "z"}])):
+            put("2-fixed.json", bad)
+            r = subprocess.run([sys.executable, TOOL, "measure"], capture_output=True, text=True, env=self.env)
+            self.assertIn("ValueError: ~/.config/devrun/places/2-fixed.json: ", r.stderr.splitlines()[-1], bad)
+        self.assertEqual(json.loads(self.hist.read_text().splitlines()[-1])["places"], s["places"])  # the last good one stays
+
+    def test_a_place_with_inside_is_measured_item_by_item(self):
+        own = self.home / ".config/devrun/places"
+        own.mkdir()
+        self.put(".tool/data/x", 11)
+        self.put(".tool/unlisted/x", 12)
+        (own / "2-fixed.json").write_text(json.dumps({"kinds": [{"id": "mine", "name": "Mine", "places": [
+            {"name": "Tool", "path": "~/.tool", "inside": [{"name": "Its data", "path": "data"}]}]}]}))
+        s = self.go()[-1]
+        self.assertEqual({p for p in s["places"] if "tool/" in p}, {"~/.tool/data", "~/.tool/unlisted"})  # nothing is lost
+        out = subprocess.run([sys.executable, "-c", "import json, diskwatch as d; print(json.dumps(d.covers()['found']['mine']))"],
+                             check=True, capture_output=True, text=True, cwd=ROOT, env=self.env).stdout
+        self.assertEqual({x["path"]: x.get("name") for x in json.loads(out)}, {"~/.tool/data": "Its data", "~/.tool/unlisted": None})
+
+    def test_the_code_names_no_place(self):
+        """What is looked for is written only in places/."""
+        import diskwatch as d
+        l = d.lists()
+        own = d.read_list("devrun")
+        rows = d.declared(l) + l["rest"]["places"] + l["rest"]["skip"] + own["shared"] + own["removable"]
+        words = {x["path"] for x in rows} | {x["path"] + "/" + y["path"] for x in rows for y in x.get("inside", [])}
+        words |= {n for n in d.build_names(l) if n not in ("build", "dist", "out", "target")} | set(l["projects"]["worktrees"])
+        for f in ("diskwatch.py", "devrun.py", "page.html"):
+            text = (ROOT / f).read_text()
+            for w in words:
+                self.assertFalse(re.search(r"['\"/~]" + re.escape(w.lstrip("~/")) + r"['\"/ ]", text), f"{w} is written in {f}")
 
     def test_due(self):
         import diskwatch as d

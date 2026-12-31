@@ -9,13 +9,16 @@ write to, and shows on one page what holds the disk and what grew.
   diskwatch serve       run the server in this terminal
 
 It only measures; it never removes anything. The page is served to this computer only.
-Settings, all optional: ~/.config/devrun/config.json (see config.example.json).
+What it looks for is written in the files in places/. Settings, all optional:
+~/.config/devrun/config.json (see config.example.json).
 """
 import json, os, plistlib, re, subprocess, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta
+from fnmatch import fnmatchcase
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from zlib import crc32
 
 HOME = Path(os.environ.get("DEVRUN_HOME") or Path.home())
 STORE = HOME / "DevRuns"
@@ -25,25 +28,112 @@ LIB = HOME / "Library"
 LABEL = "local.diskwatch"
 SMALL = 10_000_000  # places below this are not stored
 PART = 100_000_000  # nor parts of a place below this
-USUAL_ROOTS = ["Developer", "Projects", "projects", "Code", "code", "dev", "src", "repos", "workspace"]
-BUILD = {"node_modules", "target", ".build", "build", "dist", "out", ".next", ".venv", "venv", "Pods",
-         "DerivedData", ".gradle", ".turbo"}
-GROUPS = [  # first match wins; anything else is "other"
-    ("claude", [".claude", ".local/share/claude", "Library/Application Support/Claude", "Library/Logs/Claude",
-                "Library/Caches/claude-cli-nodejs", "Library/Caches/com.anthropic."]),
-    ("ai", [".ollama", ".lmstudio", ".gemini", ".antigravity", ".antigravity-ide", ".codex",
-            "Library/Caches/Codex", "Library/Caches/com.google.antigravity", "Library/Caches/antigravity-updater"]),
-    ("containers", [".colima", ".docker", ".orbstack", ".lima", "Library/Caches/colima", "Library/Caches/lima"]),
-    ("apple", ["Library/Developer", "Library/Caches/CocoaPods", "Library/Caches/org.swift.swiftpm", ".swiftpm"]),
-    ("android", [".android", "Library/Android", ".gradle", ".m2"]),
-    ("js", [".npm", ".bun", ".nvm", ".yarn", "Library/pnpm", "Library/Caches/ms-playwright", "Library/Caches/pnpm",
-            "Library/Caches/Yarn", "Library/Caches/node-gyp", "Library/Caches/electron"]),
-    ("rust", [".cargo", ".rustup", "Library/Caches/cargo-xwin"]),
-    ("python", [".pyenv", ".conda", ".local/share/uv", "Library/Caches/pip"]),
-    ("homebrew", ["/opt/homebrew", "/usr/local/Cellar", "Library/Caches/Homebrew"]),
-]
-FIXED = ["/opt/homebrew", "/usr/local/Cellar", "/Library/Developer/CoreSimulator",
-         "/Library/Developer/CommandLineTools", f"/private/tmp/claude-{os.getuid()}"]
+HERE = Path(__file__).resolve().parent
+LISTS = {"projects": "1-projects.json", "fixed": "2-fixed.json", "rest": "3-everything-else.json",
+         "devrun": "4-devrun.json"}
+OWN = CONFIG.parent / "places"  # a file with the same name here is read instead
+
+
+def full(p):
+    return HOME / p[2:] if p.startswith("~/") else Path(p.replace("{uid}", str(os.getuid())))
+
+
+def list_file(which):
+    own = OWN / LISTS[which]
+    return own if own.exists() else HERE / "places" / LISTS[which]
+
+
+def read_list(which):
+    p = list_file(which)
+    try:
+        out = json.loads(p.read_text())
+        CHECK[which](out)
+        return out
+    except (KeyError, TypeError, AttributeError) as e:
+        raise ValueError(f"{short(p)}: something is missing or misplaced ({e})") from None
+    except (ValueError, OSError) as e:
+        raise ValueError(f"{short(p)}: {e}") from None
+
+
+def lists():
+    """Everything diskwatch looks for, from the files in places/. This is the only place it is written; the
+    files are read again every time, so an edit needs no restart."""
+    return {which: read_list(which) for which in ("projects", "fixed", "rest")}
+
+
+def check_places(rows):
+    """Every place is declared with a name and a path; "what" says what is there and
+    "inside" names the folders in it."""
+    for x in rows:
+        x["name"]
+        for y in x.get("inside", []):
+            y["name"]
+            if y.get("item_names", "simulators") not in READERS:
+                raise ValueError(f"item_names must be one of: {', '.join(READERS)}")
+            if not y["path"] or "/" in y["path"]:
+                raise ValueError(f"inside {x['path']}, a path is one name, without /: {y['path']}")
+    check_paths([x["path"] for x in rows])
+
+
+def check_paths(paths):
+    if not isinstance(paths, list):
+        raise ValueError("a list of paths is needed")
+    for p in paths:
+        if not isinstance(p, str) or not p.startswith(("~/", "/")) or ".." in p.split("/"):
+            raise ValueError(f"a path must start with ~/ or /: {p}")
+        if "*" in p.rstrip("/").rpartition("/")[0]:
+            raise ValueError(f"* may stand only in the last part: {p}")
+        if p.rstrip("/") in ("", "~", "~/*", "/*"):
+            raise ValueError(f"too wide: {p}")
+
+
+def check_names(names):
+    if not isinstance(names, list) or not all(isinstance(n, str) and n and "/" not in n for n in names):
+        raise ValueError("a folder inside a project is given by its name, without /")
+
+
+def check_projects(c):
+    check_paths(c["look_in"])
+    if any("*" in p for p in c["look_in"]):
+        raise ValueError("look_in holds folders, without *")
+    check_names([b["name"] for b in c["build_folders"]])
+    check_names(c["do_not_enter"])
+    if not isinstance(c["worktrees"], list) or not all(isinstance(x, str) and x.strip("/") for x in c["worktrees"]):
+        raise ValueError("worktrees must be a list of paths inside a project")
+
+
+def check_fixed(c):
+    ids = [k["id"] for k in c["kinds"]]
+    if len(set(ids)) < len(ids) or {"projects", "added", "other"} & set(ids):
+        raise ValueError("every kind needs an id of its own, other than projects, added and other")
+    for k in c["kinds"]:
+        k["name"]
+        check_places(k["places"])
+
+
+def check_rest(c):
+    check_places(c["places"])
+    check_places(c["skip"])
+    check_paths([x["path"] for x in c["not_measured"] if x["name"] and "path" in x])
+
+
+def check_devrun(c):
+    check_names([b["name"] for b in c["more_build_folders"]])
+    check_places(c["shared"])
+    check_places(c["removable"])
+    for x in c["removable"]:  # devrun deletes in these, so never a folder that may hold your own files
+        if not re.match(r"~/(Library/[^/]+/|\.[^/]+)", x["path"]) or "*" in x["path"]:
+            raise ValueError(f"removable must be inside ~/Library or a hidden folder: {x['path']}")
+        if x.get("remove_with", "simctl") != "simctl":
+            raise ValueError("remove_with can only be simctl")
+        check_names(x.get("keep", []))
+
+
+CHECK = {"projects": check_projects, "fixed": check_fixed, "rest": check_rest, "devrun": check_devrun}
+
+
+def build_names(l):
+    return {b["name"] for b in l["projects"]["build_folders"]}
 
 
 def config():
@@ -51,17 +141,23 @@ def config():
         c = json.loads(CONFIG.read_text())
     except FileNotFoundError:
         c = {}
-    full = lambda p: HOME / p[2:] if p.startswith("~/") else Path(p)
     roots = [full(p) for p in c.get("projects", [])]
     if not roots:
         seen = set()
-        for p in (HOME / r for r in USUAL_ROOTS):
+        for p in map(full, lists()["projects"]["look_in"]):
             if p.is_dir() and (p.stat().st_dev, p.stat().st_ino) not in seen:  # src and Src are one folder
                 seen.add((p.stat().st_dev, p.stat().st_ino))
                 roots.append(p)
     return {"projects": roots, "exclude": {os.path.realpath(full(p)) for p in c.get("exclude", [])},
             "add": [full(p) for p in c.get("add_places", [])], "remove": [full(p) for p in c.get("remove_places", [])],
-            "port": int(c.get("port", 7321)), "at": c.get("at", "03:30")}
+            "at": c.get("at", "03:30")}
+
+
+def port():  # apart from config(), so that a mistake in a list does not stop the server
+    try:
+        return int(json.loads(CONFIG.read_text()).get("port", 7321))
+    except FileNotFoundError:
+        return 7321
 
 
 def clean_folders(paths):
@@ -130,30 +226,38 @@ def choose_folder():
 
 # ---- measuring
 
-def kids(p):
+def expand(pattern):
+    """The places one line of a list stands for: the path, or what matches its last part."""
+    p = full(pattern.rstrip("/"))
+    if "*" not in p.name:
+        return [p]
     try:
-        return [Path(e.path) for e in os.scandir(p) if not e.is_symlink()]
+        return [Path(e.path) for e in os.scandir(p.parent) if fnmatchcase(e.name, p.name)
+                and not e.is_symlink() and (e.is_dir() or not pattern.endswith("/"))]
     except OSError:
         return []
 
 
-SPLIT = [".claude", "Library/Application Support/Claude", "Library/Caches", "Library/Developer/Xcode",
-         "Library/Developer/CoreSimulator"]  # each folder in these is a place of its own
-SINGLE = ["Library/pnpm", "Library/Android", "Library/Logs/Claude"]
+def pattern(x):  # a place that says what is inside it is measured item by item
+    return x["path"].rstrip("/") + "/*" if x.get("inside") else x["path"]
+
+
+def declared(l):
+    return [x for k in l["fixed"]["kinds"] for x in k["places"]]
 
 
 def found_places():
-    """Every place that is found by itself, none inside another. Hidden folders and caches are listed from the
-    disk, so a tool installed tomorrow shows up by itself."""
-    out = [k for s in SPLIT for k in kids(HOME / s)]
-    out += [p for p in kids(HOME) if p.name.startswith(".") and p.is_dir()
-            and p.name not in (".Trash", ".claude", ".local")]
-    out += [p for q in kids(HOME / ".local") for p in (kids(q) if q.name == "share" else [q])]
-    out += [p for p in kids(LIB / "Developer") if p.name not in ("Xcode", "CoreSimulator")]
-    out += [HOME / p for p in SINGLE]
-    if "DEVRUN_HOME" not in os.environ:
-        out += [Path(p) for p in FIXED]
-    return [p for p in out if p.exists() and not p.is_symlink()]
+    """Every place the lists find, none inside another. A folder whose content is listed one by one
+    ("inside", or a path that ends in /*) is not a place itself."""
+    l = lists()
+    patterns = [pattern(x) for x in declared(l) + l["rest"]["places"]]
+    if "DEVRUN_HOME" in os.environ:  # the tests look only inside their own home folder
+        patterns = [p for p in patterns if p.startswith("~/")]
+    apart = {full(p).parent for p in patterns if p.endswith("/*")}
+    skip = {full(x["path"]) for x in l["rest"]["skip"]}
+    out = {p for x in patterns for p in expand(x)}
+    out = {p for p in out if p not in apart and not skip & {p, *p.parents} and p.exists() and not p.is_symlink()}
+    return sorted(p for p in out if not any(q in out for q in p.parents))
 
 
 def places(conf):
@@ -169,21 +273,23 @@ def added(conf, usual):
 
 
 def build_dirs(conf):
+    l = lists()
+    names, closed = build_names(l), set(l["projects"]["do_not_enter"])
     for root in conf["projects"]:
         for d, dirs, _ in os.walk(root):
             if conf["exclude"] and os.path.realpath(d) in conf["exclude"]:
                 dirs[:] = []
                 continue
             for n in dirs:
-                if n in BUILD and not os.path.islink(os.path.join(d, n)):
+                if n in names and not os.path.islink(os.path.join(d, n)):
                     yield root, Path(d) / n
-            dirs[:] = [n for n in dirs if n not in BUILD and n != ".git"]
+            dirs[:] = [n for n in dirs if n not in names and n not in closed]
 
 
-def project(root, p):
-    """(project folder, is it in a Claude worktree): the outermost folder that has .git."""
+def project(root, p, worktrees):
+    """(project folder, is it in a worktree): the outermost folder that has .git."""
     parts = p.relative_to(root).parts
-    wt = any(parts[i:i + 2] == (".claude", "worktrees") for i in range(len(parts)))
+    wt = any(parts[i:i + len(w)] == w for w in worktrees for i in range(len(parts)))
     for i in range(len(parts)):
         if (root.joinpath(*parts[:i]) / ".git").exists():
             return root.joinpath(*parts[:i]), wt
@@ -194,19 +300,16 @@ def short(p):
     return "~" + str(p)[len(str(HOME)):] if str(p).startswith(f"{HOME}/") else str(p)
 
 
-def group(path, by_hand=()):
+def kinds():
+    """[(kind, what its places look like)], in the order of the list; the first match wins."""
+    one = lambda p: re.escape(short(full(p[:-2] if p.endswith("/*") else p.rstrip("/")))).replace(r"\*", "[^/]*")
+    return [(k["id"], re.compile(f"(?:{'|'.join(one(pattern(x)) for x in k['places'])})(?:/|$)")) for k in lists()["fixed"]["kinds"] if k["places"]]
+
+
+def group(path, by_hand=(), known=None):
     if path in by_hand:
         return "added"
-    if path.startswith("/private/tmp/claude-"):
-        return "claude"
-    if path.startswith("/Library/Developer"):
-        return "apple"
-    rel = path[2:] if path.startswith("~/") else path
-    for g, prefixes in GROUPS:
-        for x in prefixes:
-            if rel == x or rel.startswith(x + "/") or (x.endswith(".") and rel.startswith(x)):
-                return g
-    return "other"
+    return next((g for g, r in known or kinds() if r.match(path)), "other")
 
 
 def du(p):
@@ -227,16 +330,18 @@ def plist(p):
         return {}
 
 
-def label(place, name, projects):
+READERS = ("xcode-projects", "simulators", "claude-projects")  # what item_names may be
+
+
+def label(reader, place, name, projects):
     """A readable name for a part whose folder name says little: which project or which device."""
-    where = short(place)
-    if where == "~/Library/Developer/Xcode/DerivedData":
+    if reader == "xcode-projects":
         w = plist(place / name / "info.plist").get("WorkspacePath")
         return short(Path(w).parent) if w else name
-    if where == "~/Library/Developer/CoreSimulator/Devices":
+    if reader == "simulators":
         d = plist(place / name / "device.plist")
         return f"{d['name']} ({str(d.get('runtime', '')).rsplit('.', 1)[-1]})" if d.get("name") else name
-    if where == "~/.claude/projects":  # Claude Code writes the path with every other sign as a dash
+    if reader == "claude-projects":  # Claude Code writes the path with every other sign as a dash
         dash = lambda p: re.sub(r"[^A-Za-z0-9]", "-", str(p))
         for p in sorted(projects, key=lambda p: -len(str(p))):
             if name == dash(p) or name.startswith(dash(p) + "-"):
@@ -264,10 +369,13 @@ def sample():
                 if k in sub:
                     sub[k] -= size_of[q]
             sizes[i] = max(n, 0), sub
+    l = lists()
+    worktrees = [Path(w).parts for w in l["projects"]["worktrees"]]
+    readers = {f"{x['path']}/{y['path']}": y["item_names"] for x in declared(l) for y in x.get("inside", []) if "item_names" in y}
     projects, folders = {}, set()
     missed = [short(p) for p, (n, _) in zip(ps + [b for _, b in bs], sizes) if n is None]
     for (root, p), (n, _) in zip(bs, sizes[len(ps):]):
-        name, wt = project(root, p)
+        name, wt = project(root, p, worktrees)
         folders.add(name)
         row = projects.setdefault(short(name), {"bytes": 0, "worktrees": 0, "count": 0, "parts": {}})
         row["bytes"] += n or 0
@@ -280,7 +388,7 @@ def sample():
         big = {k: v for k, v in sub.items() if v >= PART}
         if big:
             parts[short(p)] = big
-            named = {k: label(p, k, folders) for k in big}
+            named = {k: label(readers.get(short(p)), p, k, folders) for k in big}
             labels.update({f"{short(p)}/{k}": v for k, v in named.items() if v != k})
     st = os.statvfs(HOME)
     return {"date": date.today().isoformat(), "time": time.strftime("%H:%M"),
@@ -288,7 +396,15 @@ def sample():
             "places": {short(p): n for p, (n, _) in zip(ps, sizes) if n and n >= SMALL}, "parts": parts, "labels": labels,
             "projects": {k: v for k, v in projects.items() if v["bytes"] >= SMALL}, "unmeasured": missed,
             "roots": sorted(short(p) for p in conf["projects"]), "left_out": sorted(short(p) for p in conf["exclude"]),
-            "added": sorted(short(p) for p in hand), "removed": sorted(short(p) for p in conf["remove"])}
+            "lists": marks(), "added": sorted(short(p) for p in hand), "removed": sorted(short(p) for p in conf["remove"])}
+
+
+def marks():
+    """A mark for each list, so the page knows when two measurements did not look for the same things."""
+    l = lists()
+    mark = lambda x: crc32(json.dumps(x).encode())
+    return {"projects": mark([sorted(build_names(l)), l["projects"]["do_not_enter"]]),
+            "places": mark([[pattern(x) for x in rows] for rows in (declared(l), l["rest"]["places"], l["rest"]["skip"])])}
 
 
 def history():
@@ -311,10 +427,10 @@ def measure():
 
 # ---- the page's data
 
-def totals(s):
+def totals(s, known=None):
     t = {"projects": sum(v["bytes"] for v in s["projects"].values())}
     for p, n in s["places"].items():
-        g = group(p, s.get("added", ()))
+        g = group(p, s.get("added", ()), known)
         t[g] = t.get(g, 0) + n
     if s.get("added"):
         t.setdefault("added", 0)
@@ -335,34 +451,35 @@ def runs(limit=30):
 
 
 def covers():
-    """What is looked at, for the page: the rules, and every place they find right now."""
-    c = config()
+    """What is looked at, for the page: the lists, and every place they find right now."""
+    c, l, known = config(), lists(), kinds()
     found = {}
     hand = [short(p) for p in c["add"]]
+    names = {short(p): x["name"] for x in declared(l) if not pattern(x).endswith("/*") for p in expand(x["path"])}
+    names.update({short(p): y["name"] for x in declared(l) for y in x.get("inside", []) for p in expand(f"{x['path']}/{y['path']}")})
     for p in sorted(places(c)):
-        found.setdefault(group(short(p), hand), []).append({"path": short(p), "dir": p.is_dir()})
+        found.setdefault(group(short(p), hand, known), []).append(
+            {"path": short(p), "dir": p.is_dir(), **({"name": names[short(p)]} if short(p) in names else {})})
     return {"projects": [short(p) for p in c["projects"]], "exclude": [short(p) for p in sorted(c["exclude"])],
-            "add": hand, "remove": [short(p) for p in c["remove"]],
-            "build": sorted(BUILD),
-            "groups": {g: [p if p.startswith("/") else "~/" + p + ("*" if p.endswith(".") else "") for p in ps]
-                       + [f for f in FIXED if group(f) == g and f not in ps] for g, ps in GROUPS},
-            "found": found}
+            "add": hand, "remove": [short(p) for p in c["remove"]], "build": l["projects"]["build_folders"],
+            "kinds": l["fixed"]["kinds"], "rest": l["rest"], "files": {k: short(list_file(k)) for k in LISTS}, "found": found}
 
 
 def data(state):
     hist = history()
     out = {"measuring": state["measuring"], "error": state["error"], "at": config()["at"], "runs": runs(),
            "series": [{"date": h["date"], "free": h["free"]} for h in hist], "now": None, "past": {}, "covers": covers(),
-           "about": {"url": f"http://127.0.0.1:{config()['port']}/", "folder": short(Path(__file__).resolve().parent),
-                     "data": short(STORE), "config": short(CONFIG)}}
+           "about": {"url": f"http://127.0.0.1:{port()}/", "folder": short(Path(__file__).resolve().parent),
+                     "lists": short(HERE / "places"), "data": short(STORE), "config": short(CONFIG)}}
     if hist:
-        full = lambda s: dict(s, totals=totals(s))
+        known = kinds()
+        whole = lambda s: dict(s, totals=totals(s, known))
         now, today = hist[-1], date.fromisoformat(hist[-1]["date"])
-        out["now"] = dict(full(now), groups={p: group(p, now.get("added", ())) for p in now["places"]})
+        out["now"] = dict(whole(now), groups={p: group(p, now.get("added", ()), known) for p in now["places"]})
         for days in (1, 7, 30):  # the newest sample that is at least that old
             limit = (today - timedelta(days=days)).isoformat()
             old = next((h for h in reversed(hist) if h["date"] <= limit), None)
-            out["past"][str(days)] = full(old) if old else None
+            out["past"][str(days)] = whole(old) if old else None
     return out
 
 
@@ -487,11 +604,11 @@ def handler(watch, port):
 
 
 def serve():
-    port = config()["port"]
+    at = port()
     watch = Watch()
-    server = ThreadingHTTPServer(("127.0.0.1", port), handler(watch, port))
+    server = ThreadingHTTPServer(("127.0.0.1", at), handler(watch, at))
     threading.Thread(target=watch.loop, daemon=True).start()
-    print(f"diskwatch: http://127.0.0.1:{port}/", flush=True)
+    print(f"diskwatch: http://127.0.0.1:{at}/", flush=True)
     server.serve_forever()
 
 
@@ -508,7 +625,7 @@ def install():
     for _ in range(20):  # bootout returns before the old one is gone
         r = subprocess.run(["launchctl", "bootstrap", dom, str(plist)], capture_output=True, text=True)
         if r.returncode == 0:
-            print(f"diskwatch runs at http://127.0.0.1:{config()['port']}/ and starts at login.")
+            print(f"diskwatch runs at http://127.0.0.1:{port()}/ and starts at login.")
             return
         time.sleep(.5)
     sys.exit(r.stderr)
@@ -521,7 +638,7 @@ def uninstall():
 
 
 def open_():
-    subprocess.run(["open", f"http://127.0.0.1:{config()['port']}/"])
+    subprocess.run(["open", f"http://127.0.0.1:{port()}/"])
 
 
 if __name__ == "__main__":

@@ -11,20 +11,23 @@ caches that are rebuilt on demand. Growth inside shared caches is reported, neve
 """
 import argparse, json, os, shutil, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
+from fnmatch import fnmatchcase
 from pathlib import Path
+
+import diskwatch
 
 HOME = Path(os.environ.get("DEVRUN_HOME") or Path.home())
 STORE = HOME / "DevRuns"
-SIMS = "Library/Developer/CoreSimulator/Devices"
-# each new direct child is one removable item
-REMOVABLE = ["Library/Developer/Xcode/DerivedData", SIMS, "Library/Caches/ms-playwright"]
-# shared between projects: only how much was written is reported
-SHARED = [".npm", "Library/pnpm", ".gradle", ".cargo", ".cache", ".android",
-          "Library/Caches/org.swift.swiftpm", "Library/Caches/CocoaPods",
-          "Library/Caches/Homebrew", "Library/Caches/pip"]
-BUILD_DIRS = {"node_modules", "target", "build", ".build", "dist", "out", ".next", ".turbo",
-              "DerivedData", "Pods", ".gradle", ".venv", "venv", "__pycache__", "coverage",
-              ".pytest_cache", ".dart_tool", ".swiftpm"}
+
+
+def lists():
+    """(folders where a new item can be removed, shared caches, names of build folders), from the files in places/."""
+    try:
+        own, projects = diskwatch.read_list("devrun"), diskwatch.read_list("projects")
+    except ValueError as e:
+        sys.exit(f"devrun: {e}")
+    return (own["removable"], [diskwatch.full(x["path"]) for x in own["shared"]],
+            diskwatch.build_names({"projects": projects}) | {b["name"] for b in own["more_build_folders"]})
 
 
 def human(n):
@@ -95,8 +98,8 @@ def ignored(top):
             if x.startswith("!! ")}
 
 
-def snapshot(top):
-    return {r: children(HOME / r) for r in REMOVABLE}, ignored(top) if top else set()
+def snapshot(top, removable):
+    return {x["path"]: children(diskwatch.full(x["path"])) for x in removable}, ignored(top) if top else set()
 
 
 def item(path, kind):
@@ -147,10 +150,11 @@ def cmd_run(a):
     cmd = a.command[1:] if a.command[:1] == ["--"] else a.command
     if not cmd:
         sys.exit("nothing to run: devrun run -- COMMAND")
+    removable, shared, build = lists()  # read before the command runs, so a mistake there is seen at once
     cwd = Path.cwd()
     top = git(cwd, "rev-parse", "--show-toplevel")
     top = Path(top.decode().rstrip("\n")) if top else None
-    before, ign = snapshot(top)
+    before, ign = snapshot(top, removable)
     free = shutil.disk_usage(HOME).free
     start = time.time()
     try:
@@ -161,21 +165,23 @@ def cmd_run(a):
         print(f"devrun: {e}", file=sys.stderr)
         code = 127
     end = time.time()
-    after, ign2 = snapshot(top)
+    after, ign2 = snapshot(top, removable)
     items, other = [], []
-    for r in REMOVABLE:
-        items += [item(HOME / r / n, "simulator" if r == SIMS else "cache")
-                  for n in sorted(after[r] - before[r])
-                  if (HOME / r / n).is_dir() and not n.endswith(".noindex")]
+    kept = lambda x, n: any(fnmatchcase(n, k) for k in x.get("keep", []))
+    for x in removable:
+        r, root = x["path"], diskwatch.full(x["path"])
+        items += [item(root / n, "simulator" if x.get("remove_with") == "simctl" else "cache")
+                  for n in sorted(after[r] - before[r]) if (root / n).is_dir() and not kept(x, n)]
     for rel in sorted(ign2 - ign):
         p = top / rel
         if not os.path.lexists(p):
             continue
-        ok = p.name in BUILD_DIRS and p.is_dir() and not p.is_symlink()
+        ok = p.name in build and p.is_dir() and not p.is_symlink()
         (items if ok else other).append(item(p, "build"))
-    places = [HOME / r for r in SHARED]
-    for r in REMOVABLE:  # folders that were already there, and Xcode's caches for all projects
-        places += [HOME / r / n for n in sorted(after[r]) if n in before[r] or n.endswith(".noindex")]
+    places = list(shared)
+    for x in removable:  # folders that were already there, and the ones to keep
+        r = x["path"]
+        places += [diskwatch.full(r) / n for n in sorted(after[r]) if n in before[r] or kept(x, n)]
     rid = time.strftime("%Y%m%d-%H%M%S", time.localtime(start))
     while (STORE / "runs" / f"{rid}.json").exists():
         rid += "x"
@@ -229,6 +235,7 @@ def cmd_show(a):
 
 def why_not(x, run, used):
     """The reason an item must stay, or None."""
+    removable, _, build = lists()
     p = Path(x["path"])
     try:
         st = os.lstat(p)
@@ -239,13 +246,13 @@ def why_not(x, run, used):
     if p.parent.resolve() / p.name != p.resolve():
         return "path changed"
     if x["kind"] == "build":
-        if p.name not in BUILD_DIRS:
+        if p.name not in build:
             return "not a build folder"
         if git(p.parent, "check-ignore", "-q", p.name) is None:
             return "git no longer ignores it"
         if git(p.parent, "ls-files", "--", p.name):
             return "holds files git tracks"
-    elif p.parent.resolve() not in [(HOME / r).resolve() for r in REMOVABLE]:
+    elif p.parent.resolve() not in [diskwatch.full(x["path"]).resolve() for x in removable]:
         return "outside the known caches"
     if not used and walk(p)[1] > run["end"] + 5:
         return "used after the run (--used removes it too)"

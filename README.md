@@ -47,7 +47,8 @@ terminal has to stay open.
 
 ## What diskwatch looks at
 
-It does not scan the whole computer. It looks in three kinds of places.
+It does not scan the whole computer. It looks in three kinds of places, and all of them are written in
+files you can read and change: see [The lists](#the-lists).
 
 ### 1. Your projects folders
 
@@ -85,10 +86,10 @@ shown separately.
 
 ### 3. Everything else, in case a tool is not listed
 
-Not a list of chosen folders: **everything** found in these three places, with all that is inside it.
+Not a list of chosen folders: **everything** found in these places, with all that is inside it.
 
 - every hidden folder in your home folder (`~/.something`), except the Trash
-- `~/.local/share`
+- `~/.local` and `~/.local/share`
 - `~/Library/Caches`
 
 A folder the tool knows is shown under its kind; any other is shown under "Other", so a new tool shows
@@ -101,6 +102,55 @@ that keeps its data elsewhere, such as `~/Library/Application Support`, is not f
 - `~/Library/Containers`, where sandboxed apps (Docker Desktop too) keep their data.
 - Folders you left out under **Settings**.
 - Folders macOS protects. The page says how many could not be read.
+
+## The lists
+
+The program holds no list of its own: both tools look for what these files say, and the page shows them
+as they are, under "What is measured here".
+
+| File | What is in it |
+|---|---|
+| [`places/1-projects.json`](places/1-projects.json) | where projects are looked for, and the build folders measured inside them |
+| [`places/2-fixed.json`](places/2-fixed.json) | the known tools, by kind |
+| [`places/3-everything-else.json`](places/3-everything-else.json) | the wide places where an unknown tool shows up, and what to skip and what is not measured |
+| [`places/4-devrun.json`](places/4-devrun.json) | for devrun: what it can remove, and the caches it only reports |
+
+Every place is declared the same way:
+
+```json
+{
+  "name": "npm",
+  "path": "~/.npm",
+  "what": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
+  "inside": [
+    {"name": {"en": "Logs", "he": "יומנים"}, "path": "_logs"}
+  ]
+}
+```
+
+- `name` and `path` are required. `what` is what you will find there. A text can be plain, or given in
+  English and Hebrew as above. A build folder has `made_by` instead of `path`.
+- `inside` is optional and names folders in the place, each with `name`, `path` (one name) and `what`. The
+  place is then measured item by item, and what you did not name is shown under "Everything else", so
+  nothing is lost from the sum.
+- `item_names`, on a folder in `inside`, shows readable names for what it holds: `xcode-projects`,
+  `simulators` or `claude-projects`.
+- The kind (Apple, JavaScript) is the group the place is written in. You can add a group, with an `id` and
+  a `name`. What is in no group is "Other".
+- `*` may stand only in the last part of a path. `/` at the end (`~/.*/`) means folders only, and
+  `{uid}` is your user number.
+- A place inside another one is counted once, with the outer one.
+
+**To change them**, copy the file to `~/.config/devrun/places/` and edit the copy. It is read instead of
+the original, so `git pull` does not touch it, and it does not receive later additions to the original.
+Changes show on the page at the next refresh and are counted from the next measurement. A mistake in a
+file is shown on the page with the name of the file, and nothing is measured until it is fixed.
+
+**Take care with `4-devrun.json`**: `devrun clean` deletes what a run created in the places under
+`removable`, and the build folders it created that git ignores. A place under `removable` must be inside
+`~/Library` or a hidden folder.
+
+To add or remove a single place, Settings is enough.
 
 ## Reading the page
 
@@ -172,6 +222,7 @@ computer. `~/DevRuns` can be read only by you, because recorded commands may hol
 | File | What is in it |
 |---|---|
 | `~/.config/devrun/config.json` | your settings |
+| `~/.config/devrun/places` | your own copies of the lists, if you made any |
 | `~/DevRuns/disk-history.jsonl` | the daily measurements |
 | `~/DevRuns/runs`, `~/DevRuns/ledger.md` | the recorded runs, and a table of them |
 | `~/Library/Logs/diskwatch.log` | the server's log |

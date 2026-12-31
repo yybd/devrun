@@ -1,0 +1,87 @@
+{
+  "about": "Where projects are looked for, and which folders inside them are measured, at any depth.",
+
+  "look_in": [
+    "~/Developer",
+    "~/Projects",
+    "~/projects",
+    "~/Code",
+    "~/code",
+    "~/dev",
+    "~/src",
+    "~/repos",
+    "~/workspace"
+  ],
+
+  "build_folders": [
+    {
+      "name": "node_modules",
+      "made_by": "npm, pnpm, Yarn, Bun",
+      "what": {"en": "Downloaded packages", "he": "חבילות שהורדו"}
+    },
+    {
+      "name": ".next",
+      "made_by": "Next.js",
+      "what": {"en": "Build output and cache", "he": "תוצרי בנייה ומטמון"}
+    },
+    {
+      "name": ".turbo",
+      "made_by": "Turborepo",
+      "what": {"en": "Build cache", "he": "מטמון בנייה"}
+    },
+    {
+      "name": "target",
+      "made_by": "Rust, Maven",
+      "what": {"en": "Compiled code", "he": "קוד מהודר"}
+    },
+    {
+      "name": ".build",
+      "made_by": "Swift",
+      "what": {"en": "Compiled code and packages", "he": "קוד מהודר וחבילות"}
+    },
+    {
+      "name": "DerivedData",
+      "made_by": "Xcode",
+      "what": {"en": "Compiled code and indexes", "he": "קוד מהודר ואינדקסים"}
+    },
+    {
+      "name": "Pods",
+      "made_by": "CocoaPods",
+      "what": {"en": "Downloaded packages", "he": "חבילות שהורדו"}
+    },
+    {
+      "name": ".gradle",
+      "made_by": "Gradle",
+      "what": {"en": "Build cache", "he": "מטמון בנייה"}
+    },
+    {
+      "name": ".venv",
+      "made_by": "Python",
+      "what": {"en": "Virtual environment with its packages", "he": "סביבה וירטואלית והחבילות שלה"}
+    },
+    {
+      "name": "venv",
+      "made_by": "Python",
+      "what": {"en": "Virtual environment with its packages", "he": "סביבה וירטואלית והחבילות שלה"}
+    },
+    {
+      "name": "build",
+      "made_by": {"en": "Many tools", "he": "כלים רבים"},
+      "what": {"en": "Build output", "he": "תוצרי בנייה"}
+    },
+    {
+      "name": "dist",
+      "made_by": {"en": "Many tools", "he": "כלים רבים"},
+      "what": {"en": "Build output", "he": "תוצרי בנייה"}
+    },
+    {
+      "name": "out",
+      "made_by": {"en": "Many tools", "he": "כלים רבים"},
+      "what": {"en": "Build output", "he": "תוצרי בנייה"}
+    }
+  ],
+
+  "do_not_enter": [".git"],
+
+  "worktrees": [".claude/worktrees"]
+}
