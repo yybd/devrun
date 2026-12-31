@@ -34,6 +34,10 @@ it starts the diskwatch server. Keep the folder you cloned, because the commands
 | Measure now | the button on the page |
 | Update | `git pull && ./install.sh` |
 | Stop it and remove it from login | `diskwatch uninstall` |
+| Install it again | `diskwatch install` |
+| Remove everything | `diskwatch uninstall; rm ~/.local/bin/devrun ~/.local/bin/diskwatch`, then delete the folder you cloned, `~/DevRuns` and `~/.config/devrun` |
+
+The same commands are on the page, under **Settings**, with the place where it is installed.
 
 The server is a macOS LaunchAgent: it starts at every login and comes back if it stops. No window or
 terminal has to stay open.

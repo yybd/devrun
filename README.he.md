@@ -37,6 +37,10 @@ cd devrun
 | למדוד עכשיו | הכפתור שבדף |
 | לעדכן | <span dir="ltr">`git pull && ./install.sh`</span> |
 | לעצור ולהסיר מהכניסה למחשב | <span dir="ltr">`diskwatch uninstall`</span> |
+| להתקין מחדש | <span dir="ltr">`diskwatch install`</span> |
+| להסיר הכול | <span dir="ltr">`diskwatch uninstall; rm ~/.local/bin/devrun ~/.local/bin/diskwatch`</span>, ואז למחוק את התיקייה ששוכפלה, את <span dir="ltr">`~/DevRuns`</span> ואת <span dir="ltr">`~/.config/devrun`</span> |
+
+אותן פקודות מופיעות גם בדף, תחת **הגדרות**, יחד עם המקום שבו הכלי מותקן.
 
 השרת הוא LaunchAgent של macOS: הוא עולה בכל כניסה למשתמש, וחוזר לבד אם נעצר. לא צריך להשאיר חלון או טרמינל פתוח.
 

@@ -301,7 +301,9 @@ def covers():
 def data(state):
     hist = history()
     out = {"measuring": state["measuring"], "error": state["error"], "at": config()["at"], "runs": runs(),
-           "series": [{"date": h["date"], "free": h["free"]} for h in hist], "now": None, "past": {}, "covers": covers()}
+           "series": [{"date": h["date"], "free": h["free"]} for h in hist], "now": None, "past": {}, "covers": covers(),
+           "about": {"url": f"http://127.0.0.1:{config()['port']}/", "folder": short(Path(__file__).resolve().parent),
+                     "data": short(STORE), "config": short(CONFIG)}}
     if hist:
         full = lambda s: dict(s, totals=totals(s))
         now, today = hist[-1], date.fromisoformat(hist[-1]["date"])
