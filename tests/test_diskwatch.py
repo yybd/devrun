@@ -15,7 +15,7 @@ class T(unittest.TestCase):
         self.home = Path(self.t.name).resolve()
         self.env = {**os.environ, "DEVRUN_HOME": str(self.home)}
         self.put(".claude/projects/a", 11)
-        self.put(".cache/x", 11)
+        self.put(".cache/uv/x", 11)
         self.put(".undeclared/x", 11)
         self.put(".tiny/x", 1)
         self.put("work/app/target/x", 12)
@@ -51,7 +51,7 @@ class T(unittest.TestCase):
         self.assertEqual(list(s["projects"]), ["~/work/app"])  # the excluded folder is not there
         self.assertAlmostEqual(s["projects"]["~/work/app"]["bytes"] / 1e6, 26, delta=.5)
         self.assertAlmostEqual(s["projects"]["~/work/app"]["worktrees"] / 1e6, 14, delta=.5)
-        self.assertEqual(set(s["places"]), {"~/.cache", "~/.claude/projects"})  # what no list declares is not measured
+        self.assertEqual(set(s["places"]), {"~/.cache/uv", "~/.claude/projects"})  # what no list declares is not measured
         self.assertEqual(s["projects"]["~/work/app"]["count"], 2)
         self.assertEqual(set(s["projects"]["~/work/app"]["parts"]), {"target", ".claude/worktrees/w/target"})
         self.assertNotIn(str(self.home), json.dumps(s))
@@ -63,22 +63,22 @@ class T(unittest.TestCase):
         self.put("Library/Application Support/Claude/scratch-workspaces/x", 11)
         self.put("Library/Application Support/Claude/simulator-builds/x", 13)
         self.put("work/app/renders/x", 15)
-        self.tool("add", "~/Library/Application Support", "--name", "All apps", "--kind", "rust", "--if-deleted", "lost")
+        self.tool("add", "~/Library/Application Support/Tool", "--name", "My tool", "--kind", "rust", "--if-deleted", "lost")
         self.tool("add", "{project}/renders", "--description", "Videos")
         self.assertEqual(json.loads(self.mine.read_text())["areas"], [
-            {"name": "All apps", "path": "~/Library/Application Support", "description": "All apps",
-             "items": [{"name": "All apps", "path": ".", "kind": "rust", "if_deleted": "lost"}]},
+            {"name": "My tool", "path": "~/Library/Application Support", "description": "My tool",
+             "items": [{"name": "My tool", "path": "Tool", "kind": "rust", "if_deleted": "lost"}]},
             {"name": "renders", "path": "{project}", "description": "Videos",
              "items": [{"name": "renders", "path": "renders", "kind": "general", "if_deleted": "unknown"}]}])
-        for bad in (["~/.cache"], ["~/missing"], ["~"], ["~/work/app"], ["{project}/dist"], ["{project}/../x"], ["~/.undeclared", "--kind", "z"], ["~/.undeclared", "--if-deleted", "z"]):
+        for bad in (["~/.cache/uv"], ["~/.cache"], ["~/Library/Application Support"], ["~/missing"], ["~"], ["~/work/app"], ["{project}/dist"], ["{project}/../x"], ["~/.undeclared", "--kind", "z"], ["~/.undeclared", "--if-deleted", "z"]):
             self.assertIn("diskwatch: ", self.tool("add", *bad, ok=False), bad)
-        for x in (app + "simulator-builds", "Claude Code", "~/.cache", "{project}/target"):  # one path, or an area by its name
+        for x in (app + "simulator-builds", "Claude Code", "~/.cache/uv", "{project}/target"):  # one path, or an area by its name
             self.tool("off", x)
-        self.tool("on", "~/.cache")
+        self.tool("on", "~/.cache/uv")
         self.tool("off", "~/nothing", ok=False)
         s = self.go()[-1]
-        self.assertEqual(set(s["places"]), {"~/.cache", "~/Library/Application Support", app + "scratch-workspaces"})
-        self.assertAlmostEqual(s["places"]["~/Library/Application Support"] / 1e6, 12, delta=.5)  # nothing counted twice
+        self.assertEqual(set(s["places"]), {"~/.cache/uv", "~/Library/Application Support/Tool", app + "scratch-workspaces"})
+        self.assertAlmostEqual(s["places"]["~/Library/Application Support/Tool"] / 1e6, 12, delta=.5)
         self.assertEqual(set(s["projects"]["~/work/app"]["parts"]), {"renders"})  # target is turned off
         l = d.lists(json.loads(self.mine.read_text()))
         cats, kinds = d.totals(s, l, d.lookup(d.declared(l)))
@@ -93,15 +93,15 @@ class T(unittest.TestCase):
 
     def test_yours_counts_when_both_declare_a_path(self):
         import diskwatch as d
-        mine = {"areas": [{"name": "x", "path": "~/.cache", "description": "x", "items": [{"name": "x", "path": ".", "kind": "rust", "if_deleted": "lost"}]}], "off": []}
-        self.assertEqual([x["kind"] for x in d.declared(d.lists(mine)) if x["path"] == "~/.cache"], ["rust"])
+        mine = {"areas": [{"name": "x", "path": "~/.cache", "description": "x", "items": [{"name": "x", "path": "uv", "kind": "rust", "if_deleted": "lost"}]}], "off": []}
+        self.assertEqual([x["kind"] for x in d.declared(d.lists(mine)) if x["path"] == "~/.cache/uv"], ["rust"])
 
     def test_settings_of_an_earlier_version_move_to_your_catalog(self):
         c = self.home / ".config/devrun/config.json"
-        c.write_text(json.dumps({**json.loads(c.read_text()), "add_places": ["~/.undeclared", {"path": "~/old", "kind": "js"}, "~/.cache"], "remove_places": ["~/.claude"]}))
-        self.assertEqual(set(self.go()[-1]["places"]), {"~/.cache", "~/.undeclared"})
+        c.write_text(json.dumps({**json.loads(c.read_text()), "add_places": ["~/.undeclared", {"path": "~/old", "kind": "js"}, "~/.cache/uv"], "remove_places": ["~/.claude"]}))
+        self.assertEqual(set(self.go()[-1]["places"]), {"~/.cache/uv", "~/.undeclared"})
         m = json.loads(self.mine.read_text())
-        self.assertEqual(([x["path"] for x in m["areas"]], m["off"]), (["~/.undeclared", "~/old"], ["~/.claude"]))
+        self.assertEqual(([x["path"] for x in m["areas"]], m["off"]), (["~", "~"], ["~/.claude"]))
         self.assertEqual(set(json.loads(c.read_text())), {"projects", "exclude", "port"})
 
     def test_find_offers_and_adds_nothing(self):
@@ -119,12 +119,25 @@ class T(unittest.TestCase):
         self.assertRegex(out, r"0\.0 GB .*ios")  # without the build folder in it
         self.assertFalse(self.mine.exists())
 
-    def test_a_path_inside_a_declared_one_is_counted_once(self):
-        self.put("Library/Caches/Some App/x", 12)
-        self.put("Library/Caches/pip/x", 15)
-        s = self.go()[-1]
-        self.assertAlmostEqual(s["places"]["~/Library/Caches"] / 1e6, 12, delta=.5)  # everything in it, apart from what has its own line
-        self.assertAlmostEqual(s["places"]["~/Library/Caches/pip"] / 1e6, 15, delta=.5)
+    def test_an_item_is_never_inside_another(self):
+        import diskwatch as d
+        rows = [x["path"] for c in d.ALL for x in d.flat(d.lists({"areas": [], "off": []})[c]["areas"])]
+        self.assertEqual([(p, q) for p in rows for q in rows if d.holds(p, q)], [])
+        area = lambda path, name: {"name": name, "path": path, "description": "x", "items": [{"name": "x", "path": name, "kind": "js", "if_deleted": "lost"}]}
+        with self.assertRaisesRegex(ValueError, "my-catalog.json: .*may not be inside another"):
+            d.lists({"areas": [area("~", ".a"), area("~/.a", "b")], "off": []})
+        mine = d.lists({"areas": [area("~", ".npm"), area("~/.claude/projects", "x")], "off": []})  # yours holds public items, or is in one
+        paths = [x["path"] for x in d.declared(mine)]
+        self.assertIn("~/.npm", paths)
+        self.assertFalse({"~/.npm/_cacache", "~/.claude/projects/x"} & set(paths))
+
+    def test_devrun_declares_the_same_items(self):
+        """What devrun reports or may remove is an item of the catalog, said the same way."""
+        import diskwatch as d
+        own = d.read_list("devrun")
+        cat = {x["path"]: (x["kind"], x["if_deleted"]) for x in d.declared(d.lists({"areas": [], "off": []}))}
+        for x in d.flat(own["shared"] + own["removable"]):
+            self.assertEqual(cat.get(x["path"]), (x["kind"], x["if_deleted"]), x["path"])
 
     def test_labels_say_which_project_or_device(self):
         import plistlib
@@ -172,7 +185,7 @@ class T(unittest.TestCase):
             self.assertEqual(d["past"]["7"]["date"], old["date"])
             self.assertIsNone(d["past"]["30"])
             self.assertEqual(d["about"]["url"], f"http://127.0.0.1:{PORT}/")
-            self.assertIn(("~/.cache", True, "general"), [(x["path"], x["dir"], x["kind"]) for x in d["covers"]["found"]])
+            self.assertIn(("~/.cache/uv", True, "python"), [(x["path"], x["dir"], x["kind"]) for x in d["covers"]["found"]])
             self.assertEqual(ask("/data", Host="evil.example")[0], 403)
             self.assertEqual(ask("/../devrun.py")[0], 404)
             self.assertEqual(ask("/measure", "POST")[0], 403)
@@ -203,14 +216,14 @@ class T(unittest.TestCase):
             self.put("tools/x", 11)
             ok = dict(projects=["~/work"])
             new = lambda path, **k: {"new": [{"path": path, "name": "Tools", "kind": "js", "if_deleted": "lost", **k}]}
-            for bad in (new("~/.cache"), new("~/tools", kind="no such kind"), new("~/tools", if_deleted="z"), new(None), new("~/.claude/projects/a"), new("~/work/app"), new("~/missing"), new("~"),
+            for bad in (new("~/.cache/uv"), new("~/tools", kind="no such kind"), new("~/tools", if_deleted="z"), new(None), new("~/.claude/projects/a"), new("~/work/app"), new("~/missing"), new("~"),
                         {"new": ["~/tools"]}, {"keep": "x"}, {"off": [3]}, {"off": ["~/../x"]}, {"off": ["/"]}, {"off": ["relative"]}):
                 self.assertEqual(send(**ok, **bad), 400, bad)
             self.assertFalse(self.mine.exists())
-            self.assertEqual(send(**ok, **new("~/tools"), off=["~/.cache", "~/.deleted-later", "{project}/target"]), 200)
+            self.assertEqual(send(**ok, **new("~/tools"), off=["~/.cache/uv", "~/.deleted-later", "{project}/target"]), 200)
             self.assertEqual(send(**ok), 200)  # a page that does not send them leaves them as they are
             m = json.loads(self.mine.read_text())
-            self.assertEqual(([x["path"] for x in m["areas"]], m["off"]), (["~/tools"], ["~/.cache", "~/.deleted-later", "{project}/target"]))
+            self.assertEqual(([x["path"] for x in m["areas"]], m["off"]), (["~"], ["~/.cache/uv", "~/.deleted-later", "{project}/target"]))
             for _ in range(50):
                 d = json.loads(ask("/data")[1])
                 if not d["measuring"]:
@@ -272,29 +285,28 @@ class T(unittest.TestCase):
         for bad in (inside("~/x"), inside("{project}", path="a*"), inside("{project}/.."), inside(kind="z"), inside(if_deleted=None)):
             put("1-projects.json", bad)
             self.assertIn("ValueError: ", go().stderr, bad)
-        put("1-projects.json", {**projects, "areas": inside()["areas"] + inside("{project}/my", path="output")["areas"]})
-        good = one({**y, "path": "data-*"}, {**y, "path": "data-b", "kind": "rust"})
+        put("1-projects.json", {**projects, "areas": inside()["areas"] + [{**inside("{project}/my", path="output")["areas"][0], "name": "Other"}]})
+        good = one({**y, "path": "data-a"}, {**y, "path": "data-b", "kind": "rust"})
         put("2-tools.json", good)
         go()
         s = json.loads(self.hist.read_text())
-        self.assertEqual(set(s["places"]), {"~/.tool/data-a", "~/.tool/data-b", "~/.cache"})  # .cache is in the list of the system
+        self.assertEqual(set(s["places"]), {"~/.tool/data-a", "~/.tool/data-b", "~/.cache/uv"})  # .cache is in the list of the system
         self.assertEqual(set(s["projects"]["~/work/app"]["parts"]), {"my-output", "deep/my/output"})
-        self.assertEqual(d.lookup(d.declared({"tools": good, "system": {"areas": []}}))("~/.tool/data-b/x")["kind"], "rust")  # a full name wins over one with *
+        self.assertEqual(d.lookup(d.declared({"tools": good, "system": {"areas": []}}))("~/.tool/data-b/x")["kind"], "rust")  # the item that holds it
         self.assertTrue(s["lists"]["projects"] != a["lists"]["projects"] and s["lists"]["places"] != a["lists"]["places"])
-        whole = {**y, "path": "."}
-        for bad in ("{", "{}", one(whole, path="~/*"), one(whole, path="~/.*/"), one(whole, path="~/a/*/b"), one(whole, path="Library"), one(),
-                    one(whole, name=None, items=None), one({**y, "name": ""}), one(whole, path="{project}"), one({**y, "path": "b/c"}), one(whole, y), one(y, y),
-                    one(whole, if_deleted="lost"), one({**y, "item_names": "z"}), one({**y, "kind": None}), one({k: v for k, v in y.items() if k != "if_deleted"}), one({**y, "kind": "z"}),
-                    one({**y, "if_deleted": "z"}), one(whole, path="~/Library/Caches/x")):
+        bads = [one({**y, "path": p}) for p in ("b/c", ".", "..", "*", "data-*", "")] + [one(y, path=p) for p in ("~/a/*", "~/a/./b", "~/a/../b", "Library", "{project}", "~/Library/Caches")]
+        for bad in ("{", "{}", one(), one(y, name=None, items=None), one(y, y), one(y, if_deleted="lost"), one(y, kind="js"), one({**y, "name": ""}), one({**y, "item_names": "z"}),
+                    one({**y, "kind": None}), one({k: v for k, v in y.items() if k != "if_deleted"}), one({**y, "kind": "z"}), one({**y, "if_deleted": "z"}),
+                    {**one(y), "areas": one(y)["areas"] + one(y, name="z", path="~/.tool/b")["areas"]}, {**one(y), "areas": one(y)["areas"] + one(y, path="~/.z")["areas"]}, *bads):
             put("2-tools.json", bad)
             r = go()
             self.assertIn("ValueError: ~/copy/catalog/2-tools.json: ", r.stderr.splitlines()[-1], bad)
         self.assertEqual(json.loads(self.hist.read_text().splitlines()[-1])["places"], s["places"])  # the last good one stays
 
     def test_a_mistake_in_your_catalog_names_the_file(self):
-        y = {"name": "x", "path": ".", "kind": "js", "if_deleted": "lost"}
+        y = {"name": "x", "path": "b", "kind": "js", "if_deleted": "lost"}
         one = lambda x=y, path="~/a", **k: json.dumps({"areas": [{"name": "x", "path": path, "description": "x", "items": [x]}], "off": [], **k})
-        for bad in ("{", "{}", one({**y, "kind": "z"}), one({**y, "if_deleted": ""}), one(path="~/*"), one(off="x"), one(off=["x"]), one(path="{project}")):
+        for bad in ("{", "{}", one({**y, "kind": "z"}), one({**y, "if_deleted": ""}), one(path="~/*"), one(off="x"), one(off=["x"]), one({**y, "path": "."}), one(path="{project}/..")):
             self.mine.write_text(bad)
             self.assertIn("ValueError: ~/.config/devrun/my-catalog.json: ", self.tool("measure", ok=False), bad)
 

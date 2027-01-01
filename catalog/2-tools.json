@@ -6,9 +6,9 @@
     "Everything that belongs to development and may be deleted is declared: caches, sessions, and versions, models and machines that were downloaded. Programs, settings and sign-ins are not.",
     "An area is a tool or a subject, for example pip. It is a name, not a folder.",
     "An item is a file or a folder of that area, at a path of its own. Every area has one item or more, in \"items\", and each item has a kind.",
-    "The \"path\" of an area is where its items are; an item with the path \".\" is that folder itself.",
-    "Everything inside an item is measured with it. What is not declared is not measured.",
-    "When something inside an item is an item too, it is counted by itself and not twice."
+    "The \"path\" of an area is where its items are. It is not measured; the path of an item is added to it.",
+    "An item is one thing: it is measured whole, and deleting it deletes everything in it.",
+    "An item is never inside another item. Parts that stand alone are separate items, by exact name."
   ],
 
   "areas": [
@@ -24,7 +24,6 @@
          "description": {"en": "Copies of files before they were edited", "he": "עותקים של קבצים לפני עריכה"},
          "kind": "claude", "if_deleted": "lost"},
         {"name": {"en": "Debug logs", "he": "יומני ניפוי"}, "path": "debug",
-         "description": {"en": "Logs", "he": "יומנים"},
          "kind": "claude", "if_deleted": "lost"}
       ]
     },
@@ -37,8 +36,11 @@
         {"name": {"en": "Sessions without a folder", "he": "שיחות בלי תיקייה"}, "path": "scratch-workspaces",
          "description": {"en": "Files made in sessions that have no project folder", "he": "קבצים שנוצרו בשיחות בלי תיקיית פרויקט"},
          "kind": "claude", "if_deleted": "lost"},
-        {"name": {"en": "Cache", "he": "מטמון"}, "path": "Cache*",
-         "description": {"en": "Rebuilt when needed", "he": "נבנה מחדש לפי הצורך"},
+        {"name": {"en": "Cache", "he": "מטמון"}, "path": "Cache",
+         "kind": "claude", "if_deleted": "rebuilt"},
+        {"name": {"en": "Cache without indexing", "he": "מטמון ללא אינדוקס"}, "path": "Cache.noindex",
+         "kind": "claude", "if_deleted": "rebuilt"},
+        {"name": {"en": "Code cache", "he": "מטמון קוד"}, "path": "Code Cache",
          "kind": "claude", "if_deleted": "rebuilt"},
         {"name": {"en": "Simulator builds", "he": "בניות לסימולטור"}, "path": "simulator-builds",
          "description": {"en": "Apps built for the iOS Simulator", "he": "אפליקציות שנבנו לסימולטור"},
@@ -58,7 +60,7 @@
       "path": "~/Library/Application Support/ai.opencode.desktop",
       "description": {"en": "Caches and logs", "he": "מטמונים ויומנים"},
       "items": [
-        {"name": {"en": "Caches", "he": "מטמונים"}, "path": "Cache*",
+        {"name": {"en": "Cache", "he": "מטמון"}, "path": "Cache",
          "kind": "ai", "if_deleted": "rebuilt"},
         {"name": {"en": "Code cache", "he": "מטמון קוד"}, "path": "Code Cache",
          "kind": "ai", "if_deleted": "rebuilt"},
@@ -72,7 +74,7 @@
       "path": "~/Library/Application Support/Codex",
       "description": {"en": "Caches and logs", "he": "מטמונים ויומנים"},
       "items": [
-        {"name": {"en": "Caches", "he": "מטמונים"}, "path": "Cache*",
+        {"name": {"en": "Cache", "he": "מטמון"}, "path": "Cache",
          "kind": "ai", "if_deleted": "rebuilt"},
         {"name": {"en": "Code cache", "he": "מטמון קוד"}, "path": "Code Cache",
          "kind": "ai", "if_deleted": "rebuilt"},
@@ -190,8 +192,16 @@
       "path": "~/Library/Application Support/Code",
       "description": {"en": "Caches and logs", "he": "מטמונים ויומנים"},
       "items": [
-        {"name": {"en": "Caches", "he": "מטמונים"}, "path": "Cache*",
+        {"name": {"en": "Cache", "he": "מטמון"}, "path": "Cache",
          "kind": "editors", "if_deleted": "rebuilt"},
+        {"name": {"en": "Editor code", "he": "קוד העורך"}, "path": "CachedData",
+         "kind": "editors", "if_deleted": "rebuilt"},
+        {"name": {"en": "Profiles cache", "he": "מטמון פרופילים"}, "path": "CachedProfilesData",
+         "kind": "editors", "if_deleted": "rebuilt"},
+        {"name": {"en": "Configurations cache", "he": "מטמון תצורות"}, "path": "CachedConfigurations",
+         "kind": "editors", "if_deleted": "rebuilt"},
+        {"name": {"en": "Downloaded extensions", "he": "הרחבות שהורדו"}, "path": "CachedExtensionVSIXs",
+         "kind": "editors", "if_deleted": "downloaded"},
         {"name": {"en": "Code cache", "he": "מטמון קוד"}, "path": "Code Cache",
          "kind": "editors", "if_deleted": "rebuilt"},
         {"name": {"en": "Logs", "he": "יומנים"}, "path": "logs",
@@ -204,8 +214,16 @@
       "path": "~/Library/Application Support/Cursor",
       "description": {"en": "Caches and logs", "he": "מטמונים ויומנים"},
       "items": [
-        {"name": {"en": "Caches", "he": "מטמונים"}, "path": "Cache*",
+        {"name": {"en": "Cache", "he": "מטמון"}, "path": "Cache",
          "kind": "editors", "if_deleted": "rebuilt"},
+        {"name": {"en": "Editor code", "he": "קוד העורך"}, "path": "CachedData",
+         "kind": "editors", "if_deleted": "rebuilt"},
+        {"name": {"en": "Profiles cache", "he": "מטמון פרופילים"}, "path": "CachedProfilesData",
+         "kind": "editors", "if_deleted": "rebuilt"},
+        {"name": {"en": "Configurations cache", "he": "מטמון תצורות"}, "path": "CachedConfigurations",
+         "kind": "editors", "if_deleted": "rebuilt"},
+        {"name": {"en": "Downloaded extensions", "he": "הרחבות שהורדו"}, "path": "CachedExtensionVSIXs",
+         "kind": "editors", "if_deleted": "downloaded"},
         {"name": {"en": "Code cache", "he": "מטמון קוד"}, "path": "Code Cache",
          "kind": "editors", "if_deleted": "rebuilt"},
         {"name": {"en": "Logs", "he": "יומנים"}, "path": "logs",
@@ -218,8 +236,16 @@
       "path": "~/Library/Application Support/Antigravity",
       "description": {"en": "Caches and logs", "he": "מטמונים ויומנים"},
       "items": [
-        {"name": {"en": "Caches", "he": "מטמונים"}, "path": "Cache*",
+        {"name": {"en": "Cache", "he": "מטמון"}, "path": "Cache",
          "kind": "editors", "if_deleted": "rebuilt"},
+        {"name": {"en": "Editor code", "he": "קוד העורך"}, "path": "CachedData",
+         "kind": "editors", "if_deleted": "rebuilt"},
+        {"name": {"en": "Profiles cache", "he": "מטמון פרופילים"}, "path": "CachedProfilesData",
+         "kind": "editors", "if_deleted": "rebuilt"},
+        {"name": {"en": "Configurations cache", "he": "מטמון תצורות"}, "path": "CachedConfigurations",
+         "kind": "editors", "if_deleted": "rebuilt"},
+        {"name": {"en": "Downloaded extensions", "he": "הרחבות שהורדו"}, "path": "CachedExtensionVSIXs",
+         "kind": "editors", "if_deleted": "downloaded"},
         {"name": {"en": "Code cache", "he": "מטמון קוד"}, "path": "Code Cache",
          "kind": "editors", "if_deleted": "rebuilt"},
         {"name": {"en": "Logs", "he": "יומנים"}, "path": "logs",
@@ -232,8 +258,16 @@
       "path": "~/Library/Application Support/Antigravity IDE",
       "description": {"en": "Caches and logs", "he": "מטמונים ויומנים"},
       "items": [
-        {"name": {"en": "Caches", "he": "מטמונים"}, "path": "Cache*",
+        {"name": {"en": "Cache", "he": "מטמון"}, "path": "Cache",
          "kind": "editors", "if_deleted": "rebuilt"},
+        {"name": {"en": "Editor code", "he": "קוד העורך"}, "path": "CachedData",
+         "kind": "editors", "if_deleted": "rebuilt"},
+        {"name": {"en": "Profiles cache", "he": "מטמון פרופילים"}, "path": "CachedProfilesData",
+         "kind": "editors", "if_deleted": "rebuilt"},
+        {"name": {"en": "Configurations cache", "he": "מטמון תצורות"}, "path": "CachedConfigurations",
+         "kind": "editors", "if_deleted": "rebuilt"},
+        {"name": {"en": "Downloaded extensions", "he": "הרחבות שהורדו"}, "path": "CachedExtensionVSIXs",
+         "kind": "editors", "if_deleted": "downloaded"},
         {"name": {"en": "Code cache", "he": "מטמון קוד"}, "path": "Code Cache",
          "kind": "editors", "if_deleted": "rebuilt"},
         {"name": {"en": "Logs", "he": "יומנים"}, "path": "logs",
@@ -252,11 +286,21 @@
         {"name": {"en": "Archives", "he": "ארכיונים"}, "path": "Archives",
          "description": {"en": "Versions packed for release", "he": "גרסאות שנארזו להפצה"},
          "kind": "apple", "if_deleted": "lost"},
-        {"name": {"en": "Device support", "he": "תמיכה במכשירים"}, "path": "* DeviceSupport",
+        {"name": {"en": "Device support, iOS", "he": "תמיכה במכשירים, iOS"}, "path": "iOS DeviceSupport",
          "description": {"en": "Files for each system version of a connected device", "he": "קבצים לכל גרסת מערכת של מכשיר שחובר"},
          "kind": "apple", "if_deleted": "rebuilt"},
-        {"name": {"en": "Documentation", "he": "תיעוד"}, "path": "Documentation*",
-         "description": {"en": "Downloaded documentation", "he": "תיעוד שהורד"},
+        {"name": {"en": "Device support, watchOS", "he": "תמיכה במכשירים, watchOS"}, "path": "watchOS DeviceSupport",
+         "description": {"en": "Files for each system version of a connected device", "he": "קבצים לכל גרסת מערכת של מכשיר שחובר"},
+         "kind": "apple", "if_deleted": "rebuilt"},
+        {"name": {"en": "Device support, tvOS", "he": "תמיכה במכשירים, tvOS"}, "path": "tvOS DeviceSupport",
+         "description": {"en": "Files for each system version of a connected device", "he": "קבצים לכל גרסת מערכת של מכשיר שחובר"},
+         "kind": "apple", "if_deleted": "rebuilt"},
+        {"name": {"en": "Device support, visionOS", "he": "תמיכה במכשירים, visionOS"}, "path": "visionOS DeviceSupport",
+         "description": {"en": "Files for each system version of a connected device", "he": "קבצים לכל גרסת מערכת של מכשיר שחובר"},
+         "kind": "apple", "if_deleted": "rebuilt"},
+        {"name": {"en": "Documentation", "he": "תיעוד"}, "path": "DocumentationCache",
+         "kind": "apple", "if_deleted": "downloaded"},
+        {"name": {"en": "Documentation index", "he": "אינדקס התיעוד"}, "path": "DocumentationIndex",
          "kind": "apple", "if_deleted": "rebuilt"}
       ]
     },
@@ -270,15 +314,14 @@
          "description": {"en": "Each simulated device with its apps", "he": "כל מכשיר מדומה והאפליקציות שבו"},
          "kind": "apple", "if_deleted": "lost", "item_names": "simulators"},
         {"name": {"en": "Caches", "he": "מטמונים"}, "path": "Caches",
-         "description": {"en": "Rebuilt when needed", "he": "נבנה מחדש לפי הצורך"},
          "kind": "apple", "if_deleted": "rebuilt"}
       ]
     },
 
     {
-      "name": {"en": "Other Apple tools", "he": "כלים אחרים של Apple"},
+      "name": {"en": "Xcode tests and downloads", "he": "בדיקות והורדות של Xcode"},
       "path": "~/Library/Developer",
-      "description": {"en": "What else Xcode keeps there", "he": "מה עוד ש-Xcode שומר שם"},
+      "description": {"en": "Simulators for tests, and downloads", "he": "סימולטורים לבדיקות, והורדות"},
       "items": [
         {"name": {"en": "Test devices", "he": "מכשירי בדיקה"}, "path": "XCTestDevices",
          "description": {"en": "Simulators made for parallel tests", "he": "סימולטורים שנוצרו לבדיקות מקבילות"},
@@ -304,7 +347,16 @@
       "path": "/System/Library/AssetsV2",
       "description": {"en": "Versions of iOS and other systems, downloaded for the simulators", "he": "גרסאות של iOS ומערכות אחרות שהורדו לסימולטורים"},
       "items": [
-        {"name": {"en": "Versions", "he": "גרסאות"}, "path": "com_apple_MobileAsset_*SimulatorRuntime",
+        {"name": "iOS", "path": "com_apple_MobileAsset_iOSSimulatorRuntime",
+         "description": {"en": "Deleted with: xcrun simctl runtime delete", "he": "מוחקים עם: xcrun simctl runtime delete"},
+         "kind": "apple", "if_deleted": "downloaded", "item_names": "simulator-systems"},
+        {"name": "watchOS", "path": "com_apple_MobileAsset_watchOSSimulatorRuntime",
+         "description": {"en": "Deleted with: xcrun simctl runtime delete", "he": "מוחקים עם: xcrun simctl runtime delete"},
+         "kind": "apple", "if_deleted": "downloaded", "item_names": "simulator-systems"},
+        {"name": "tvOS", "path": "com_apple_MobileAsset_appleTVOSSimulatorRuntime",
+         "description": {"en": "Deleted with: xcrun simctl runtime delete", "he": "מוחקים עם: xcrun simctl runtime delete"},
+         "kind": "apple", "if_deleted": "downloaded", "item_names": "simulator-systems"},
+        {"name": "visionOS", "path": "com_apple_MobileAsset_xrOSSimulatorRuntime",
          "description": {"en": "Deleted with: xcrun simctl runtime delete", "he": "מוחקים עם: xcrun simctl runtime delete"},
          "kind": "apple", "if_deleted": "downloaded", "item_names": "simulator-systems"}
       ]
@@ -336,13 +388,12 @@
     {
       "name": {"en": "Android emulators", "he": "אמולטורים של Android"},
       "path": "~/.android",
-      "description": {"en": "Emulator disks and settings", "he": "דיסקים של אמולטורים והגדרות"},
+      "description": {"en": "Emulator disks and cache", "he": "דיסקים של אמולטורים ומטמון"},
       "items": [
         {"name": {"en": "Emulators", "he": "אמולטורים"}, "path": "avd",
          "description": {"en": "Each emulator’s disk", "he": "הדיסק של כל אמולטור"},
          "kind": "android", "if_deleted": "lost"},
         {"name": {"en": "Cache", "he": "מטמון"}, "path": "cache",
-         "description": {"en": "Rebuilt when needed", "he": "נבנה מחדש לפי הצורך"},
          "kind": "android", "if_deleted": "rebuilt"}
       ]
     },
@@ -358,8 +409,7 @@
         {"name": {"en": "Gradle versions", "he": "גרסאות Gradle"}, "path": "wrapper",
          "description": {"en": "Downloaded versions", "he": "גרסאות שהורדו"},
          "kind": "android", "if_deleted": "downloaded"},
-        {"name": {"en": "Background process", "he": "תהליך הרקע"}, "path": "daemon",
-         "description": {"en": "Logs", "he": "יומנים"},
+        {"name": {"en": "Logs of the background process", "he": "יומני תהליך הרקע"}, "path": "daemon",
          "kind": "android", "if_deleted": "lost"}
       ]
     },
@@ -376,7 +426,6 @@
          "description": {"en": "Programs run with npx", "he": "תוכנות שהורצו עם npx"},
          "kind": "js", "if_deleted": "downloaded"},
         {"name": {"en": "Logs", "he": "יומנים"}, "path": "_logs",
-         "description": {"en": "Logs", "he": "יומנים"},
          "kind": "js", "if_deleted": "lost"}
       ]
     },
@@ -394,10 +443,11 @@
 
     {
       "name": "pkg",
-      "path": "~/.pkg-cache",
+      "path": "~",
       "description": {"en": "Node versions for packaging", "he": "גרסאות Node לאריזה"},
       "items": [
-        {"name": {"en": "Node versions for packaging", "he": "גרסאות Node לאריזה"}, "path": ".", "kind": "js", "if_deleted": "downloaded"}
+        {"name": {"en": "Node versions for packaging", "he": "גרסאות Node לאריזה"}, "path": ".pkg-cache",
+         "kind": "js", "if_deleted": "downloaded"}
       ]
     },
 
@@ -461,7 +511,7 @@
     },
 
     {
-      "name": {"en": "Go packages", "he": "חבילות Go"},
+      "name": "Go",
       "path": "~/go",
       "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
       "items": [
@@ -472,10 +522,11 @@
 
     {
       "name": {"en": "Dart analysis", "he": "הניתוח של Dart"},
-      "path": "~/.dartServer",
+      "path": "~",
       "description": {"en": "Analysis cache", "he": "מטמון ניתוח"},
       "items": [
-        {"name": {"en": "Analysis cache", "he": "מטמון ניתוח"}, "path": ".", "kind": "dart", "if_deleted": "rebuilt"}
+        {"name": {"en": "Analysis cache", "he": "מטמון ניתוח"}, "path": ".dartServer",
+         "kind": "dart", "if_deleted": "rebuilt"}
       ]
     },
 
@@ -501,20 +552,12 @@
     },
 
     {
-      "name": "OrbStack",
-      "path": "~/.orbstack",
-      "description": {"en": "Settings and data", "he": "הגדרות ונתונים"},
-      "items": [
-        {"name": {"en": "Settings and data", "he": "הגדרות ונתונים"}, "path": ".", "kind": "containers", "if_deleted": "lost"}
-      ]
-    },
-
-    {
       "name": "Lima",
-      "path": "~/.lima",
+      "path": "~",
       "description": {"en": "Virtual machine disks", "he": "דיסקים של מכונות וירטואליות"},
       "items": [
-        {"name": {"en": "Virtual machine disks", "he": "דיסקים של מכונות וירטואליות"}, "path": ".", "kind": "containers", "if_deleted": "lost"}
+        {"name": {"en": "Virtual machine disks", "he": "דיסקים של מכונות וירטואליות"}, "path": ".lima",
+         "kind": "containers", "if_deleted": "lost"}
       ]
     },
 

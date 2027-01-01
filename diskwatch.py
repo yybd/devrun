@@ -82,21 +82,29 @@ def lists(mine=None):
     def check(which, rows, seen):
         for x in rows:
             p = x["path"]
-            bad = (f"needs a kind from {LISTS['kinds']}" if x.get("kind") not in kinds else
-                   f"needs an if_deleted from {LISTS['if_deleted']}" if x.get("if_deleted") not in after else
-                   "is declared twice" if p in seen else
-                   f"belongs in {LISTS[environment(l, p)]}" if which != "mine" and environment(l, p) != which else "")
+            bad = (f"needs a kind from {LISTS['kinds']}" if x["kind"] not in kinds else
+                   f"needs an if_deleted from {LISTS['if_deleted']}" if x["if_deleted"] not in after else
+                   f"belongs in {LISTS[environment(l, p)]}" if which != "mine" and environment(l, p) != which else
+                   next((f"is declared twice" if p == q else f"and {q}: an item may not be inside another" for q in seen if p == q or holds(p, q) or holds(q, p)), ""))
             if bad:
                 raise ValueError(f"{short(list_file(which))}: {p} {bad}")
-            seen.add(p)
-    seen, own = set(), set()
+            seen.append(p)
+    seen, own = [], []
     for which in ALL:
         check(which, flat(l[which]["areas"]), seen)
+        names = [json.dumps(x["name"]) for x in l[which]["areas"]]
+        if len(set(names)) < len(names):
+            raise ValueError(f"{short(list_file(which))}: two areas have the same name")
     check("mine", flat(mine["areas"]), own)
-    for c in ALL:  # when both declare a path, yours is the one that counts
-        l[c]["areas"] = pick(l[c]["areas"], lambda p: p not in own) + [
-            {**x, "mine": True} for x in pick(mine["areas"], lambda p: environment(l, p) == c)]
+    yours = pick(mine["areas"], lambda p: not any(holds(q, p) for q in seen))  # already measured, as a part of a public item
+    for c in ALL:  # when both declare a path, or yours holds it, yours is the one that counts
+        l[c]["areas"] = pick(l[c]["areas"], lambda p: not any(p == q or holds(q, p) for q in own)) + [
+            {**x, "mine": True} for x in pick(yours, lambda p: environment(l, p) == c)]
     return {**l, "off": mine["off"]}
+
+
+def holds(p, q):
+    return q.startswith(p + "/")
 
 
 def pick(rows, keep):
@@ -106,12 +114,12 @@ def pick(rows, keep):
 
 
 def joined(x, y):
-    return x["path"] if y["path"] == "." else x["path"].rstrip("/") + "/" + y["path"]
+    return x["path"].rstrip("/") + "/" + y["path"]
 
 
 def flat(rows):
     """The items of a list of areas, one by one, each in full and with the number of its area."""
-    return [{**y, "area": i, "whole": y["path"] == ".", "path": joined(x, y), **({"mine": True} if x.get("mine") else {})}
+    return [{**y, "area": i, "path": joined(x, y), **({"mine": True} if x.get("mine") else {})}
             for i, x in enumerate(rows) for y in x["items"]]
 
 
@@ -135,7 +143,8 @@ def environment(l, path):
 
 def check_areas(rows, inside=False):
     """The one format of every list. An area is a tool or a subject ("pip"), an item is a file or a
-    folder of it, at a path of its own. An area has a name, a path, a description, and one item or more in "items"."""
+    folder of it, at a path of its own. An area has a name, a path, a description, and one item or more in "items".
+    The path of an item is added to that of its area; only the item is measured, whole."""
     for x in rows:
         x["name"], x["path"], x["description"]
         if not x.get("items"):
@@ -143,10 +152,8 @@ def check_areas(rows, inside=False):
         if "if_deleted" in x or "kind" in x:
             raise ValueError(f"kind and if_deleted belong to an item in \"items\", not to the area: {x['path']}")
         for y in x["items"]:
-            if not all(y[k] for k in ("name", "path", "kind", "if_deleted")) or "/" in y["path"]:
-                raise ValueError(f"inside {x['path']}, the path of an item is one name, without /: {y['path']}")
-            if y["path"] == "." and len(x["items"]) > 1:
-                raise ValueError(f"\".\" is the whole folder and must be the only item of {x['path']}")
+            if not all(y[k] for k in ("name", "path", "kind", "if_deleted")) or "/" in y["path"] or "*" in y["path"] or y["path"] in (".", ".."):
+                raise ValueError(f"inside {x['path']}, the path of an item is one exact name, without / or *: {y['path']}")
             if y.get("item_names", READERS[0]) not in READERS:
                 raise ValueError(f"item_names must be one of: {', '.join(READERS)}")
     paths = [x["path"] for x in flat(rows)]
@@ -163,9 +170,9 @@ def check_paths(paths):
     for p in paths:
         if not isinstance(p, str) or not p.startswith(("~/", "/", "{user_cache}/")) or ".." in p.split("/"):
             raise ValueError(f"a path must start with ~/ or /: {p}")
-        if "*" in p.rstrip("/").rpartition("/")[0]:
-            raise ValueError(f"* may stand only in the last part: {p}")
-        if p.rstrip("/") in ("", "~", "~/*", "~/.*", "/*"):
+        if "*" in p or "." in p.split("/"):
+            raise ValueError(f"a path is exact, without *: {p}")
+        if p.rstrip("/") in ("", "~"):
             raise ValueError(f"too wide: {p}")
 
 
@@ -181,8 +188,6 @@ def check_category(c):
 def check_projects(c):
     check_category(c)
     check_paths(c["look_in"])
-    if any("*" in p for p in c["look_in"]):
-        raise ValueError("look_in holds folders, without *")
     check_areas(c["areas"], inside=True)
     check_names(c["do_not_enter"])
     if not isinstance(c["worktrees"], list) or not all(isinstance(x, str) and x.strip("/") for x in c["worktrees"]):
@@ -208,7 +213,7 @@ def check_devrun(c):
     check_areas(c["shared"])
     check_areas(c["removable"])
     for x in flat(c["removable"]):  # devrun deletes in these, so never a folder that may hold your own files
-        if not re.match(r"~/(Library/[^/]+/|\.[^/]+)", x["path"]) or "*" in x["path"]:
+        if not re.match(r"~/(Library/[^/]+/|\.[^/]+)", x["path"]):
             raise ValueError(f"removable must be inside ~/Library or a hidden folder: {x['path']}")
         if x.get("remove_with", "simctl") != "simctl":
             raise ValueError("remove_with can only be simctl")
@@ -355,19 +360,21 @@ def with_area(mine, projects, path, name=None, description=None, kind=None, if_d
     if path.startswith(IN):
         if path in {x["path"] for x in flat(l["projects"]["areas"])}:
             raise ValueError(f"already measured: {path}")
-        at, _, last = path.rpartition("/")
     else:
         p = next(iter(clean_folders([path])), None)
         if not p:
             raise ValueError("no such folder: ")
-        path, at, last = short(p), short(p), "."
-        if any(p == q or q in p.parents for q in find(l)):
+        path = short(p)
+        if any(path == x["path"] or holds(x["path"], path) for x in declared(l)):
             raise ValueError(f"already measured: {path}")
         if any(p == q or q in p.parents or p in q.parents for q in projects):
             raise ValueError(f"overlaps a projects folder: {path}")
-    name = name or path.rpartition("/")[2]
+    if any(holds(path, x["path"]) for c in ALL for x in flat(l[c]["areas"])):
+        raise ValueError(f"too wide, choose a folder inside it: {path}")
+    at, _, last = path.rpartition("/")
+    name = name or last
     row = {"name": name, "path": last, "kind": kind or "general", "if_deleted": if_deleted or "unknown"}
-    out = {**mine, "areas": mine["areas"] + [{"name": name, "path": at, "description": description or name, "items": [row]}]}
+    out = {**mine, "areas": mine["areas"] + [{"name": name, "path": at or "/", "description": description or name, "items": [row]}]}
     check_mine(out)
     lists(out)
     return out
@@ -394,9 +401,9 @@ def migrate():
         x = {"path": x} if isinstance(x, str) else x
         p = x["path"].rstrip("/")
         if p not in known:
-            name = p.rpartition("/")[2]
-            mine["areas"].append({"name": name, "path": p, "description": name, "items": [
-                {"name": name, "path": ".", "kind": x.get("kind") or "general", "if_deleted": "unknown"}]})
+            at, _, name = p.rpartition("/")
+            mine["areas"].append({"name": name, "path": at or "/", "description": name, "items": [
+                {"name": name, "path": name, "kind": x.get("kind") or "general", "if_deleted": "unknown"}]})
     mine["off"] = list(dict.fromkeys(mine["off"] + c.pop("remove_places", [])))
     lists(mine)
     write(MINE, mine)
@@ -410,7 +417,7 @@ def missing(least):
     here = lambda p: "DEVRUN_HOME" not in os.environ or p.startswith("~/")
     spread = lambda rows: {p for x in rows if here(x["path"]) for p in expand(x["path"])}
     known = set(find(l)) | spread(f["leave_out"]) | {HOME / "DevRuns", *conf["projects"]}
-    hold = {q for p in known for q in p.parents}
+    hold = {q for p in known | spread(f["look_in"]) for q in p.parents}
 
     def split(p):  # a folder that holds something declared is not offered whole, only the rest of it
         if p in known or any(q in known for q in p.parents) or p.is_symlink() or not p.is_dir():
@@ -536,7 +543,7 @@ def choose_folder():
 # ---- measuring
 
 def expand(pattern):
-    """The folders one line of a list stands for: the path, or what matches its last part."""
+    """The folders one line of 5-find.json stands for: the path, or what matches its last part."""
     p = full(pattern.rstrip("/"))
     if "*" not in p.name:
         return [p]
@@ -548,13 +555,9 @@ def expand(pattern):
 
 
 def find(l):
-    """{path: what the catalog says of it}, for every declared path that is on the disk now, also if turned off.
-    A path may be inside another; it is then counted by itself, and not in the outer one."""
+    """{path: what the catalog says of it}, for every declared path that is on the disk now, also if turned off."""
     rows = [x for x in declared(l) if "DEVRUN_HOME" not in os.environ or x["path"].startswith("~/")]  # the tests stay in their own home
-    out = {}
-    for x in sorted(rows, key=lambda x: "*" not in x["path"]):  # a path written in full wins over one with *
-        out.update({p: x for p in expand(x["path"]) if p.exists() and not p.is_symlink()})
-    return out
+    return {p: x for x in rows for p in [full(x["path"])] if p.exists() and not p.is_symlink()}
 
 
 def measured(l, found):
@@ -564,7 +567,7 @@ def measured(l, found):
 
 
 def off_items(l):
-    return {p for x in l["off"] if not x.startswith(IN) for p in expand(x)}
+    return {full(x) for x in l["off"] if not x.startswith(IN)}
 
 
 def build_dirs(conf):
@@ -598,9 +601,8 @@ def short(p):
 def lookup(rows):
     """A function from a path to the declaration that holds it, the nearest one; None when nothing does.
     By name only, so it also works for a path in an old measurement that is gone from the disk."""
-    one = lambda p: re.compile(re.escape(short(full(p.rstrip("/")))).replace(r"\*", "[^/]*") + "(?:/|$)")
-    near = sorted(((p.count("/"), "*" not in p, one(p), x) for x in rows for p in [x["path"].rstrip("/")]), key=lambda t: t[:2], reverse=True)
-    return lambda path: next((x for _, _, r, x in near if r.match(path)), None)
+    at = {short(full(x["path"])): x for x in rows}
+    return lambda path: next((at[p] for p in [path, *map(str, Path(path).parents)] if p in at), None)
 
 
 def du(p):
@@ -649,17 +651,8 @@ def sample():
     conf, l = config(), lists()
     found, bs = find(l), list(build_dirs(conf))
     ps = measured(l, found)
-    alone = [p for p in found if p not in ps and any(q in p.parents for q in ps)]  # removed, inside one that is measured
     with ThreadPoolExecutor(6) as pool:
-        sizes = list(pool.map(du, ps + [b for _, b in bs] + alone))
-    raw = {p: n or 0 for p, (n, _) in list(zip(ps, sizes)) + list(zip(alone, sizes[len(ps) + len(bs):]))}
-    at = {p: i for i, p in enumerate(ps)}
-    for q in raw:  # a path inside another is not counted again in the outer one, nor in its part
-        p = next((p for p in q.parents if p in raw), None)
-        if p in at and sizes[at[p]][0] is not None:
-            n, sub = sizes[at[p]]
-            k = q.relative_to(p).parts[0]
-            sizes[at[p]] = max(n - raw[q], 0), {**sub, k: sub[k] - raw[q]} if k in sub else sub
+        sizes = list(pool.map(du, ps + [b for _, b in bs]))
     worktrees = [Path(w).parts for w in l["projects"]["worktrees"]]
     names, by_name = build_names(l), {}
     projects, folders = {}, set()
@@ -745,9 +738,9 @@ def runs(limit=30):
 def covers(conf, l):
     """What is looked at, for the page: the lists, and every declared path that is on the disk now."""
     found, rows = find(l), [x for c in ALL for x in flat(l[c]["areas"])]
-    says = lambda x: {k: v for k, v in x.items() if k in ("name", "description", "kind", "if_deleted", "category", "area", "whole", "mine")}
+    says = lambda x: {k: v for k, v in x.items() if k in ("name", "description", "kind", "if_deleted", "category", "area", "mine")}
     return {"projects": [short(p) for p in conf["projects"]], "exclude": [short(p) for p in sorted(conf["exclude"])],
-            "mine": [{"path": x["path"], **says(x)} for x in rows if x.get("mine")], "off": l["off"],
+            "mine": [{"path": x["path"], **says(x)} for x in flat(read_mine()["areas"])], "off": l["off"],
             "category": {c: {"name": l[c]["name"], "about": l[c]["about"]} for c in ("projects", *ON_DISK)},
             "build": in_projects(l), "areas": {c: l[c]["areas"] for c in ALL}, "shared": l["system"]["shared_folders"],
             **{k: l[k]["values"] for k in ("kinds", "if_deleted", "not_measured")}, "files": {k: short(list_file(k)) for k in [*LISTS, "mine"]},

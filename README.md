@@ -50,10 +50,11 @@ terminal has to stay open.
 
 1. **Only what may be deleted is measured.** Caches, builds, sessions, versions, models and virtual machines
    that development leaves behind. Programs, settings, sign-ins and source code are not.
-2. **Only what is declared is measured**, with everything inside it. Nothing is guessed during a measurement.
+2. **Only what is declared is measured**, at exact paths. Nothing is guessed, and there is no "everything else".
 3. **The declarations are JSON files**, called the catalog. The code names no folder; the page shows the
    catalog as it is.
-4. **One format in every file**: an area, and in it items.
+4. **One format in every file**: an area, and in it items. An item is one thing, measured and deleted whole,
+   and is never inside another item.
 5. **The catalog has two parts.** The public one comes with the project and suits everyone. Yours is
    on your computer only, is added to the public one, and can turn off items of it.
 6. **diskwatch only measures.** Only `devrun clean --yes` deletes, and only what a recorded run created.
@@ -82,7 +83,7 @@ diskwatch add ~/.my-tool/cache       # add one to your catalog
 diskwatch off "Claude Code"          # do not measure an area, or one path
 ```
 
-Everything about the catalog, its format and how it is built: **[docs/catalog.md](docs/catalog.md)**.
+Everything about the catalog, its rules, its format and how it is built: **[docs/catalog.md](docs/catalog.md)**.
 
 Not measured: `~/Library/Containers`, where sandboxed apps (Docker Desktop too) keep their data, folders you
 left out, and folders macOS protects. The page says how many could not be read.
@@ -97,8 +98,8 @@ shows its part of the catalog.
 
 - A row is an area, or a project. Click it to see its items: name, path, description, kind, and what
   happens if each is deleted.
-- An area with one item opens straight to what is in it, for example other caches. An item that holds
-  several things, such as the simulators, opens too.
+- An item that holds several large things, such as the simulators, opens to their names and sizes. They are
+  information, not items; "Everything else" there is what is smaller.
 - What is smaller than 100 MB is gathered in one row at the end. Under 10 MB, the size is not shown.
 - "What grew" appears after the second daily measurement. "—" means there is nothing to compare with, for
   example because the catalog changed.

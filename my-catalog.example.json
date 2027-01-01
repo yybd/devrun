@@ -28,7 +28,7 @@
     }
   ],
   "off": [
-    "~/.cache",
+    "~/.npm/_logs",
     "{project}/dist"
   ]
 }

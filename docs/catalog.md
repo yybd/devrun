@@ -8,9 +8,21 @@ written in it, and the page shows it as it is.
 ## Environment, area, item
 
 - An **environment** is where the files are. There are three, each in a file of its own: projects, tools, system.
-- An **area** is a tool or a subject, such as pip or the simulators. It is a name, not a folder.
+- An **area** is a tool or a subject, such as pip or the simulators. It is a name, not a folder. Its path only says
+  where its items are; it is not measured.
 - An **item** is a file or a folder of that area, at a path of its own. Only an item has a size, and only an
   item can be deleted. An area has one item or more.
+
+## The rules
+
+1. **An item is one thing.** It is measured whole, and deleting it deletes everything in it.
+2. **An item is at one exact path.** There are no patterns, and no "everything else" in a shared folder.
+3. **An item is never inside another item.** Parts of a folder that stand alone are separate items of the area.
+4. **A path has one way to be written**: the path of the area, and the name of the item added to it.
+5. **An area is one tool or subject**, and its name appears once in a file.
+6. **The same item is described the same way everywhere**: `4-devrun.json` repeats the kind and `if_deleted` of the catalog.
+
+A file that breaks the format is not read, and the page says which. The tests check the rest.
 
 ## What is declared
 
@@ -18,9 +30,6 @@ Declare everything that belongs to development **and may be deleted**, also when
 caches, builds, sessions, downloaded versions, models, virtual machines.
 
 Do not declare what is not a candidate for deletion: the program itself, settings, sign-ins, source code, git history.
-
-An item is measured with everything inside it. When something inside an item is an item too, it is counted by
-itself and not twice.
 
 ## The format
 
@@ -38,10 +47,10 @@ There is one format, in every file:
 },
 {
   "name": "pip",
-  "path": "~/Library/Caches/pip",
+  "path": "~/Library/Caches",
   "description": "Downloaded packages",
   "items": [
-    {"name": "Downloaded packages", "path": ".", "kind": "python", "if_deleted": "downloaded"}
+    {"name": "Downloaded packages", "path": "pip", "kind": "python", "if_deleted": "downloaded"}
   ]
 },
 {
@@ -59,7 +68,7 @@ Of an **area**:
 | Field | What it says |
 |---|---|
 | `name` | how it is called |
-| `path` | where its items are. `{project}` stands for any folder inside a project, at any depth |
+| `path` | where its items are: the folder above them. `{project}` stands for any folder inside a project, at any depth |
 | `description` | what it holds |
 | `items` | its items, at least one |
 
@@ -68,7 +77,7 @@ Of an **item**:
 | Field | What it says |
 |---|---|
 | `name` | what it is |
-| `path` | one name, under the `path` of the area. `.` is that folder itself, and is then the only item |
+| `path` | the exact name of one file or folder, added to the `path` of the area |
 | `kind` | which tools use it: an `id` from `0-kinds.json` |
 | `if_deleted` | what happens if you delete it: an `id` from `0-if-deleted.json`. Information only; no tool acts on it |
 | `description` | optional, when the name does not say enough |
@@ -89,7 +98,7 @@ The values of `if_deleted`:
 And in general:
 
 - A text is plain, or given in English and Hebrew: `{"en": "…", "he": "…"}`.
-- A path starts with `~/`, `/` or `{project}`. `*` may stand only in its last part. `{uid}` is your user number, and
+- The path of an area is `~`, or starts with `~/`, `/` or `{project}`. `{uid}` is your user number, and
   `{user_cache}` the folder macOS gives each user for caches. Links are skipped.
 - The environment follows from the path: `{project}` is projects; inside one of the `shared_folders` of
   `3-system.json` is system; anything else is tools. An item in the wrong file is an error.
@@ -121,7 +130,8 @@ the build folders it created that git ignores. An area under `removable` must be
 | Names in it | of tools only, never of a person or a project | anything |
 | How it changes | `git pull`, or a pull request | Settings, the commands below, or editing the file |
 
-Yours is **added to** the public one, so updates of the public one keep arriving. When both declare the same path, yours counts.
+Yours is **added to** the public one, so updates of the public one keep arriving. When both declare the same path, or an item of yours holds
+public ones, yours counts. An item of yours inside a public item is already measured, and is not counted again.
 An area that is not on your computer is not shown, so the public catalog can hold tools you do not have.
 
 `my-catalog.json` has two lists: `areas`, in the format above, and `off`, the paths that are not measured.

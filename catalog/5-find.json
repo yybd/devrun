@@ -3,6 +3,9 @@
 
   "look_in": [
     {"path": "~/.*", "description": {"en": "Hidden folders of tools", "he": "תיקיות נסתרות של כלים"}},
+    {"path": "~/.cache/*", "description": {"en": "Caches of command-line tools", "he": "מטמונים של כלי שורת הפקודה"}},
+    {"path": "~/Library/Caches/*", "description": {"en": "Caches of apps", "he": "מטמונים של אפליקציות"}},
+    {"path": "~/Library/Logs/*", "description": {"en": "Logs of apps", "he": "יומנים של אפליקציות"}},
     {"path": "~/.local/share/*", "description": {"en": "Data of command-line tools", "he": "נתונים של כלי שורת הפקודה"}},
     {"path": "~/Library/Application Support/*", "description": {"en": "Data of apps", "he": "נתונים של אפליקציות"}},
     {"path": "~/Library/Developer/*", "description": {"en": "Apple’s development tools", "he": "כלי הפיתוח של Apple"}},
@@ -36,6 +39,10 @@
     {"path": "~/.local/bin", "description": {"en": "Programs, not meant to be deleted", "he": "תוכנות, לא מיועדות למחיקה"}},
     {"path": "~/.gemini/bin", "description": {"en": "Programs, not meant to be deleted", "he": "תוכנות, לא מיועדות למחיקה"}},
     {"path": "~/Library/Application Support/Claude/Partitions", "description": {"en": "Keys and sign-ins", "he": "מפתחות וכניסות לחשבון"}},
-    {"path": "~/Library/Application Support/Antigravity/Partitions", "description": {"en": "Keys and sign-ins", "he": "מפתחות וכניסות לחשבון"}}
+    {"path": "~/Library/Application Support/Antigravity/Partitions", "description": {"en": "Keys and sign-ins", "he": "מפתחות וכניסות לחשבון"}},
+    {"path": "~/Library/Caches/com.apple.*", "description": {"en": "Not of development", "he": "לא שייך לפיתוח"}},
+    {"path": "~/Library/Caches/Google", "description": {"en": "Not of development", "he": "לא שייך לפיתוח"}},
+    {"path": "~/Library/Caches/GeoServices", "description": {"en": "Not of development", "he": "לא שייך לפיתוח"}},
+    {"path": "~/Library/Caches/CloudKit", "description": {"en": "Not of development", "he": "לא שייך לפיתוח"}}
   ]
 }

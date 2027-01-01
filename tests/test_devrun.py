@@ -11,7 +11,7 @@ class T(unittest.TestCase):
         self.repo = Path(self.t.name).resolve() / "app"
         self.dd = self.home / "Library/Developer/Xcode/DerivedData"
         (self.dd / "Old-abc").mkdir(parents=True)
-        (self.home / ".npm").mkdir()
+        (self.home / ".npm/_cacache").mkdir(parents=True)
         self.repo.mkdir()
         self.sh("git init -q && printf 'build/\\nnode_modules/\\n.env\\n' > .gitignore && echo x > main.c && mkdir node_modules && echo keep > node_modules/old")
 
@@ -35,14 +35,15 @@ class T(unittest.TestCase):
         shutil.copytree(TOOL.parent, self.tool.parent, ignore=shutil.ignore_patterns(".git", "__pycache__"))
         own = self.tool.parent / "catalog"
         l = json.loads((TOOL.parent / "catalog/4-devrun.json").read_text())
-        l["removable"] = [{"name": "Mine", "path": "~/.mine", "description": "x", "items": [
-            {"name": "x", "path": ".", "kind": "general", "if_deleted": "rebuilt", "keep": ["stay*"]}]}]
+        l["removable"] = [{"name": "Mine", "path": "~", "description": "x", "items": [
+            {"name": "x", "path": ".mine", "kind": "general", "if_deleted": "rebuilt", "keep": ["stay*"]}]}]
         (self.home / ".mine").mkdir()
         (own / "4-devrun.json").write_text(json.dumps(l))
         _, run = self.run_(f"mkdir '{self.home}/.mine/new' '{self.home}/.mine/stay1' '{self.dd}/New-xyz'")
         self.assertEqual([Path(x["path"]).name for x in run["items"]], ["new"])
-        for path in ("~/Documents", "~/Library", "/tmp/x", "~/.mine/*"):
+        for path, name in (("~", "Documents"), ("~", "Library"), ("/tmp", "x")):
             l["removable"][0]["path"] = path
+            l["removable"][0]["items"][0]["path"] = name
             (own / "4-devrun.json").write_text(json.dumps(l))
             r = self.dr("run", "--", "touch", "ran")
             self.assertIn("4-devrun.json: removable must be", r.stderr, path)
@@ -50,11 +51,11 @@ class T(unittest.TestCase):
 
     def test_records_and_removes_only_what_is_new(self):
         r, run = self.run_(f"mkdir build && head -c 300000 /dev/urandom > build/o; echo S=1 > .env; echo n > new.c; echo y > node_modules/added;"
-                           f"mkdir '{self.dd}/New-xyz' && echo a > '{self.dd}/New-xyz/f'; echo b > '{self.dd}/Old-abc/f'; echo c > '{self.home}/.npm/c'; exit 3")
+                           f"mkdir '{self.dd}/New-xyz' && echo a > '{self.dd}/New-xyz/f'; echo b > '{self.dd}/Old-abc/f'; echo c > '{self.home}/.npm/_cacache/c'; exit 3")
         self.assertEqual(r.returncode, 3)
         self.assertEqual({Path(x["path"]).name for x in run["items"]}, {"build", "New-xyz"})
         self.assertEqual([Path(x["path"]).name for x in run["other"]], [".env"])
-        self.assertEqual({Path(x["path"]).name for x in run["shared"]}, {".npm", "Old-abc"})
+        self.assertEqual({Path(x["path"]).name for x in run["shared"]}, {"_cacache", "Old-abc"})
         self.assertGreaterEqual(run["items"][1]["bytes"], 300000)
         self.dr("clean", run["id"])
         self.assertTrue((self.repo / "build").exists())
@@ -62,7 +63,7 @@ class T(unittest.TestCase):
         self.assertIn("Removed", out)
         self.assertFalse((self.repo / "build").exists() or (self.dd / "New-xyz").exists())
         for p in (self.repo / ".env", self.repo / "new.c", self.repo / "main.c", self.repo / "node_modules/old",
-                  self.repo / "node_modules/added", self.dd / "Old-abc/f", self.home / ".npm/c"):
+                  self.repo / "node_modules/added", self.dd / "Old-abc/f", self.home / ".npm/_cacache/c"):
             self.assertTrue(p.exists(), p)
 
     def test_keeps_what_was_replaced(self):

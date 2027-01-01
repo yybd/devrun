@@ -21,7 +21,7 @@
 
   "areas": [
     {
-      "name": "npm, pnpm, Yarn, Bun",
+      "name": {"en": "JavaScript packages", "he": "חבילות JavaScript"},
       "path": "{project}",
       "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
       "items": [
@@ -51,7 +51,7 @@
     },
 
     {
-      "name": "Rust, Maven",
+      "name": {"en": "Rust and Java builds", "he": "בניות Rust ו-Java"},
       "path": "{project}",
       "description": {"en": "Compiled code", "he": "קוד מהודר"},
       "items": [
@@ -117,7 +117,7 @@
     },
 
     {
-      "name": {"en": "Many tools", "he": "כלים רבים"},
+      "name": {"en": "Build output", "he": "תוצרי בנייה"},
       "path": "{project}",
       "description": {"en": "Build output", "he": "תוצרי בנייה"},
       "items": [
@@ -133,7 +133,7 @@
     },
 
     {
-      "name": {"en": "Release scripts", "he": "סקריפטים של הפצה"},
+      "name": {"en": "Release versions", "he": "גרסאות להפצה"},
       "path": "{project}",
       "description": {"en": "Versions prepared for release", "he": "גרסאות שהוכנו להפצה"},
       "items": [
@@ -145,7 +145,7 @@
     },
 
     {
-      "name": {"en": "Packaging scripts, Ruby Bundler", "he": "סקריפטים של אריזה, Ruby Bundler"},
+      "name": {"en": "App packaging", "he": "אריזת אפליקציות"},
       "path": "{project}",
       "description": {"en": "Files gathered to package an app", "he": "קבצים שנאספו לאריזת אפליקציה"},
       "items": [
@@ -165,7 +165,7 @@
     },
 
     {
-      "name": "Dart, Flutter",
+      "name": {"en": "Dart and Flutter", "he": "Dart ו-Flutter"},
       "path": "{project}",
       "description": {"en": "Build cache", "he": "מטמון בנייה"},
       "items": [
