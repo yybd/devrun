@@ -4,15 +4,15 @@
   "instructions": [
     {
       "path": "/Library/Developer/CoreSimulator/Caches",
-      "area": {"en": "Simulator system caches", "he": "מטמוני המערכת של הסימולטורים"},
+      "area": "Simulator system caches",
       "name": {"en": "Caches", "he": "מטמונים"},
-      "tool": {"en": "Apple simulators", "he": "הסימולטורים של Apple"},
+      "tool": "Apple simulators",
       "if_deleted": "rebuilt",
       "why": {"en": "Made again for each installed iOS version", "he": "נוצר שוב לכל גרסת iOS מותקנת"}
     },
     {
       "path": "/private/tmp/claude-{uid}",
-      "area": {"en": "Claude Code temporary files", "he": "קבצים זמניים של Claude Code"},
+      "area": "Claude Code temporary files",
       "name": {"en": "Temporary files of sessions", "he": "קבצים זמניים של שיחות"},
       "tool": "Claude Code",
       "if_deleted": "lost",
@@ -20,33 +20,33 @@
     },
     {
       "path": "/System/Library/AssetsV2/com_apple_MobileAsset_appleTVOSSimulatorRuntime",
-      "area": {"en": "Simulator systems", "he": "מערכות לסימולטור"},
+      "area": "Simulator systems",
       "name": "tvOS",
-      "tool": {"en": "Apple simulators", "he": "הסימולטורים של Apple"},
+      "tool": "Apple simulators",
       "if_deleted": "downloaded",
       "why": {"en": "Old versions stay. Deleted with: xcrun simctl runtime delete", "he": "גרסאות ישנות נשארות. מוחקים עם: xcrun simctl runtime delete"}
     },
     {
       "path": "/System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime",
-      "area": {"en": "Simulator systems", "he": "מערכות לסימולטור"},
+      "area": "Simulator systems",
       "name": "iOS",
-      "tool": {"en": "Apple simulators", "he": "הסימולטורים של Apple"},
+      "tool": "Apple simulators",
       "if_deleted": "downloaded",
       "why": {"en": "Old versions stay. Deleted with: xcrun simctl runtime delete", "he": "גרסאות ישנות נשארות. מוחקים עם: xcrun simctl runtime delete"}
     },
     {
       "path": "/System/Library/AssetsV2/com_apple_MobileAsset_watchOSSimulatorRuntime",
-      "area": {"en": "Simulator systems", "he": "מערכות לסימולטור"},
+      "area": "Simulator systems",
       "name": "watchOS",
-      "tool": {"en": "Apple simulators", "he": "הסימולטורים של Apple"},
+      "tool": "Apple simulators",
       "if_deleted": "downloaded",
       "why": {"en": "Old versions stay. Deleted with: xcrun simctl runtime delete", "he": "גרסאות ישנות נשארות. מוחקים עם: xcrun simctl runtime delete"}
     },
     {
       "path": "/System/Library/AssetsV2/com_apple_MobileAsset_xrOSSimulatorRuntime",
-      "area": {"en": "Simulator systems", "he": "מערכות לסימולטור"},
+      "area": "Simulator systems",
       "name": "visionOS",
-      "tool": {"en": "Apple simulators", "he": "הסימולטורים של Apple"},
+      "tool": "Apple simulators",
       "if_deleted": "downloaded",
       "why": {"en": "Old versions stay. Deleted with: xcrun simctl runtime delete", "he": "גרסאות ישנות נשארות. מוחקים עם: xcrun simctl runtime delete"}
     },
@@ -60,9 +60,9 @@
     },
     {
       "path": "{project}/.dart_tool",
-      "area": {"en": "Dart and Flutter", "he": "Dart ו-Flutter"},
+      "area": "Dart and Flutter",
       "name": {"en": "Build cache", "he": "מטמון בנייה"},
-      "tool": {"en": "Dart and Flutter", "he": "Dart ו-Flutter"},
+      "tool": "Dart and Flutter",
       "if_deleted": "rebuilt",
       "why": {"en": "Made again by the next build", "he": "נוצר שוב בבנייה הבאה"}
     },
@@ -124,7 +124,7 @@
     },
     {
       "path": "{project}/build",
-      "area": {"en": "Build output", "he": "תוצרי בנייה"},
+      "area": "Build output",
       "name": {"en": "Build output", "he": "תוצרי בנייה"},
       "tool": "unknown",
       "if_deleted": "unknown",
@@ -132,7 +132,7 @@
     },
     {
       "path": "{project}/coverage",
-      "area": {"en": "Test tools", "he": "כלי בדיקה"},
+      "area": "Test tools",
       "name": {"en": "Coverage reports", "he": "דוחות כיסוי"},
       "tool": "unknown",
       "if_deleted": "rebuilt",
@@ -148,7 +148,7 @@
     },
     {
       "path": "{project}/dist",
-      "area": {"en": "Build output", "he": "תוצרי בנייה"},
+      "area": "Build output",
       "name": {"en": "Build output", "he": "תוצרי בנייה"},
       "tool": "unknown",
       "if_deleted": "unknown",
@@ -164,15 +164,15 @@
     },
     {
       "path": "{project}/node_modules",
-      "area": {"en": "JavaScript packages", "he": "חבילות JavaScript"},
+      "area": "JavaScript packages",
       "name": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
-      "tool": {"en": "JavaScript package managers", "he": "מנהלי חבילות JavaScript"},
+      "tool": "JavaScript package managers",
       "if_deleted": "downloaded",
       "why": {"en": "Installed again from the project's package.json", "he": "מותקן מחדש לפי package.json של הפרויקט"}
     },
     {
       "path": "{project}/out",
-      "area": {"en": "Build output", "he": "תוצרי בנייה"},
+      "area": "Build output",
       "name": {"en": "Build output", "he": "תוצרי בנייה"},
       "tool": "unknown",
       "if_deleted": "unknown",
@@ -188,9 +188,9 @@
     },
     {
       "path": "{project}/target",
-      "area": {"en": "Rust and Java builds", "he": "בניות Rust ו-Java"},
+      "area": "Rust and Java builds",
       "name": {"en": "Compiled code", "he": "קוד מהודר"},
-      "tool": {"en": "Rust or Java", "he": "Rust או Java"},
+      "tool": "Rust or Java",
       "if_deleted": "rebuilt",
       "why": {"en": "Compiled from the source code, and grows with every build", "he": "מהודר מקוד המקור, וגדל בכל בנייה"}
     },
@@ -204,7 +204,7 @@
     },
     {
       "path": "{user_cache}/clang",
-      "area": {"en": "Clang compiler", "he": "המהדר Clang"},
+      "area": "Clang compiler",
       "name": {"en": "Module cache", "he": "מטמון מודולים"},
       "tool": "Clang",
       "if_deleted": "rebuilt",
@@ -212,17 +212,17 @@
     },
     {
       "path": "~/.android/avd",
-      "area": {"en": "Android emulators", "he": "אמולטורים של Android"},
+      "area": "Android emulators",
       "name": {"en": "Emulators", "he": "אמולטורים"},
-      "tool": {"en": "Android emulators", "he": "אמולטורים של Android"},
+      "tool": "Android emulators",
       "if_deleted": "lost",
       "why": {"en": "Each emulator keeps a whole disk, used or not", "he": "כל אמולטור שומר דיסק שלם, גם אם לא משתמשים בו"}
     },
     {
       "path": "~/.android/cache",
-      "area": {"en": "Android emulators", "he": "אמולטורים של Android"},
+      "area": "Android emulators",
       "name": {"en": "Cache", "he": "מטמון"},
-      "tool": {"en": "Android emulators", "he": "אמולטורים של Android"},
+      "tool": "Android emulators",
       "if_deleted": "rebuilt",
       "why": {"en": "The tools fill it again", "he": "הכלים ממלאים אותו שוב"}
     },
@@ -380,9 +380,9 @@
     },
     {
       "path": "~/.dartServer",
-      "area": {"en": "Dart analysis", "he": "הניתוח של Dart"},
+      "area": "Dart analysis",
       "name": {"en": "Analysis cache", "he": "מטמון ניתוח"},
-      "tool": {"en": "Dart and Flutter", "he": "Dart ו-Flutter"},
+      "tool": "Dart and Flutter",
       "if_deleted": "rebuilt",
       "why": {"en": "Made again when a project is opened", "he": "נוצר שוב כשפותחים פרויקט"}
     },
@@ -412,7 +412,7 @@
     },
     {
       "path": "~/.gemini/antigravity-cli/brain",
-      "area": {"en": "Antigravity CLI conversations", "he": "שיחות של Antigravity CLI"},
+      "area": "Antigravity CLI conversations",
       "name": {"en": "Work files", "he": "קובצי עבודה"},
       "tool": "Antigravity CLI",
       "if_deleted": "lost",
@@ -420,7 +420,7 @@
     },
     {
       "path": "~/.gemini/antigravity/brain",
-      "area": {"en": "Antigravity conversations", "he": "שיחות של Antigravity"},
+      "area": "Antigravity conversations",
       "name": {"en": "Work files", "he": "קובצי עבודה"},
       "tool": "Antigravity",
       "if_deleted": "lost",
@@ -620,17 +620,17 @@
     },
     {
       "path": "~/Library/Application Support/ai.opencode.desktop/Cache",
-      "area": {"en": "OpenCode app", "he": "אפליקציית OpenCode"},
+      "area": "OpenCode app",
       "name": {"en": "Cache", "he": "מטמון"},
-      "tool": {"en": "OpenCode app", "he": "אפליקציית OpenCode"},
+      "tool": "OpenCode app",
       "if_deleted": "rebuilt",
       "why": {"en": "The app fills it again while it runs", "he": "האפליקציה ממלאת אותו שוב תוך כדי עבודה"}
     },
     {
       "path": "~/Library/Application Support/ai.opencode.desktop/Code Cache",
-      "area": {"en": "OpenCode app", "he": "אפליקציית OpenCode"},
+      "area": "OpenCode app",
       "name": {"en": "Code cache", "he": "מטמון קוד"},
-      "tool": {"en": "OpenCode app", "he": "אפליקציית OpenCode"},
+      "tool": "OpenCode app",
       "if_deleted": "rebuilt",
       "why": {"en": "The app fills it again while it runs", "he": "האפליקציה ממלאת אותו שוב תוך כדי עבודה"}
     },
@@ -708,49 +708,49 @@
     },
     {
       "path": "~/Library/Application Support/Claude/claude-code-sessions",
-      "area": {"en": "Claude desktop app", "he": "אפליקציית Claude"},
+      "area": "Claude desktop app",
       "name": {"en": "Session records", "he": "רישומי שיחות"},
-      "tool": {"en": "Claude desktop app", "he": "אפליקציית Claude"},
+      "tool": "Claude desktop app",
       "if_deleted": "lost",
       "why": {"en": "Records of old sessions pile up", "he": "רישומים של שיחות ישנות מצטברים"}
     },
     {
       "path": "~/Library/Application Support/Claude/Code Cache",
-      "area": {"en": "Claude desktop app", "he": "אפליקציית Claude"},
+      "area": "Claude desktop app",
       "name": {"en": "Code cache", "he": "מטמון קוד"},
-      "tool": {"en": "Claude desktop app", "he": "אפליקציית Claude"},
+      "tool": "Claude desktop app",
       "if_deleted": "rebuilt",
       "why": {"en": "The app fills it again while it runs", "he": "האפליקציה ממלאת אותו שוב תוך כדי עבודה"}
     },
     {
       "path": "~/Library/Application Support/Claude/local-agent-mode-sessions",
-      "area": {"en": "Claude desktop app", "he": "אפליקציית Claude"},
+      "area": "Claude desktop app",
       "name": {"en": "Cowork sessions", "he": "שיחות Cowork"},
-      "tool": {"en": "Claude desktop app", "he": "אפליקציית Claude"},
+      "tool": "Claude desktop app",
       "if_deleted": "lost",
       "why": {"en": "Old sessions pile up. Claude's memory, and skills and plugins you added, are here too", "he": "שיחות ישנות מצטברות. גם הזיכרון של Claude, ו-skills ותוספים שהוספת, נמצאים כאן"}
     },
     {
       "path": "~/Library/Application Support/Claude/scratch-workspaces",
-      "area": {"en": "Claude desktop app", "he": "אפליקציית Claude"},
+      "area": "Claude desktop app",
       "name": {"en": "Sessions without a folder", "he": "שיחות בלי תיקייה"},
-      "tool": {"en": "Claude desktop app", "he": "אפליקציית Claude"},
+      "tool": "Claude desktop app",
       "if_deleted": "lost",
       "why": {"en": "Files made in sessions without a project folder pile up here", "he": "כאן מצטברים קבצים משיחות שאין להן תיקיית פרויקט"}
     },
     {
       "path": "~/Library/Application Support/Claude/simulator-builds",
-      "area": {"en": "Claude desktop app", "he": "אפליקציית Claude"},
+      "area": "Claude desktop app",
       "name": {"en": "Simulator builds", "he": "בניות לסימולטור"},
-      "tool": {"en": "Claude desktop app", "he": "אפליקציית Claude"},
+      "tool": "Claude desktop app",
       "if_deleted": "unknown",
       "why": {"en": "Apps built for the iOS Simulator. Look inside first", "he": "אפליקציות שנבנו לסימולטור של iOS. כדאי לבדוק קודם מה בפנים"}
     },
     {
       "path": "~/Library/Application Support/Claude/vm_bundles",
-      "area": {"en": "Claude desktop app", "he": "אפליקציית Claude"},
+      "area": "Claude desktop app",
       "name": {"en": "Virtual machine", "he": "מכונה וירטואלית"},
-      "tool": {"en": "Claude desktop app", "he": "אפליקציית Claude"},
+      "tool": "Claude desktop app",
       "if_deleted": "partly",
       "why": {"en": "The machine Cowork runs in. It downloads again, but the home folders of tasks inside it do not", "he": "המכונה ש-Cowork רץ בה. היא יורדת שוב, אבל תיקיות הבית של המשימות שבתוכה לא"}
     },
@@ -812,17 +812,17 @@
     },
     {
       "path": "~/Library/Application Support/Codex/Cache",
-      "area": {"en": "Codex app", "he": "אפליקציית Codex"},
+      "area": "Codex app",
       "name": {"en": "Cache", "he": "מטמון"},
-      "tool": {"en": "Codex app", "he": "אפליקציית Codex"},
+      "tool": "Codex app",
       "if_deleted": "rebuilt",
       "why": {"en": "The app fills it again while it runs", "he": "האפליקציה ממלאת אותו שוב תוך כדי עבודה"}
     },
     {
       "path": "~/Library/Application Support/Codex/Code Cache",
-      "area": {"en": "Codex app", "he": "אפליקציית Codex"},
+      "area": "Codex app",
       "name": {"en": "Code cache", "he": "מטמון קוד"},
-      "tool": {"en": "Codex app", "he": "אפליקציית Codex"},
+      "tool": "Codex app",
       "if_deleted": "rebuilt",
       "why": {"en": "The app fills it again while it runs", "he": "האפליקציה ממלאת אותו שוב תוך כדי עבודה"}
     },
@@ -836,9 +836,9 @@
     },
     {
       "path": "~/Library/Caches/@opencodedesktop-updater",
-      "area": {"en": "OpenCode app", "he": "אפליקציית OpenCode"},
+      "area": "OpenCode app",
       "name": {"en": "Downloaded updates", "he": "עדכונים שהורדו"},
-      "tool": {"en": "OpenCode app", "he": "אפליקציית OpenCode"},
+      "tool": "OpenCode app",
       "if_deleted": "downloaded",
       "why": {"en": "Updates that were downloaded, and stay after they are installed", "he": "עדכונים שהורדו, ונשארים אחרי ההתקנה"}
     },
@@ -868,9 +868,9 @@
     },
     {
       "path": "~/Library/Caches/Codex",
-      "area": {"en": "Codex app", "he": "אפליקציית Codex"},
+      "area": "Codex app",
       "name": {"en": "Cache", "he": "מטמון"},
-      "tool": {"en": "Codex app", "he": "אפליקציית Codex"},
+      "tool": "Codex app",
       "if_deleted": "rebuilt",
       "why": {"en": "The app fills it again while it runs", "he": "האפליקציה ממלאת אותו שוב תוך כדי עבודה"}
     },
@@ -884,17 +884,17 @@
     },
     {
       "path": "~/Library/Caches/com.anthropic.claudefordesktop",
-      "area": {"en": "Claude desktop app", "he": "אפליקציית Claude"},
+      "area": "Claude desktop app",
       "name": {"en": "Cache", "he": "מטמון"},
-      "tool": {"en": "Claude desktop app", "he": "אפליקציית Claude"},
+      "tool": "Claude desktop app",
       "if_deleted": "rebuilt",
       "why": {"en": "The app fills it again while it runs", "he": "האפליקציה ממלאת אותו שוב תוך כדי עבודה"}
     },
     {
       "path": "~/Library/Caches/com.anthropic.claudefordesktop.ShipIt",
-      "area": {"en": "Claude desktop app", "he": "אפליקציית Claude"},
+      "area": "Claude desktop app",
       "name": {"en": "Downloaded updates", "he": "עדכונים שהורדו"},
-      "tool": {"en": "Claude desktop app", "he": "אפליקציית Claude"},
+      "tool": "Claude desktop app",
       "if_deleted": "downloaded",
       "why": {"en": "Updates that were downloaded, and stay after they are installed", "he": "עדכונים שהורדו, ונשארים אחרי ההתקנה"}
     },
@@ -1020,23 +1020,23 @@
     },
     {
       "path": "~/Library/Developer/CoreSimulator/Caches",
-      "area": {"en": "Simulators", "he": "סימולטורים"},
+      "area": "Simulators",
       "name": {"en": "Caches", "he": "מטמונים"},
-      "tool": {"en": "Apple simulators", "he": "הסימולטורים של Apple"},
+      "tool": "Apple simulators",
       "if_deleted": "rebuilt",
       "why": {"en": "The simulators fill it again", "he": "הסימולטורים ממלאים אותו שוב"}
     },
     {
       "path": "~/Library/Developer/CoreSimulator/Devices",
-      "area": {"en": "Simulators", "he": "סימולטורים"},
+      "area": "Simulators",
       "name": {"en": "Devices", "he": "מכשירים"},
-      "tool": {"en": "Apple simulators", "he": "הסימולטורים של Apple"},
+      "tool": "Apple simulators",
       "if_deleted": "lost",
       "why": {"en": "Every simulated device keeps its own apps and data, used or not", "he": "כל מכשיר מדומה שומר אפליקציות ונתונים משלו, גם אם לא משתמשים בו"}
     },
     {
       "path": "~/Library/Developer/DVTDownloads",
-      "area": {"en": "Xcode tests and downloads", "he": "בדיקות והורדות של Xcode"},
+      "area": "Xcode tests and downloads",
       "name": {"en": "Downloads", "he": "הורדות"},
       "tool": "Xcode",
       "if_deleted": "downloaded",
@@ -1108,7 +1108,7 @@
     },
     {
       "path": "~/Library/Developer/XCTestDevices",
-      "area": {"en": "Xcode tests and downloads", "he": "בדיקות והורדות של Xcode"},
+      "area": "Xcode tests and downloads",
       "name": {"en": "Test devices", "he": "מכשירי בדיקה"},
       "tool": "Xcode",
       "if_deleted": "rebuilt",
@@ -1116,17 +1116,17 @@
     },
     {
       "path": "~/Library/Logs/Claude",
-      "area": {"en": "Claude desktop app logs", "he": "היומנים של אפליקציית Claude"},
+      "area": "Claude desktop app logs",
       "name": {"en": "Logs", "he": "יומנים"},
-      "tool": {"en": "Claude desktop app", "he": "אפליקציית Claude"},
+      "tool": "Claude desktop app",
       "if_deleted": "lost",
       "why": {"en": "Records of past work, not needed", "he": "רישום של עבודה קודמת, לא נדרש"}
     },
     {
       "path": "~/Library/Logs/com.openai.codex",
-      "area": {"en": "Codex app", "he": "אפליקציית Codex"},
+      "area": "Codex app",
       "name": {"en": "Logs", "he": "יומנים"},
-      "tool": {"en": "Codex app", "he": "אפליקציית Codex"},
+      "tool": "Codex app",
       "if_deleted": "lost",
       "why": {"en": "Records of past work, not needed", "he": "רישום של עבודה קודמת, לא נדרש"}
     },

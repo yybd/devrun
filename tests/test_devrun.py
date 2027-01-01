@@ -43,7 +43,7 @@ class T(unittest.TestCase):
         self.assertIn("~/.mine has no instruction", r.stderr)
         mine = self.home / ".config/devrun/my-instructions.json"
         mine.parent.mkdir(parents=True)
-        mine.write_text(json.dumps({"instructions": [{"path": "~/.mine", "area": "Mine", "name": "x", "tool": "unknown", "if_deleted": "rebuilt", "why": "x"}], "off": []}))
+        mine.write_text(json.dumps({"instructions": [{"path": "~/.mine", "area": "npm", "name": "x", "tool": "unknown", "if_deleted": "rebuilt", "why": "x"}], "off": []}))
         self.assertIn("not accepted yet", self.dr("run", "--", "touch", "ran").stderr)
         accept()
         _, run = self.run_(f"mkdir '{self.home}/.mine/new' '{self.home}/.mine/stay1' '{self.dd}/New-xyz'")
@@ -75,7 +75,7 @@ class T(unittest.TestCase):
     def test_your_build_folders_count_and_releases_stay(self):
         mine = self.home / ".config/devrun/my-instructions.json"
         mine.parent.mkdir(parents=True)
-        mine.write_text(json.dumps({"instructions": [{"path": "{project}/" + n, "area": "x", "name": n, "tool": "unknown", "if_deleted": "rebuilt", "why": "x"}
+        mine.write_text(json.dumps({"instructions": [{"path": "{project}/" + n, "area": "npm", "name": n, "tool": "unknown", "if_deleted": "rebuilt", "why": "x"}
                                                      for n in ("renders", "releases")], "off": []}))
         subprocess.run([sys.executable, TOOL.parent / "diskwatch.py", "accept"], check=True, capture_output=True, env={**os.environ, "DEVRUN_HOME": str(self.home)})
         self.sh("printf 'renders/\\nrelease/\\nreleases/\\nunknown/\\n' >> .gitignore")

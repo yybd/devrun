@@ -37,9 +37,9 @@
 | שדה | מה הוא אומר |
 |---|---|
 | <span dir="ltr">`path`</span> | נתיב אחד מדויק. הוא גם המזהה של ההוראה |
-| <span dir="ltr">`area`</span> | הכלי או הנושא שהיא שייכת אליו, כתוב באותה צורה בכל ההוראות |
+| <span dir="ltr">`area`</span> | הכלי או הנושא שהיא שייכת אליו: שם מתוך [רשימת התחומים](#שתי-הרשימות-הסגורות-תחומים-וכלים), באנגלית |
 | <span dir="ltr">`name`</span> | מה זה |
-| <span dir="ltr">`tool`</span> | מי יצר אותו, כתוב באותה צורה בכל ההוראות. כשהנתיב לא אומר מי: רק מה שוודאי, או <span dir="ltr">`unknown`</span> |
+| <span dir="ltr">`tool`</span> | מי יצר אותו: שם מתוך [רשימת הכלים](#שתי-הרשימות-הסגורות-תחומים-וכלים), באנגלית. כשהנתיב לא אומר מי: רק מה שוודאי, או <span dir="ltr">`unknown`</span> |
 | <span dir="ltr">`if_deleted`</span> | מה קורה אם מוחקים: <span dir="ltr">`id`</span> מתוך <span dir="ltr">`0-if-deleted.json`</span>. מידע בלבד, אף כלי לא פועל לפיו |
 | <span dir="ltr">`why`</span> | למה הוא נכנס: למה אפשר למחוק אותו, או למה הוא גדל |
 
@@ -55,10 +55,32 @@
 
 ובאופן כללי:
 
-- טקסט נכתב כרגיל, או באנגלית ובעברית: <span dir="ltr">`{"en": "…", "he": "…"}`</span>.
+- <span dir="ltr">`name`</span> ו-<span dir="ltr">`why`</span> נכתבים כטקסט רגיל, או באנגלית ובעברית: <span dir="ltr">`{"en": "…", "he": "…"}`</span>.
 - נתיב מתחיל ב-<span dir="ltr">`~/`</span>, ב-<span dir="ltr">`/`</span> או ב-<span dir="ltr">`{project}/`</span>, בלי <span dir="ltr">`*`</span>. <span dir="ltr">`{project}`</span> הוא כל אחת מ[תיקיות הפרויקטים](#תיקיות-הפרויקטים) שבהגדרות, וכל תיקייה בתוכה. <span dir="ltr">`{uid}`</span> הוא מספר המשתמש שלך, ו-<span dir="ltr">`{user_cache}`</span> הוא תיקיית המטמונים ש-macOS נותן לכל משתמש. אין משתנים אחרים, ואין תנאים. קישורים מדולגים.
 - <span dir="ltr">`{project}`</span> הוא פרויקטים, נתיב בתוך אחת מ-<span dir="ltr">`shared_folders`</span> שבקובץ <span dir="ltr">`0-environments.json`</span> הוא מערכת, וכל השאר כלים.
 - טעות מוצגת בדף עם שם הקובץ, ושום דבר לא נמדד עד שהיא מתוקנת.
+
+## שתי הרשימות הסגורות: תחומים וכלים
+
+בהוראה אפשר לכתוב רק תחום וכלי שנמצאים ברשימות. כל רשימה היא קובץ משלה, וב-<span dir="ltr">`values`</span> שלה יש שמות: שם אחד, או שם באנגלית ובעברית. בהוראה כותבים את השם באנגלית.
+
+| | ציבורי | שלך |
+|---|---|---|
+| תחומים | [<span dir="ltr">`0-areas.json`</span>](../instructions/0-areas.json) | <span dir="ltr">`~/.config/devrun/my-areas.json`</span> |
+| כלים | [<span dir="ltr">`0-tools.json`</span>](../instructions/0-tools.json) | <span dir="ltr">`~/.config/devrun/my-tools.json`</span> |
+
+<div dir="ltr">
+
+```bash
+diskwatch areas                                # the whole list, and how many instructions use each name
+diskwatch areas --add Videos --he סרטונים      # put a name in your list; again with another --he changes the Hebrew
+diskwatch areas --drop Videos                  # take it out; refused while an instruction uses it
+diskwatch tools --add "My tool"                # the same, for the tools
+```
+
+</div>
+
+עם <span dir="ltr">`--public`</span> הפקודות משנות את הרשימה הציבורית. בהוראה ציבורית אפשר לכתוב רק שם מהרשימות הציבוריות, ובהוראות שלך אפשר להשתמש בשתיהן. אותן רשימות נמצאות גם בלשונית "ספר ההוראות" שבדף.
 
 ## תיקיות הפרויקטים
 
@@ -92,6 +114,7 @@ diskwatch projects ~/work          # look for projects in a folder, and choose w
 <div dir="ltr">
 
 ```bash
+diskwatch areas --add "My tool"; diskwatch areas --add Videos; diskwatch tools --add "My tool"    # new names first
 diskwatch add ~/.my-tool/cache --area "My tool" --name Cache --tool "My tool" --if-deleted rebuilt --why "The tool fills it again"
 diskwatch add "{project}/renders" --area Videos --name Renders --tool unknown --if-deleted rebuilt --why "Rendered again from the project"
 diskwatch drop ~/.my-tool/cache   # take an instruction out
@@ -104,7 +127,7 @@ diskwatch on "Claude Code"        # put it back
 
 שם בתוך <span dir="ltr">`{project}`</span> תופס כל תיקייה בשם הזה, בכל הפרויקטים. כדאי לבחור שם שרק בניות משתמשות בו.
 
-<span dir="ltr">`add`</span> דוחה הוראה שחסר בה שדה ואומר איזה, נתיב שכבר יש לו הוראה, נתיב שנמצא בתוך אחר, ומה שרשום תחת <span dir="ltr">`never`</span>. דבר לא מתמלא לבד. בלשונית **ספר ההוראות** שבדף יש אותם שישה שדות, להוראות שלך, ואותן בדיקות. <span dir="ltr">`add`</span> ו-<span dir="ltr">`drop`</span> פועלים על ההוראות שלך, ועם <span dir="ltr">`--public`</span> על הציבוריות. אף אחת מהפקודות האלה לא מוחקת דבר מהדיסק.
+<span dir="ltr">`add`</span> דוחה הוראה שחסר בה שדה ואומר איזה, שם שלא נמצא ברשימות, נתיב שכבר יש לו הוראה, נתיב שנמצא בתוך אחר, ומה שרשום תחת <span dir="ltr">`never`</span>. דבר לא מתמלא לבד. בלשונית **ספר ההוראות** שבדף יש אותם שישה שדות, להוראות שלך, ואותן בדיקות. <span dir="ltr">`add`</span> ו-<span dir="ltr">`drop`</span> פועלים על ההוראות שלך, ועם <span dir="ltr">`--public`</span> על הציבוריות. אף אחת מהפקודות האלה לא מוחקת דבר מהדיסק.
 
 **לא מומלץ לערוך קובץ ביד.** כל הפקודות, וגם הדף, שומרים דרך פונקציה אחת שבודקת את כל הכללים בכל הקבצים יחד. קובץ שנערך בדרך אחרת לא מתקבל, ושום דבר לא נמדד, עד שמריצים:
 
@@ -155,13 +178,14 @@ diskwatch share ~/.my-tool/cache  # print an instruction of yours, for the publi
 | שמות שמופיעים בו | רק של כלים, אף פעם לא של אדם או פרויקט | כל שם |
 | איך הוא משתנה | <span dir="ltr">`git pull`</span>, או pull request שנעשה עם <span dir="ltr">`--public`</span> | הלשונית "ספר ההוראות" בדף, או הפקודות שלמעלה |
 
-שלך **מתווספות** לציבוריות, ולכן עדכונים ממשיכים להגיע. אם עדכון מוסיף הוראה לנתיב שכבר יש אצלך, שום דבר לא נמדד עד שמוציאים את שלך ב-<span dir="ltr">`diskwatch drop`</span>. בקובץ <span dir="ltr">`my-instructions.json`</span> שתי רשימות: <span dir="ltr">`instructions`</span>, בפורמט שלמעלה, ו-<span dir="ltr">`off`</span>, הנתיבים שלא נכנסים לקטלוג. ראה [דוגמה](../my-instructions.example.json).
+שלך **מתווספות** לציבוריות, ולכן עדכונים ממשיכים להגיע. אם עדכון מוסיף הוראה לנתיב שכבר יש אצלך, שום דבר לא נמדד עד שמוציאים את שלך ב-<span dir="ltr">`diskwatch drop`</span>. בקובץ <span dir="ltr">`my-instructions.json`</span> שתי רשימות: <span dir="ltr">`instructions`</span>, בפורמט שלמעלה, ו-<span dir="ltr">`off`</span>, הנתיבים שלא נכנסים לקטלוג. ראה [דוגמה](../my-instructions.example.json). השמות שבה הם מתוך <span dir="ltr">`my-areas.json`</span> ו-<span dir="ltr">`my-tools.json`</span>.
 
 ## הקבצים
 
 | קובץ | מה יש בו |
 |---|---|
 | <span dir="ltr">[`0-environments.json`](../instructions/0-environments.json)</span> | שלוש הסביבות, ואיפה מחפשים פרויקטים |
+| [<span dir="ltr">`0-areas.json`</span>](../instructions/0-areas.json), [<span dir="ltr">`0-tools.json`</span>](../instructions/0-tools.json) | הרשימות הסגורות של התחומים והכלים |
 | <span dir="ltr">[`0-if-deleted.json`](../instructions/0-if-deleted.json)</span> | מה יכול לקרות אחרי מחיקה |
 | <span dir="ltr">[`0-not-measured.json`](../instructions/0-not-measured.json)</span> | מה לא נמדד, כפי שהדף מציג |
 | <span dir="ltr">[`1-instructions.json`](../instructions/1-instructions.json)</span> | ההוראות הציבוריות, ותחת <span dir="ltr">`never`</span> מה שהוראה לא יכולה לציין |

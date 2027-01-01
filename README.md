@@ -84,6 +84,7 @@ To fit it to your computer:
 
 ```bash
 diskwatch find                       # a helper: large folders that have no instruction
+diskwatch areas --add "My tool"; diskwatch tools --add "My tool"    # a new name enters its list first
 diskwatch add ~/.my-tool/cache --area "My tool" --name Cache --tool "My tool" --if-deleted rebuilt --why "The tool fills it again"
 diskwatch off "Claude Code"          # leave an area, or one path, out of the catalog
 ```
@@ -119,7 +120,8 @@ shows its part of the catalog.
   measures on waking.
 
 **Instructions**, a tab on the page: add, edit or remove your own instructions, one form with the six fields, and turn items off or
-back on. Each change is checked by all the rules and saved at once. Nothing is deleted from the disk.
+back on. The areas and the tools are two closed
+lists, and are changed there too. Each change is checked by all the rules and saved at once. Nothing is deleted from the disk.
 
 The port can be changed only in the file, `~/.config/devrun/config.json`; see `config.example.json`.
 Run `diskwatch install` after changing it.

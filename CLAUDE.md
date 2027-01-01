@@ -6,6 +6,8 @@ seems to need one, say which principle it breaks and ask before writing it.
 
 - The instructions (`instructions/1-instructions.json`) say which items enter. The catalog is made from them by the script, on each
   computer: never write it. The format of both is in [docs/instructions.md](docs/instructions.md).
+- The areas and the tools are closed lists, `instructions/0-areas.json` and `0-tools.json`. A new name enters first, with
+  `diskwatch areas --add NAME --he NAME --public`, or `diskwatch tools`.
 - Add an instruction with `diskwatch add PATH --area … --name … --tool … --if-deleted … --why …`, take one out with `diskwatch drop PATH`,
   and `--public` for the public ones. `docs/rulebook.md` and its Hebrew version are written by it; commit them together. A public one also needs a
   row in `docs/sources.md` and its Hebrew version, with a source that anyone can check. After

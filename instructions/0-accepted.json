@@ -1,8 +1,10 @@
 {
+  "0-areas.json": "b267fc0b768a5edb8c13675904317b645659b8f7a134a64f3d429f9c851a9b63",
   "0-environments.json": "6d8ec4075542b762eb801a14816be1ba32867cd4b5ca89a427bc9accf691e15d",
   "0-if-deleted.json": "4e1f1d5f0010206a6aa2ad57ccb86096c50ac2ec92263dbc024d1ad9de757ea8",
   "0-not-measured.json": "bddb95b4b16281fc9b91348a5ca6cfaf22db34b55090a559c497d122ebe164dd",
-  "1-instructions.json": "94a378e195a630b33e134ba8b9cedbac77a093cc18aa66fcceff9bd1344484c2",
+  "0-tools.json": "80229fe43456770e1e64e98a4246061939ea82d0c1a33da3cef8c5b3d6e281e6",
+  "1-instructions.json": "e85c11c2ad74977ceca34314bd50aa80f9f80969907566c91ea975c058eaf283",
   "2-devrun.json": "130896f5a09298ea1e96fc9b60edc1f12a07cdc8289817825114d5fd97072972",
   "3-find.json": "a1227654172d50e625d56fcbb04371bb9eba93fde9dd7bddd22d33cb141eeae9"
 }

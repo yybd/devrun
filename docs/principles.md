@@ -38,7 +38,9 @@ does not fit them is not made. If a principle itself has to change, it is change
 9. **An area (תחום) is one tool or subject.** It is a name, not a folder, and it groups items. It has no size of its own.
 10. **The tool is who made the item.** Whoever writes the instruction sets it, like the name. When one exact tool cannot be known from
     the path, only what is certain is written ("Rust or Java"), or `unknown`. Nothing is guessed, and a measurement never changes it.
-11. **The same area and the same tool are written the same way** everywhere.
+11. **The areas and the tools are two closed lists, each in a file of its own.** An instruction names only what is in them, in English; the
+    Hebrew name is written once, in the list. A name that is not in the list is refused: it is added first, and then used. A name that is
+    in use is not taken out. `unknown` is always in the list of tools. What only one computer needs is in two lists of that computer.
 12. **A file or folder is declared in one place only**, in all the instructions together, yours included, also when the same path is
     written another way. An item is never inside another item.
 13. **Other lists point, and do not declare again.** What devrun may remove, and what you turned off, are paths of instructions.

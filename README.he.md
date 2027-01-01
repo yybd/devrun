@@ -85,6 +85,7 @@ cd devrun
 
 ```bash
 diskwatch find                       # a helper: large folders that have no instruction
+diskwatch areas --add "My tool"; diskwatch tools --add "My tool"    # a new name enters its list first
 diskwatch add ~/.my-tool/cache --area "My tool" --name Cache --tool "My tool" --if-deleted rebuilt --why "The tool fills it again"
 diskwatch off "Claude Code"          # leave an area, or one path, out of the catalog
 ```
@@ -113,7 +114,7 @@ diskwatch off "Claude Code"          # leave an area, or one path, out of the ca
 - **פרויקטים**: רשימת תיקיות הפרויקטים. רק הן נמדדות. מוסיפים אותן אחת אחת, או סורקים תיקיית אב, בודקים מה נמצא ושומרים. אם פרויקט עבר מקום, משנים כאן את הנתיב שלו. אפשר גם להגדיר תיקיות שלא ייכללו.
 - **מדידה יומית**: השעה, 03:30 אם לא משנים. אם המחשב ישן באותה שעה, המדידה תתבצע כשיתעורר.
 
-**ספר ההוראות**, לשונית בדף: מוסיפים, עורכים ומסירים הוראות שלך, בטופס אחד עם ששת השדות, ומכבים או מחזירים פריטים. כל שינוי נבדק לפי כל הכללים ונשמר מיד. שום דבר לא נמחק מהדיסק.
+**ספר ההוראות**, לשונית בדף: מוסיפים, עורכים ומסירים הוראות שלך, בטופס אחד עם ששת השדות, ומכבים או מחזירים פריטים. התחומים והכלים הם שתי רשימות סגורות, וגם אותן משנים שם. כל שינוי נבדק לפי כל הכללים ונשמר מיד. שום דבר לא נמחק מהדיסק.
 
 את הפורט אפשר לשנות רק בקובץ <span dir="ltr">`~/.config/devrun/config.json`</span>. דוגמה נמצאת ב-<span dir="ltr">`config.example.json`</span>. אחרי השינוי מריצים <span dir="ltr">`diskwatch install`</span>.
 

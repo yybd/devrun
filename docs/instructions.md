@@ -32,9 +32,9 @@ An instruction is one item. There is one format, and all six fields are needed:
 | Field | What it says |
 |---|---|
 | `path` | one exact path. It is also what the instruction is known by |
-| `area` | the tool or subject it belongs to, written the same in every instruction |
+| `area` | the tool or subject it belongs to: a name from [the list of areas](#the-two-closed-lists-areas-and-tools), in English |
 | `name` | what it is |
-| `tool` | who made it, written the same in every instruction. When the path does not tell: only what is certain, or `unknown` |
+| `tool` | who made it: a name from [the list of tools](#the-two-closed-lists-areas-and-tools), in English. When the path does not tell: only what is certain, or `unknown` |
 | `if_deleted` | what happens if you delete it: an `id` from `0-if-deleted.json`. Information only; no tool acts on it |
 | `why` | why it enters: why it may be deleted, or why it grows |
 
@@ -50,13 +50,33 @@ The values of `if_deleted`:
 
 And in general:
 
-- A text is plain, or given in English and Hebrew: `{"en": "…", "he": "…"}`.
+- `name` and `why` are plain text, or given in English and Hebrew: `{"en": "…", "he": "…"}`.
 - A path starts with `~/`, `/` or `{project}/`, without `*`. `{project}` is each
   [project folder](#the-project-folders) in your settings, and any folder inside it. `{uid}` is your
   user number, and `{user_cache}` the folder macOS gives each user for caches. There are no
   other variables and no conditions. Links are skipped.
 - `{project}` is projects; a path inside one of the `shared_folders` of `0-environments.json` is system; anything else is tools.
 - A mistake is shown on the page with the name of the file, and nothing is measured until it is fixed.
+
+## The two closed lists: areas and tools
+
+An instruction can name only an area and a tool that are in the lists. Each list is a file of its own, and its `values` are names: plain,
+or in English and Hebrew. The instruction writes the English one.
+
+| | Public | Yours |
+|---|---|---|
+| Areas | [`0-areas.json`](../instructions/0-areas.json) | `~/.config/devrun/my-areas.json` |
+| Tools | [`0-tools.json`](../instructions/0-tools.json) | `~/.config/devrun/my-tools.json` |
+
+```bash
+diskwatch areas                                # the whole list, and how many instructions use each name
+diskwatch areas --add Videos --he סרטונים      # put a name in your list; again with another --he changes the Hebrew
+diskwatch areas --drop Videos                  # take it out; refused while an instruction uses it
+diskwatch tools --add "My tool"                # the same, for the tools
+```
+
+With `--public` they change the public list. A public instruction can name only what is in the public lists; yours can use both. The same
+lists are in the Instructions tab on the page.
 
 ## The project folders
 
@@ -89,6 +109,7 @@ catalog the next time it is made. Its instruction stays, so if the item is made 
 ## Adding and taking out
 
 ```bash
+diskwatch areas --add "My tool"; diskwatch areas --add Videos; diskwatch tools --add "My tool"    # new names first
 diskwatch add ~/.my-tool/cache --area "My tool" --name Cache --tool "My tool" --if-deleted rebuilt --why "The tool fills it again"
 diskwatch add "{project}/renders" --area Videos --name Renders --tool unknown --if-deleted rebuilt --why "Rendered again from the project"
 diskwatch drop ~/.my-tool/cache   # take an instruction out
@@ -99,7 +120,7 @@ diskwatch on "Claude Code"        # put it back
 
 A name inside `{project}` catches every folder with that name, in all your projects. Choose one that only builds use.
 
-`add` refuses an instruction with a missing field and says which, a path that has an instruction already, one inside another, and what is
+`add` refuses an instruction with a missing field and says which, a name that is not in the lists, a path that has an instruction already, one inside another, and what is
 under `never`. Nothing is filled in for you. The **Instructions** tab on the page has the same six fields, for your own instructions,
 and the same checks. `add` and `drop` work on your instructions, and with `--public` on the public ones.
 None of these commands deletes anything from the disk.
@@ -152,13 +173,14 @@ It does not see a single large file, or a tool that keeps its files in another p
 
 Yours are **added to** the public ones, so updates keep arriving. When an update adds an instruction for a path that yours already has,
 nothing is measured until you take yours out with `diskwatch drop`. `my-instructions.json` has two lists: `instructions`, in the
-format above, and `off`, the paths left out of the catalog. See [the example](../my-instructions.example.json).
+format above, and `off`, the paths left out of the catalog. See [the example](../my-instructions.example.json); it uses names from `my-areas.json` and `my-tools.json`.
 
 ## The files
 
 | File | What is in it |
 |---|---|
 | [`0-environments.json`](../instructions/0-environments.json) | the three environments, and where projects are looked for |
+| [`0-areas.json`](../instructions/0-areas.json), [`0-tools.json`](../instructions/0-tools.json) | the closed lists of areas and of tools |
 | [`0-if-deleted.json`](../instructions/0-if-deleted.json) | what can happen after deleting |
 | [`0-not-measured.json`](../instructions/0-not-measured.json) | what is not measured, as the page shows it |
 | [`1-instructions.json`](../instructions/1-instructions.json) | the public instructions, and under `never` what no instruction may name |
