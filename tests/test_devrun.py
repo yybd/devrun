@@ -124,6 +124,20 @@ class T(unittest.TestCase):
         self.assertEqual(run["items"], [])
         self.assertEqual([Path(x["path"]).name for x in run["shared"]], ["ModuleCache.noindex"])
 
+    def test_runs_that_start_together_each_keep_their_record(self):
+        env = {**os.environ, "DEVRUN_HOME": str(self.home), "DEVRUN_WAIT": "1"}
+        all_ = [subprocess.Popen([sys.executable, self.tool, "run", "--", "sh", "-c", f"sleep 0.5; exit {n}"], cwd=self.repo,
+                                 env=env, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True) for n in range(8)]
+        for n, p in enumerate(all_):
+            err = p.communicate()[1]
+            self.assertEqual(p.returncode, n, err)
+        kept = list((self.home / "DevRuns/runs").iterdir())
+        runs = [json.loads(f.read_text()) for f in kept]
+        self.assertEqual(sorted(r["exit"] for r in runs), list(range(8)))
+        self.assertEqual(sorted(r["id"] for r in runs), sorted(f.stem for f in kept))
+        self.assertTrue(all(r["shared"] is not None for r in runs))
+        self.assertEqual(self.dr("list").returncode, 0)
+
     def test_missing_command(self):
         self.assertEqual(self.dr("run", "--", "no-such-cmd").returncode, 127)
 

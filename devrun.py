@@ -106,13 +106,29 @@ def item(path, kind):
     return {"path": str(path), "kind": kind, "bytes": size, "inode": st.st_ino}
 
 
-def save(run):
+def put(p, text, new=False):
+    """Write a whole file at once, while other runs may write too. new: False when a file of that name is already there."""
+    tmp = p.with_name(f"{p.name}.{os.getpid()}.tmp")
+    tmp.write_text(text)
+    try:
+        if new:
+            os.link(tmp, p)  # fails when the name is taken, unlike replace
+        else:
+            tmp.replace(p)
+    except FileExistsError:
+        return False
+    finally:
+        tmp.unlink(missing_ok=True)
+    return True
+
+
+def save(run, new=False):
+    """new: a first record, which takes the next free id when another run took this one."""
     STORE.mkdir(mode=0o700, parents=True, exist_ok=True)
     STORE.chmod(0o700)  # commands can hold secrets
     (STORE / "runs").mkdir(exist_ok=True)
-    p = STORE / "runs" / f"{run['id']}.json"
-    p.with_suffix(".tmp").write_text(json.dumps(run, ensure_ascii=False, indent=1))
-    p.with_suffix(".tmp").replace(p)
+    while not put(STORE / "runs" / f"{run['id']}.json", json.dumps(run, ensure_ascii=False, indent=1), new):
+        run["id"] += "x"
     ledger()
 
 
@@ -137,7 +153,7 @@ def ledger():
         gone = sum(x["bytes"] for x in r["items"] if x.get("removed"))
         rows.append(f"| `{r['id']}` | {Path(r['cwd']).name} | `{cmd}` | {human(left(r))} | "
                     f"{shared} | {human(gone) if gone else ''} |")
-    (STORE / "ledger.md").write_text("\n".join(rows) + "\n")
+    put(STORE / "ledger.md", "\n".join(rows) + "\n")
 
 
 def cmd_run(a):
@@ -176,13 +192,11 @@ def cmd_run(a):
     for x in removable:  # folders that were already there, and the ones to keep
         r = x["path"]
         reported += [diskwatch.full(r) / n for n in sorted(after[r]) if n in before[r] or kept(x, n)]
-    rid = time.strftime("%Y%m%d-%H%M%S", time.localtime(start))
-    while (STORE / "runs" / f"{rid}.json").exists():
-        rid += "x"
-    run = {"id": rid, "name": a.name, "command": cmd, "cwd": str(cwd), "exit": code,
+    run = {"id": time.strftime("%Y%m%d-%H%M%S", time.localtime(start)), "name": a.name, "command": cmd, "cwd": str(cwd), "exit": code,
            "start": start, "end": end, "free_change": shutil.disk_usage(HOME).free - free,
            "items": items, "other": other, "shared": None}
-    save(run)
+    save(run, new=True)
+    rid = run["id"]
     print(f"\ndevrun {rid}: exit {code}, removable {human(left(run))}. Details: devrun show {rid}",
           file=sys.stderr)
     if os.environ.get("DEVRUN_WAIT"):
