@@ -75,12 +75,6 @@ What was created inside your projects folders: build folders, at any depth. Not 
 | `{project}/__pycache__` | Compiled Python | Python | Rebuilt | Made again the next time the code runs |
 | `{project}/venv` | Virtual environment with its packages | Python | Downloaded again | Created again, and its packages install from the project's list |
 
-### Release versions
-
-| If this exists | Name | Tool | If deleted | Why it enters |
-| --- | --- | --- | --- | --- |
-| `{project}/release` | Versions prepared for release | Not known | Not known | Old versions pile up. It may hold versions you published |
-
 ### Rust and Java builds
 
 | If this exists | Name | Tool | If deleted | Why it enters |
@@ -143,36 +137,19 @@ What each tool keeps in a folder of its own, and can be deleted. The programs th
 | If this exists | Name | Tool | If deleted | Why it enters |
 | --- | --- | --- | --- | --- |
 | `~/Library/Application Support/Antigravity/Cache` | Cache | Antigravity | Rebuilt | The app fills it again while it runs |
-| `~/Library/Application Support/Antigravity/CachedConfigurations` | Configurations cache | Antigravity | Rebuilt | The app fills it again while it runs |
-| `~/Library/Application Support/Antigravity/CachedData` | Editor code | Antigravity | Rebuilt | The app fills it again while it runs |
-| `~/Library/Application Support/Antigravity/CachedExtensionVSIXs` | Downloaded extensions | Antigravity | Downloaded again | Installers of extensions that are installed already |
-| `~/Library/Application Support/Antigravity/CachedProfilesData` | Profiles cache | Antigravity | Rebuilt | The app fills it again while it runs |
 | `~/Library/Application Support/Antigravity/Code Cache` | Code cache | Antigravity | Rebuilt | The app fills it again while it runs |
-| `~/Library/Application Support/Antigravity/logs` | Logs | Antigravity | Lost | Records of past work, not needed |
-
-### Antigravity backup
-
-| If this exists | Name | Tool | If deleted | Why it enters |
-| --- | --- | --- | --- | --- |
-| `~/.gemini/antigravity-backup/brain` | Work files | Antigravity | Lost | Files made in old conversations pile up |
-| `~/.gemini/antigravity-backup/browser_recordings` | Browser recordings | Antigravity | Lost | Recordings of the browser in old conversations pile up |
-| `~/.gemini/antigravity-backup/conversations` | Conversations | Antigravity | Lost | Grows with every conversation, and the tool works without the old ones |
 
 ### Antigravity CLI conversations
 
 | If this exists | Name | Tool | If deleted | Why it enters |
 | --- | --- | --- | --- | --- |
 | `~/.gemini/antigravity-cli/brain` | Work files | Antigravity CLI | Lost | Files made in old conversations pile up |
-| `~/.gemini/antigravity-cli/browser_recordings` | Browser recordings | Antigravity CLI | Lost | Recordings of the browser in old conversations pile up |
-| `~/.gemini/antigravity-cli/conversations` | Conversations | Antigravity CLI | Lost | Grows with every conversation, and the tool works without the old ones |
 
 ### Antigravity conversations
 
 | If this exists | Name | Tool | If deleted | Why it enters |
 | --- | --- | --- | --- | --- |
 | `~/.gemini/antigravity/brain` | Work files | Antigravity | Lost | Files made in old conversations pile up |
-| `~/.gemini/antigravity/browser_recordings` | Browser recordings | Antigravity | Lost | Recordings of the browser in old conversations pile up |
-| `~/.gemini/antigravity/conversations` | Conversations | Antigravity | Lost | Grows with every conversation, and the tool works without the old ones |
 
 ### Antigravity IDE
 
@@ -185,14 +162,6 @@ What each tool keeps in a folder of its own, and can be deleted. The programs th
 | `~/Library/Application Support/Antigravity IDE/CachedProfilesData` | Profiles cache | Antigravity IDE | Rebuilt | The app fills it again while it runs |
 | `~/Library/Application Support/Antigravity IDE/Code Cache` | Code cache | Antigravity IDE | Rebuilt | The app fills it again while it runs |
 | `~/Library/Application Support/Antigravity IDE/logs` | Logs | Antigravity IDE | Lost | Records of past work, not needed |
-
-### Antigravity IDE conversations
-
-| If this exists | Name | Tool | If deleted | Why it enters |
-| --- | --- | --- | --- | --- |
-| `~/.gemini/antigravity-ide/brain` | Work files | Antigravity IDE | Lost | Files made in old conversations pile up |
-| `~/.gemini/antigravity-ide/browser_recordings` | Browser recordings | Antigravity IDE | Lost | Recordings of the browser in old conversations pile up |
-| `~/.gemini/antigravity-ide/conversations` | Conversations | Antigravity IDE | Lost | Grows with every conversation, and the tool works without the old ones |
 
 ### Bun
 
@@ -213,27 +182,24 @@ What each tool keeps in a folder of its own, and can be deleted. The programs th
 | --- | --- | --- | --- | --- |
 | `~/.claude/debug` | Debug logs | Claude Code | Lost | Records of past sessions, not needed for work |
 | `~/.claude/file-history` | File history | Claude Code | Lost | Copies of files before they were edited, kept to undo old changes |
-| `~/.claude/projects` | Conversations | Claude Code | Lost | Grows with every conversation, and the tool works without the old ones |
+| `~/.claude/projects` | Conversations | Claude Code | Lost | Grows with every conversation. Claude's memory of each project is here too |
 
 ### Claude desktop app
 
 | If this exists | Name | Tool | If deleted | Why it enters |
 | --- | --- | --- | --- | --- |
-| `~/Library/Application Support/Claude/Cache` | Cache | Claude desktop app | Rebuilt | The app fills it again while it runs |
-| `~/Library/Application Support/Claude/Cache.noindex` | Cache without indexing | Claude desktop app | Rebuilt | The app fills it again while it runs |
 | `~/Library/Application Support/Claude/claude-code-sessions` | Session records | Claude desktop app | Lost | Records of old sessions pile up |
 | `~/Library/Application Support/Claude/Code Cache` | Code cache | Claude desktop app | Rebuilt | The app fills it again while it runs |
-| `~/Library/Application Support/Claude/local-agent-mode-sessions` | Cowork sessions | Claude desktop app | Lost | Old sessions pile up |
+| `~/Library/Application Support/Claude/local-agent-mode-sessions` | Cowork sessions | Claude desktop app | Lost | Old sessions pile up. Claude's memory, and skills and plugins you added, are here too |
 | `~/Library/Application Support/Claude/scratch-workspaces` | Sessions without a folder | Claude desktop app | Lost | Files made in sessions without a project folder pile up here |
 | `~/Library/Application Support/Claude/simulator-builds` | Simulator builds | Claude desktop app | Not known | Apps built for the iOS Simulator. Look inside first |
-| `~/Library/Application Support/Claude/vm_bundles` | Virtual machine | Claude desktop app | Downloaded again | The machine Cowork runs in. It downloads again when needed |
+| `~/Library/Application Support/Claude/vm_bundles` | Virtual machine | Claude desktop app | Partly lost | The machine Cowork runs in. It downloads again, but the home folders of tasks inside it do not |
 
 ### Codex
 
 | If this exists | Name | Tool | If deleted | Why it enters |
 | --- | --- | --- | --- | --- |
 | `~/.codex/.tmp` | Temporary files | Codex | Rebuilt | Temporary files of the tool |
-| `~/.codex/cache` | Cache | Codex | Rebuilt | The tool fills it again |
 | `~/.codex/sessions` | Conversations | Codex | Lost | Grows with every conversation, and the tool works without the old ones |
 
 ### Codex app
@@ -242,25 +208,12 @@ What each tool keeps in a folder of its own, and can be deleted. The programs th
 | --- | --- | --- | --- | --- |
 | `~/Library/Application Support/Codex/Cache` | Cache | Codex app | Rebuilt | The app fills it again while it runs |
 | `~/Library/Application Support/Codex/Code Cache` | Code cache | Codex app | Rebuilt | The app fills it again while it runs |
-| `~/Library/Application Support/Codex/logs` | Logs | Codex app | Lost | Records of past work, not needed |
 
 ### Colima
 
 | If this exists | Name | Tool | If deleted | Why it enters |
 | --- | --- | --- | --- | --- |
 | `~/.colima/_lima` | Virtual machines | Colima | Lost | The disks of the machines, with images and containers that pile up |
-
-### Cursor
-
-| If this exists | Name | Tool | If deleted | Why it enters |
-| --- | --- | --- | --- | --- |
-| `~/Library/Application Support/Cursor/Cache` | Cache | Cursor | Rebuilt | The app fills it again while it runs |
-| `~/Library/Application Support/Cursor/CachedConfigurations` | Configurations cache | Cursor | Rebuilt | The app fills it again while it runs |
-| `~/Library/Application Support/Cursor/CachedData` | Editor code | Cursor | Rebuilt | The app fills it again while it runs |
-| `~/Library/Application Support/Cursor/CachedExtensionVSIXs` | Downloaded extensions | Cursor | Downloaded again | Installers of extensions that are installed already |
-| `~/Library/Application Support/Cursor/CachedProfilesData` | Profiles cache | Cursor | Rebuilt | The app fills it again while it runs |
-| `~/Library/Application Support/Cursor/Code Cache` | Code cache | Cursor | Rebuilt | The app fills it again while it runs |
-| `~/Library/Application Support/Cursor/logs` | Logs | Cursor | Lost | Records of past work, not needed |
 
 ### Dart analysis
 
@@ -341,7 +294,6 @@ What each tool keeps in a folder of its own, and can be deleted. The programs th
 | --- | --- | --- | --- | --- |
 | `~/Library/Application Support/ai.opencode.desktop/Cache` | Cache | OpenCode app | Rebuilt | The app fills it again while it runs |
 | `~/Library/Application Support/ai.opencode.desktop/Code Cache` | Code cache | OpenCode app | Rebuilt | The app fills it again while it runs |
-| `~/Library/Application Support/ai.opencode.desktop/logs` | Logs | OpenCode app | Lost | Records of past work, not needed |
 
 ### pkg
 
@@ -412,8 +364,8 @@ What each tool keeps in a folder of its own, and can be deleted. The programs th
 | `~/Library/Developer/Xcode/DocumentationIndex` | Documentation index | Xcode | Rebuilt | Made again from the documentation |
 | `~/Library/Developer/Xcode/iOS DeviceSupport` | Device support, iOS | Xcode | Rebuilt | Made for each system version of a connected device, and old ones stay |
 | `~/Library/Developer/Xcode/tvOS DeviceSupport` | Device support, tvOS | Xcode | Rebuilt | Made for each system version of a connected device, and old ones stay |
-| `~/Library/Developer/Xcode/visionOS DeviceSupport` | Device support, visionOS | Xcode | Rebuilt | Made for each system version of a connected device, and old ones stay |
 | `~/Library/Developer/Xcode/watchOS DeviceSupport` | Device support, watchOS | Xcode | Rebuilt | Made for each system version of a connected device, and old ones stay |
+| `~/Library/Developer/Xcode/XROS DeviceSupport` | Device support, visionOS | Xcode | Rebuilt | Made for each system version of a connected device, and old ones stay |
 
 ### Xcode tests and downloads
 
@@ -436,8 +388,7 @@ What the work left in the folders all apps share: caches, logs and temporary fil
 
 | If this exists | Name | Tool | If deleted | Why it enters |
 | --- | --- | --- | --- | --- |
-| `~/Library/Caches/antigravity-updater` | Downloaded updates | Antigravity | Downloaded again | Updates that were downloaded, and stay after they are installed |
-| `~/Library/Caches/com.google.antigravity` | Cache | Antigravity | Rebuilt | The app fills it again while it runs |
+| `~/Library/Caches/com.google.antigravity` | Cache and downloaded updates | Antigravity | Downloaded again | Updates that were downloaded stay here after they are installed |
 
 ### cargo-xwin
 
@@ -467,7 +418,7 @@ What the work left in the folders all apps share: caches, logs and temporary fil
 
 | If this exists | Name | Tool | If deleted | Why it enters |
 | --- | --- | --- | --- | --- |
-| `/private/tmp/claude-{uid}` | Temporary files of sessions | Claude Code | Lost | What sessions leave behind, builds included, until the next restart |
+| `/private/tmp/claude-{uid}` | Temporary files of sessions | Claude Code | Lost | What sessions leave behind, builds included |
 
 ### Claude desktop app
 
@@ -505,6 +456,7 @@ What the work left in the folders all apps share: caches, logs and temporary fil
 | If this exists | Name | Tool | If deleted | Why it enters |
 | --- | --- | --- | --- | --- |
 | `~/Library/Caches/Codex` | Cache | Codex app | Rebuilt | The app fills it again while it runs |
+| `~/Library/Logs/com.openai.codex` | Logs | Codex app | Lost | Records of past work, not needed |
 
 ### Colima
 
@@ -547,7 +499,7 @@ What the work left in the folders all apps share: caches, logs and temporary fil
 | If this exists | Name | Tool | If deleted | Why it enters |
 | --- | --- | --- | --- | --- |
 | `~/.cache/huggingface/hub` | Models | Hugging Face | Downloaded again | Each model can be downloaded again |
-| `~/.cache/huggingface/xet` | Download cache | Hugging Face | Downloaded again | Parts of files kept to make downloads faster |
+| `~/.cache/huggingface/xet` | Download cache | Hugging Face | Rebuilt | Kept to make uploads and downloads faster |
 
 ### Lima
 
@@ -571,7 +523,6 @@ What the work left in the folders all apps share: caches, logs and temporary fil
 
 | If this exists | Name | Tool | If deleted | Why it enters |
 | --- | --- | --- | --- | --- |
-| `~/Library/Caches/@opencode-aidesktop-updater` | Downloaded updates, older app | OpenCode app | Downloaded again | Updates that were downloaded, and stay after they are installed |
 | `~/Library/Caches/@opencodedesktop-updater` | Downloaded updates | OpenCode app | Downloaded again | Updates that were downloaded, and stay after they are installed |
 
 ### pip

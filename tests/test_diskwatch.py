@@ -248,6 +248,15 @@ class T(unittest.TestCase):
         self.assertRegex(out, r"0\.0 GB .*ios")  # without the build folder in it
         self.assertFalse(self.mine.exists())
 
+    def test_every_public_instruction_has_a_source(self):
+        """And nothing stays in the sources after its instruction was taken out."""
+        import diskwatch as d
+        book = sorted(x["path"] for x in d.read_list("book")["instructions"])
+        for f in ("sources.md", "sources.he.md"):
+            rows = [x.split(" | ") for x in (ROOT / "docs" / f).read_text().splitlines() if x.startswith("| ") and "`" in x]
+            self.assertEqual(sorted(p for r in rows for p in re.findall("`([^`]+)`", r[0])), book, f)
+            self.assertTrue(all(re.search(r"\]\(https://|: .*`", r[1]) for r in rows), f)
+
     def test_an_item_is_never_inside_another(self):
         import diskwatch as d
         rows = [x["path"] for x in d.lists(mine())["rows"]]

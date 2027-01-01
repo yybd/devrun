@@ -3,6 +3,7 @@
 # The instructions and the catalog
 
 - **The instructions** say which items may enter the catalog, and every field of them. To read them all: **[the rulebook](rulebook.md)**.
+  Where each public one was verified: **[the sources](sources.md)**.
 - **The catalog** is what of them is on this computer. A script makes it, and nobody writes it.
 
 The binding rules, and what may be declared at all: **[the principles](principles.md)**.
@@ -125,7 +126,7 @@ It does not see a single large file, or a tool that keeps its files in another p
 | | Public | Yours |
 |---|---|---|
 | Where | `instructions/1-instructions.json`, in the project | `~/.config/devrun/my-instructions.json`, on your computer only |
-| What belongs there | a tool others have too, that writes to the same path on every Mac | your apps, outputs of one project, a folder that exists only here |
+| What belongs there | a tool others have too, that writes to the same path on every Mac, with [a source](sources.md) that says so | your apps, outputs of one project, a folder that exists only here |
 | Names in it | of tools only, never of a person or a project | anything |
 | How it changes | `git pull`, or a pull request made with `--public` | Settings on the page, or the commands above |
 

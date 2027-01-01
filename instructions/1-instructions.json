@@ -16,7 +16,7 @@
       "name": {"en": "Temporary files of sessions", "he": "קבצים זמניים של שיחות"},
       "tool": "Claude Code",
       "if_deleted": "lost",
-      "why": {"en": "What sessions leave behind, builds included, until the next restart", "he": "מה ששיחות משאירות אחריהן, גם תוצרי בנייה, עד ההפעלה מחדש הבאה"}
+      "why": {"en": "What sessions leave behind, builds included", "he": "מה ששיחות משאירות אחריהן, כולל בניות"}
     },
     {
       "path": "/System/Library/AssetsV2/com_apple_MobileAsset_appleTVOSSimulatorRuntime",
@@ -187,14 +187,6 @@
       "why": {"en": "Installed again from the Podfile", "he": "מותקן מחדש לפי Podfile"}
     },
     {
-      "path": "{project}/release",
-      "area": {"en": "Release versions", "he": "גרסאות להפצה"},
-      "name": {"en": "Versions prepared for release", "he": "גרסאות שהוכנו להפצה"},
-      "tool": "unknown",
-      "if_deleted": "unknown",
-      "why": {"en": "Old versions pile up. It may hold versions you published", "he": "גרסאות ישנות מצטברות. אולי יש כאן גרסאות שפרסמת"}
-    },
-    {
       "path": "{project}/target",
       "area": {"en": "Rust and Java builds", "he": "בניות Rust ו-Java"},
       "name": {"en": "Compiled code", "he": "קוד מהודר"},
@@ -271,8 +263,8 @@
       "area": "Hugging Face",
       "name": {"en": "Download cache", "he": "מטמון הורדות"},
       "tool": "Hugging Face",
-      "if_deleted": "downloaded",
-      "why": {"en": "Parts of files kept to make downloads faster", "he": "חלקים של קבצים שנשמרים כדי להאיץ הורדות"}
+      "if_deleted": "rebuilt",
+      "why": {"en": "Kept to make uploads and downloads faster", "he": "נשמר כדי לזרז העלאות והורדות"}
     },
     {
       "path": "~/.cache/node/corepack",
@@ -360,7 +352,7 @@
       "name": {"en": "Conversations", "he": "שיחות"},
       "tool": "Claude Code",
       "if_deleted": "lost",
-      "why": {"en": "Grows with every conversation, and the tool works without the old ones", "he": "גדל בכל שיחה, והכלי עובד גם בלי הישנות"}
+      "why": {"en": "Grows with every conversation. Claude's memory of each project is here too", "he": "גדל עם כל שיחה. גם הזיכרון של Claude על כל פרויקט נמצא כאן"}
     },
     {
       "path": "~/.codex/.tmp",
@@ -369,14 +361,6 @@
       "tool": "Codex",
       "if_deleted": "rebuilt",
       "why": {"en": "Temporary files of the tool", "he": "קבצים זמניים של הכלי"}
-    },
-    {
-      "path": "~/.codex/cache",
-      "area": "Codex",
-      "name": {"en": "Cache", "he": "מטמון"},
-      "tool": "Codex",
-      "if_deleted": "rebuilt",
-      "why": {"en": "The tool fills it again", "he": "הכלי ממלא אותו שוב"}
     },
     {
       "path": "~/.codex/sessions",
@@ -427,30 +411,6 @@
       "why": {"en": "A list that downloads again when needed", "he": "רשימה שיורדת שוב כשצריך"}
     },
     {
-      "path": "~/.gemini/antigravity-backup/brain",
-      "area": {"en": "Antigravity backup", "he": "הגיבוי של Antigravity"},
-      "name": {"en": "Work files", "he": "קובצי עבודה"},
-      "tool": "Antigravity",
-      "if_deleted": "lost",
-      "why": {"en": "Files made in old conversations pile up", "he": "קבצים שנוצרו בשיחות ישנות מצטברים"}
-    },
-    {
-      "path": "~/.gemini/antigravity-backup/browser_recordings",
-      "area": {"en": "Antigravity backup", "he": "הגיבוי של Antigravity"},
-      "name": {"en": "Browser recordings", "he": "הקלטות דפדפן"},
-      "tool": "Antigravity",
-      "if_deleted": "lost",
-      "why": {"en": "Recordings of the browser in old conversations pile up", "he": "הקלטות של הדפדפן משיחות ישנות מצטברות"}
-    },
-    {
-      "path": "~/.gemini/antigravity-backup/conversations",
-      "area": {"en": "Antigravity backup", "he": "הגיבוי של Antigravity"},
-      "name": {"en": "Conversations", "he": "שיחות"},
-      "tool": "Antigravity",
-      "if_deleted": "lost",
-      "why": {"en": "Grows with every conversation, and the tool works without the old ones", "he": "גדל בכל שיחה, והכלי עובד גם בלי הישנות"}
-    },
-    {
       "path": "~/.gemini/antigravity-cli/brain",
       "area": {"en": "Antigravity CLI conversations", "he": "שיחות של Antigravity CLI"},
       "name": {"en": "Work files", "he": "קובצי עבודה"},
@@ -459,68 +419,12 @@
       "why": {"en": "Files made in old conversations pile up", "he": "קבצים שנוצרו בשיחות ישנות מצטברים"}
     },
     {
-      "path": "~/.gemini/antigravity-cli/browser_recordings",
-      "area": {"en": "Antigravity CLI conversations", "he": "שיחות של Antigravity CLI"},
-      "name": {"en": "Browser recordings", "he": "הקלטות דפדפן"},
-      "tool": "Antigravity CLI",
-      "if_deleted": "lost",
-      "why": {"en": "Recordings of the browser in old conversations pile up", "he": "הקלטות של הדפדפן משיחות ישנות מצטברות"}
-    },
-    {
-      "path": "~/.gemini/antigravity-cli/conversations",
-      "area": {"en": "Antigravity CLI conversations", "he": "שיחות של Antigravity CLI"},
-      "name": {"en": "Conversations", "he": "שיחות"},
-      "tool": "Antigravity CLI",
-      "if_deleted": "lost",
-      "why": {"en": "Grows with every conversation, and the tool works without the old ones", "he": "גדל בכל שיחה, והכלי עובד גם בלי הישנות"}
-    },
-    {
-      "path": "~/.gemini/antigravity-ide/brain",
-      "area": {"en": "Antigravity IDE conversations", "he": "שיחות של Antigravity IDE"},
-      "name": {"en": "Work files", "he": "קובצי עבודה"},
-      "tool": "Antigravity IDE",
-      "if_deleted": "lost",
-      "why": {"en": "Files made in old conversations pile up", "he": "קבצים שנוצרו בשיחות ישנות מצטברים"}
-    },
-    {
-      "path": "~/.gemini/antigravity-ide/browser_recordings",
-      "area": {"en": "Antigravity IDE conversations", "he": "שיחות של Antigravity IDE"},
-      "name": {"en": "Browser recordings", "he": "הקלטות דפדפן"},
-      "tool": "Antigravity IDE",
-      "if_deleted": "lost",
-      "why": {"en": "Recordings of the browser in old conversations pile up", "he": "הקלטות של הדפדפן משיחות ישנות מצטברות"}
-    },
-    {
-      "path": "~/.gemini/antigravity-ide/conversations",
-      "area": {"en": "Antigravity IDE conversations", "he": "שיחות של Antigravity IDE"},
-      "name": {"en": "Conversations", "he": "שיחות"},
-      "tool": "Antigravity IDE",
-      "if_deleted": "lost",
-      "why": {"en": "Grows with every conversation, and the tool works without the old ones", "he": "גדל בכל שיחה, והכלי עובד גם בלי הישנות"}
-    },
-    {
       "path": "~/.gemini/antigravity/brain",
       "area": {"en": "Antigravity conversations", "he": "שיחות של Antigravity"},
       "name": {"en": "Work files", "he": "קובצי עבודה"},
       "tool": "Antigravity",
       "if_deleted": "lost",
       "why": {"en": "Files made in old conversations pile up", "he": "קבצים שנוצרו בשיחות ישנות מצטברים"}
-    },
-    {
-      "path": "~/.gemini/antigravity/browser_recordings",
-      "area": {"en": "Antigravity conversations", "he": "שיחות של Antigravity"},
-      "name": {"en": "Browser recordings", "he": "הקלטות דפדפן"},
-      "tool": "Antigravity",
-      "if_deleted": "lost",
-      "why": {"en": "Recordings of the browser in old conversations pile up", "he": "הקלטות של הדפדפן משיחות ישנות מצטברות"}
-    },
-    {
-      "path": "~/.gemini/antigravity/conversations",
-      "area": {"en": "Antigravity conversations", "he": "שיחות של Antigravity"},
-      "name": {"en": "Conversations", "he": "שיחות"},
-      "tool": "Antigravity",
-      "if_deleted": "lost",
-      "why": {"en": "Grows with every conversation, and the tool works without the old ones", "he": "גדל בכל שיחה, והכלי עובד גם בלי הישנות"}
     },
     {
       "path": "~/.gemini/tmp",
@@ -731,14 +635,6 @@
       "why": {"en": "The app fills it again while it runs", "he": "האפליקציה ממלאת אותו שוב תוך כדי עבודה"}
     },
     {
-      "path": "~/Library/Application Support/ai.opencode.desktop/logs",
-      "area": {"en": "OpenCode app", "he": "אפליקציית OpenCode"},
-      "name": {"en": "Logs", "he": "יומנים"},
-      "tool": {"en": "OpenCode app", "he": "אפליקציית OpenCode"},
-      "if_deleted": "lost",
-      "why": {"en": "Records of past work, not needed", "he": "רישום של עבודה קודמת, לא נדרש"}
-    },
-    {
       "path": "~/Library/Application Support/Antigravity IDE/Cache",
       "area": "Antigravity IDE",
       "name": {"en": "Cache", "he": "מטמון"},
@@ -803,66 +699,10 @@
       "why": {"en": "The app fills it again while it runs", "he": "האפליקציה ממלאת אותו שוב תוך כדי עבודה"}
     },
     {
-      "path": "~/Library/Application Support/Antigravity/CachedConfigurations",
-      "area": "Antigravity",
-      "name": {"en": "Configurations cache", "he": "מטמון תצורות"},
-      "tool": "Antigravity",
-      "if_deleted": "rebuilt",
-      "why": {"en": "The app fills it again while it runs", "he": "האפליקציה ממלאת אותו שוב תוך כדי עבודה"}
-    },
-    {
-      "path": "~/Library/Application Support/Antigravity/CachedData",
-      "area": "Antigravity",
-      "name": {"en": "Editor code", "he": "קוד העורך"},
-      "tool": "Antigravity",
-      "if_deleted": "rebuilt",
-      "why": {"en": "The app fills it again while it runs", "he": "האפליקציה ממלאת אותו שוב תוך כדי עבודה"}
-    },
-    {
-      "path": "~/Library/Application Support/Antigravity/CachedExtensionVSIXs",
-      "area": "Antigravity",
-      "name": {"en": "Downloaded extensions", "he": "הרחבות שהורדו"},
-      "tool": "Antigravity",
-      "if_deleted": "downloaded",
-      "why": {"en": "Installers of extensions that are installed already", "he": "קובצי התקנה של הרחבות שכבר מותקנות"}
-    },
-    {
-      "path": "~/Library/Application Support/Antigravity/CachedProfilesData",
-      "area": "Antigravity",
-      "name": {"en": "Profiles cache", "he": "מטמון פרופילים"},
-      "tool": "Antigravity",
-      "if_deleted": "rebuilt",
-      "why": {"en": "The app fills it again while it runs", "he": "האפליקציה ממלאת אותו שוב תוך כדי עבודה"}
-    },
-    {
       "path": "~/Library/Application Support/Antigravity/Code Cache",
       "area": "Antigravity",
       "name": {"en": "Code cache", "he": "מטמון קוד"},
       "tool": "Antigravity",
-      "if_deleted": "rebuilt",
-      "why": {"en": "The app fills it again while it runs", "he": "האפליקציה ממלאת אותו שוב תוך כדי עבודה"}
-    },
-    {
-      "path": "~/Library/Application Support/Antigravity/logs",
-      "area": "Antigravity",
-      "name": {"en": "Logs", "he": "יומנים"},
-      "tool": "Antigravity",
-      "if_deleted": "lost",
-      "why": {"en": "Records of past work, not needed", "he": "רישום של עבודה קודמת, לא נדרש"}
-    },
-    {
-      "path": "~/Library/Application Support/Claude/Cache",
-      "area": {"en": "Claude desktop app", "he": "אפליקציית Claude"},
-      "name": {"en": "Cache", "he": "מטמון"},
-      "tool": {"en": "Claude desktop app", "he": "אפליקציית Claude"},
-      "if_deleted": "rebuilt",
-      "why": {"en": "The app fills it again while it runs", "he": "האפליקציה ממלאת אותו שוב תוך כדי עבודה"}
-    },
-    {
-      "path": "~/Library/Application Support/Claude/Cache.noindex",
-      "area": {"en": "Claude desktop app", "he": "אפליקציית Claude"},
-      "name": {"en": "Cache without indexing", "he": "מטמון ללא אינדוקס"},
-      "tool": {"en": "Claude desktop app", "he": "אפליקציית Claude"},
       "if_deleted": "rebuilt",
       "why": {"en": "The app fills it again while it runs", "he": "האפליקציה ממלאת אותו שוב תוך כדי עבודה"}
     },
@@ -888,7 +728,7 @@
       "name": {"en": "Cowork sessions", "he": "שיחות Cowork"},
       "tool": {"en": "Claude desktop app", "he": "אפליקציית Claude"},
       "if_deleted": "lost",
-      "why": {"en": "Old sessions pile up", "he": "שיחות ישנות מצטברות"}
+      "why": {"en": "Old sessions pile up. Claude's memory, and skills and plugins you added, are here too", "he": "שיחות ישנות מצטברות. גם הזיכרון של Claude, ו-skills ותוספים שהוספת, נמצאים כאן"}
     },
     {
       "path": "~/Library/Application Support/Claude/scratch-workspaces",
@@ -911,8 +751,8 @@
       "area": {"en": "Claude desktop app", "he": "אפליקציית Claude"},
       "name": {"en": "Virtual machine", "he": "מכונה וירטואלית"},
       "tool": {"en": "Claude desktop app", "he": "אפליקציית Claude"},
-      "if_deleted": "downloaded",
-      "why": {"en": "The machine Cowork runs in. It downloads again when needed", "he": "המכונה ש-Cowork רץ בה. יורדת שוב כשצריך"}
+      "if_deleted": "partly",
+      "why": {"en": "The machine Cowork runs in. It downloads again, but the home folders of tasks inside it do not", "he": "המכונה ש-Cowork רץ בה. היא יורדת שוב, אבל תיקיות הבית של המשימות שבתוכה לא"}
     },
     {
       "path": "~/Library/Application Support/Code/Cache",
@@ -987,70 +827,6 @@
       "why": {"en": "The app fills it again while it runs", "he": "האפליקציה ממלאת אותו שוב תוך כדי עבודה"}
     },
     {
-      "path": "~/Library/Application Support/Codex/logs",
-      "area": {"en": "Codex app", "he": "אפליקציית Codex"},
-      "name": {"en": "Logs", "he": "יומנים"},
-      "tool": {"en": "Codex app", "he": "אפליקציית Codex"},
-      "if_deleted": "lost",
-      "why": {"en": "Records of past work, not needed", "he": "רישום של עבודה קודמת, לא נדרש"}
-    },
-    {
-      "path": "~/Library/Application Support/Cursor/Cache",
-      "area": "Cursor",
-      "name": {"en": "Cache", "he": "מטמון"},
-      "tool": "Cursor",
-      "if_deleted": "rebuilt",
-      "why": {"en": "The app fills it again while it runs", "he": "האפליקציה ממלאת אותו שוב תוך כדי עבודה"}
-    },
-    {
-      "path": "~/Library/Application Support/Cursor/CachedConfigurations",
-      "area": "Cursor",
-      "name": {"en": "Configurations cache", "he": "מטמון תצורות"},
-      "tool": "Cursor",
-      "if_deleted": "rebuilt",
-      "why": {"en": "The app fills it again while it runs", "he": "האפליקציה ממלאת אותו שוב תוך כדי עבודה"}
-    },
-    {
-      "path": "~/Library/Application Support/Cursor/CachedData",
-      "area": "Cursor",
-      "name": {"en": "Editor code", "he": "קוד העורך"},
-      "tool": "Cursor",
-      "if_deleted": "rebuilt",
-      "why": {"en": "The app fills it again while it runs", "he": "האפליקציה ממלאת אותו שוב תוך כדי עבודה"}
-    },
-    {
-      "path": "~/Library/Application Support/Cursor/CachedExtensionVSIXs",
-      "area": "Cursor",
-      "name": {"en": "Downloaded extensions", "he": "הרחבות שהורדו"},
-      "tool": "Cursor",
-      "if_deleted": "downloaded",
-      "why": {"en": "Installers of extensions that are installed already", "he": "קובצי התקנה של הרחבות שכבר מותקנות"}
-    },
-    {
-      "path": "~/Library/Application Support/Cursor/CachedProfilesData",
-      "area": "Cursor",
-      "name": {"en": "Profiles cache", "he": "מטמון פרופילים"},
-      "tool": "Cursor",
-      "if_deleted": "rebuilt",
-      "why": {"en": "The app fills it again while it runs", "he": "האפליקציה ממלאת אותו שוב תוך כדי עבודה"}
-    },
-    {
-      "path": "~/Library/Application Support/Cursor/Code Cache",
-      "area": "Cursor",
-      "name": {"en": "Code cache", "he": "מטמון קוד"},
-      "tool": "Cursor",
-      "if_deleted": "rebuilt",
-      "why": {"en": "The app fills it again while it runs", "he": "האפליקציה ממלאת אותו שוב תוך כדי עבודה"}
-    },
-    {
-      "path": "~/Library/Application Support/Cursor/logs",
-      "area": "Cursor",
-      "name": {"en": "Logs", "he": "יומנים"},
-      "tool": "Cursor",
-      "if_deleted": "lost",
-      "why": {"en": "Records of past work, not needed", "he": "רישום של עבודה קודמת, לא נדרש"}
-    },
-    {
       "path": "~/Library/Caches/.wrangler",
       "area": "Cloudflare Wrangler",
       "name": {"en": "Downloaded browser", "he": "דפדפן שהורד"},
@@ -1059,26 +835,10 @@
       "why": {"en": "Downloads again when needed", "he": "יורד שוב כשצריך"}
     },
     {
-      "path": "~/Library/Caches/@opencode-aidesktop-updater",
-      "area": {"en": "OpenCode app", "he": "אפליקציית OpenCode"},
-      "name": {"en": "Downloaded updates, older app", "he": "עדכונים שהורדו, אפליקציה קודמת"},
-      "tool": {"en": "OpenCode app", "he": "אפליקציית OpenCode"},
-      "if_deleted": "downloaded",
-      "why": {"en": "Updates that were downloaded, and stay after they are installed", "he": "עדכונים שהורדו, ונשארים אחרי ההתקנה"}
-    },
-    {
       "path": "~/Library/Caches/@opencodedesktop-updater",
       "area": {"en": "OpenCode app", "he": "אפליקציית OpenCode"},
       "name": {"en": "Downloaded updates", "he": "עדכונים שהורדו"},
       "tool": {"en": "OpenCode app", "he": "אפליקציית OpenCode"},
-      "if_deleted": "downloaded",
-      "why": {"en": "Updates that were downloaded, and stay after they are installed", "he": "עדכונים שהורדו, ונשארים אחרי ההתקנה"}
-    },
-    {
-      "path": "~/Library/Caches/antigravity-updater",
-      "area": "Antigravity",
-      "name": {"en": "Downloaded updates", "he": "עדכונים שהורדו"},
-      "tool": "Antigravity",
       "if_deleted": "downloaded",
       "why": {"en": "Updates that were downloaded, and stay after they are installed", "he": "עדכונים שהורדו, ונשארים אחרי ההתקנה"}
     },
@@ -1141,10 +901,10 @@
     {
       "path": "~/Library/Caches/com.google.antigravity",
       "area": "Antigravity",
-      "name": {"en": "Cache", "he": "מטמון"},
+      "name": {"en": "Cache and downloaded updates", "he": "מטמון ועדכונים שהורדו"},
       "tool": "Antigravity",
-      "if_deleted": "rebuilt",
-      "why": {"en": "The app fills it again while it runs", "he": "האפליקציה ממלאת אותו שוב תוך כדי עבודה"}
+      "if_deleted": "downloaded",
+      "why": {"en": "Updates that were downloaded stay here after they are installed", "he": "עדכונים שהורדו נשארים כאן אחרי ההתקנה"}
     },
     {
       "path": "~/Library/Caches/dotslash",
@@ -1331,17 +1091,17 @@
       "why": {"en": "Made for each system version of a connected device, and old ones stay", "he": "נוצר לכל גרסת מערכת של מכשיר שחובר, והישנות נשארות"}
     },
     {
-      "path": "~/Library/Developer/Xcode/visionOS DeviceSupport",
+      "path": "~/Library/Developer/Xcode/watchOS DeviceSupport",
       "area": "Xcode",
-      "name": {"en": "Device support, visionOS", "he": "תמיכה במכשירים, visionOS"},
+      "name": {"en": "Device support, watchOS", "he": "תמיכה במכשירים, watchOS"},
       "tool": "Xcode",
       "if_deleted": "rebuilt",
       "why": {"en": "Made for each system version of a connected device, and old ones stay", "he": "נוצר לכל גרסת מערכת של מכשיר שחובר, והישנות נשארות"}
     },
     {
-      "path": "~/Library/Developer/Xcode/watchOS DeviceSupport",
+      "path": "~/Library/Developer/Xcode/XROS DeviceSupport",
       "area": "Xcode",
-      "name": {"en": "Device support, watchOS", "he": "תמיכה במכשירים, watchOS"},
+      "name": {"en": "Device support, visionOS", "he": "תמיכה במכשירים, visionOS"},
       "tool": "Xcode",
       "if_deleted": "rebuilt",
       "why": {"en": "Made for each system version of a connected device, and old ones stay", "he": "נוצר לכל גרסת מערכת של מכשיר שחובר, והישנות נשארות"}
@@ -1359,6 +1119,14 @@
       "area": {"en": "Claude desktop app logs", "he": "היומנים של אפליקציית Claude"},
       "name": {"en": "Logs", "he": "יומנים"},
       "tool": {"en": "Claude desktop app", "he": "אפליקציית Claude"},
+      "if_deleted": "lost",
+      "why": {"en": "Records of past work, not needed", "he": "רישום של עבודה קודמת, לא נדרש"}
+    },
+    {
+      "path": "~/Library/Logs/com.openai.codex",
+      "area": {"en": "Codex app", "he": "אפליקציית Codex"},
+      "name": {"en": "Logs", "he": "יומנים"},
+      "tool": {"en": "Codex app", "he": "אפליקציית Codex"},
       "if_deleted": "lost",
       "why": {"en": "Records of past work, not needed", "he": "רישום של עבודה קודמת, לא נדרש"}
     },

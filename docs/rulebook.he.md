@@ -77,12 +77,6 @@ diskwatch כותב את הדף הזה מתוך הקובץ <span dir="ltr">`instr
 | <span dir="ltr">`{project}/__pycache__`</span> | Python מהודר | Python | נבנה מחדש | נוצר שוב בהרצה הבאה של הקוד |
 | <span dir="ltr">`{project}/venv`</span> | סביבה וירטואלית והחבילות שלה | Python | יורד שוב | נוצרת שוב, והחבילות מותקנות לפי הרשימה של הפרויקט |
 
-### גרסאות להפצה
-
-| אם קיים | שם | כלי | אם מוחקים | למה נכנס |
-| --- | --- | --- | --- | --- |
-| <span dir="ltr">`{project}/release`</span> | גרסאות שהוכנו להפצה | לא ידוע | לא ידוע | גרסאות ישנות מצטברות. אולי יש כאן גרסאות שפרסמת |
-
 ### בניות Rust ו-Java
 
 | אם קיים | שם | כלי | אם מוחקים | למה נכנס |
@@ -145,36 +139,19 @@ diskwatch כותב את הדף הזה מתוך הקובץ <span dir="ltr">`instr
 | אם קיים | שם | כלי | אם מוחקים | למה נכנס |
 | --- | --- | --- | --- | --- |
 | <span dir="ltr">`~/Library/Application Support/Antigravity/Cache`</span> | מטמון | Antigravity | נבנה מחדש | האפליקציה ממלאת אותו שוב תוך כדי עבודה |
-| <span dir="ltr">`~/Library/Application Support/Antigravity/CachedConfigurations`</span> | מטמון תצורות | Antigravity | נבנה מחדש | האפליקציה ממלאת אותו שוב תוך כדי עבודה |
-| <span dir="ltr">`~/Library/Application Support/Antigravity/CachedData`</span> | קוד העורך | Antigravity | נבנה מחדש | האפליקציה ממלאת אותו שוב תוך כדי עבודה |
-| <span dir="ltr">`~/Library/Application Support/Antigravity/CachedExtensionVSIXs`</span> | הרחבות שהורדו | Antigravity | יורד שוב | קובצי התקנה של הרחבות שכבר מותקנות |
-| <span dir="ltr">`~/Library/Application Support/Antigravity/CachedProfilesData`</span> | מטמון פרופילים | Antigravity | נבנה מחדש | האפליקציה ממלאת אותו שוב תוך כדי עבודה |
 | <span dir="ltr">`~/Library/Application Support/Antigravity/Code Cache`</span> | מטמון קוד | Antigravity | נבנה מחדש | האפליקציה ממלאת אותו שוב תוך כדי עבודה |
-| <span dir="ltr">`~/Library/Application Support/Antigravity/logs`</span> | יומנים | Antigravity | אובד | רישום של עבודה קודמת, לא נדרש |
-
-### הגיבוי של Antigravity
-
-| אם קיים | שם | כלי | אם מוחקים | למה נכנס |
-| --- | --- | --- | --- | --- |
-| <span dir="ltr">`~/.gemini/antigravity-backup/brain`</span> | קובצי עבודה | Antigravity | אובד | קבצים שנוצרו בשיחות ישנות מצטברים |
-| <span dir="ltr">`~/.gemini/antigravity-backup/browser_recordings`</span> | הקלטות דפדפן | Antigravity | אובד | הקלטות של הדפדפן משיחות ישנות מצטברות |
-| <span dir="ltr">`~/.gemini/antigravity-backup/conversations`</span> | שיחות | Antigravity | אובד | גדל בכל שיחה, והכלי עובד גם בלי הישנות |
 
 ### שיחות של Antigravity CLI
 
 | אם קיים | שם | כלי | אם מוחקים | למה נכנס |
 | --- | --- | --- | --- | --- |
 | <span dir="ltr">`~/.gemini/antigravity-cli/brain`</span> | קובצי עבודה | Antigravity CLI | אובד | קבצים שנוצרו בשיחות ישנות מצטברים |
-| <span dir="ltr">`~/.gemini/antigravity-cli/browser_recordings`</span> | הקלטות דפדפן | Antigravity CLI | אובד | הקלטות של הדפדפן משיחות ישנות מצטברות |
-| <span dir="ltr">`~/.gemini/antigravity-cli/conversations`</span> | שיחות | Antigravity CLI | אובד | גדל בכל שיחה, והכלי עובד גם בלי הישנות |
 
 ### שיחות של Antigravity
 
 | אם קיים | שם | כלי | אם מוחקים | למה נכנס |
 | --- | --- | --- | --- | --- |
 | <span dir="ltr">`~/.gemini/antigravity/brain`</span> | קובצי עבודה | Antigravity | אובד | קבצים שנוצרו בשיחות ישנות מצטברים |
-| <span dir="ltr">`~/.gemini/antigravity/browser_recordings`</span> | הקלטות דפדפן | Antigravity | אובד | הקלטות של הדפדפן משיחות ישנות מצטברות |
-| <span dir="ltr">`~/.gemini/antigravity/conversations`</span> | שיחות | Antigravity | אובד | גדל בכל שיחה, והכלי עובד גם בלי הישנות |
 
 ### Antigravity IDE
 
@@ -187,14 +164,6 @@ diskwatch כותב את הדף הזה מתוך הקובץ <span dir="ltr">`instr
 | <span dir="ltr">`~/Library/Application Support/Antigravity IDE/CachedProfilesData`</span> | מטמון פרופילים | Antigravity IDE | נבנה מחדש | האפליקציה ממלאת אותו שוב תוך כדי עבודה |
 | <span dir="ltr">`~/Library/Application Support/Antigravity IDE/Code Cache`</span> | מטמון קוד | Antigravity IDE | נבנה מחדש | האפליקציה ממלאת אותו שוב תוך כדי עבודה |
 | <span dir="ltr">`~/Library/Application Support/Antigravity IDE/logs`</span> | יומנים | Antigravity IDE | אובד | רישום של עבודה קודמת, לא נדרש |
-
-### שיחות של Antigravity IDE
-
-| אם קיים | שם | כלי | אם מוחקים | למה נכנס |
-| --- | --- | --- | --- | --- |
-| <span dir="ltr">`~/.gemini/antigravity-ide/brain`</span> | קובצי עבודה | Antigravity IDE | אובד | קבצים שנוצרו בשיחות ישנות מצטברים |
-| <span dir="ltr">`~/.gemini/antigravity-ide/browser_recordings`</span> | הקלטות דפדפן | Antigravity IDE | אובד | הקלטות של הדפדפן משיחות ישנות מצטברות |
-| <span dir="ltr">`~/.gemini/antigravity-ide/conversations`</span> | שיחות | Antigravity IDE | אובד | גדל בכל שיחה, והכלי עובד גם בלי הישנות |
 
 ### Bun
 
@@ -215,27 +184,24 @@ diskwatch כותב את הדף הזה מתוך הקובץ <span dir="ltr">`instr
 | --- | --- | --- | --- | --- |
 | <span dir="ltr">`~/.claude/debug`</span> | יומני ניפוי | Claude Code | אובד | רישום של שיחות קודמות, לא נדרש לעבודה |
 | <span dir="ltr">`~/.claude/file-history`</span> | היסטוריית קבצים | Claude Code | אובד | עותקים של קבצים לפני עריכה, שנשמרים כדי לבטל שינויים ישנים |
-| <span dir="ltr">`~/.claude/projects`</span> | שיחות | Claude Code | אובד | גדל בכל שיחה, והכלי עובד גם בלי הישנות |
+| <span dir="ltr">`~/.claude/projects`</span> | שיחות | Claude Code | אובד | גדל עם כל שיחה. גם הזיכרון של Claude על כל פרויקט נמצא כאן |
 
 ### אפליקציית Claude
 
 | אם קיים | שם | כלי | אם מוחקים | למה נכנס |
 | --- | --- | --- | --- | --- |
-| <span dir="ltr">`~/Library/Application Support/Claude/Cache`</span> | מטמון | אפליקציית Claude | נבנה מחדש | האפליקציה ממלאת אותו שוב תוך כדי עבודה |
-| <span dir="ltr">`~/Library/Application Support/Claude/Cache.noindex`</span> | מטמון ללא אינדוקס | אפליקציית Claude | נבנה מחדש | האפליקציה ממלאת אותו שוב תוך כדי עבודה |
 | <span dir="ltr">`~/Library/Application Support/Claude/claude-code-sessions`</span> | רישומי שיחות | אפליקציית Claude | אובד | רישומים של שיחות ישנות מצטברים |
 | <span dir="ltr">`~/Library/Application Support/Claude/Code Cache`</span> | מטמון קוד | אפליקציית Claude | נבנה מחדש | האפליקציה ממלאת אותו שוב תוך כדי עבודה |
-| <span dir="ltr">`~/Library/Application Support/Claude/local-agent-mode-sessions`</span> | שיחות Cowork | אפליקציית Claude | אובד | שיחות ישנות מצטברות |
+| <span dir="ltr">`~/Library/Application Support/Claude/local-agent-mode-sessions`</span> | שיחות Cowork | אפליקציית Claude | אובד | שיחות ישנות מצטברות. גם הזיכרון של Claude, ו-skills ותוספים שהוספת, נמצאים כאן |
 | <span dir="ltr">`~/Library/Application Support/Claude/scratch-workspaces`</span> | שיחות בלי תיקייה | אפליקציית Claude | אובד | כאן מצטברים קבצים משיחות שאין להן תיקיית פרויקט |
 | <span dir="ltr">`~/Library/Application Support/Claude/simulator-builds`</span> | בניות לסימולטור | אפליקציית Claude | לא ידוע | אפליקציות שנבנו לסימולטור של iOS. כדאי לבדוק קודם מה בפנים |
-| <span dir="ltr">`~/Library/Application Support/Claude/vm_bundles`</span> | מכונה וירטואלית | אפליקציית Claude | יורד שוב | המכונה ש-Cowork רץ בה. יורדת שוב כשצריך |
+| <span dir="ltr">`~/Library/Application Support/Claude/vm_bundles`</span> | מכונה וירטואלית | אפליקציית Claude | חלק אובד | המכונה ש-Cowork רץ בה. היא יורדת שוב, אבל תיקיות הבית של המשימות שבתוכה לא |
 
 ### Codex
 
 | אם קיים | שם | כלי | אם מוחקים | למה נכנס |
 | --- | --- | --- | --- | --- |
 | <span dir="ltr">`~/.codex/.tmp`</span> | קבצים זמניים | Codex | נבנה מחדש | קבצים זמניים של הכלי |
-| <span dir="ltr">`~/.codex/cache`</span> | מטמון | Codex | נבנה מחדש | הכלי ממלא אותו שוב |
 | <span dir="ltr">`~/.codex/sessions`</span> | שיחות | Codex | אובד | גדל בכל שיחה, והכלי עובד גם בלי הישנות |
 
 ### אפליקציית Codex
@@ -244,25 +210,12 @@ diskwatch כותב את הדף הזה מתוך הקובץ <span dir="ltr">`instr
 | --- | --- | --- | --- | --- |
 | <span dir="ltr">`~/Library/Application Support/Codex/Cache`</span> | מטמון | אפליקציית Codex | נבנה מחדש | האפליקציה ממלאת אותו שוב תוך כדי עבודה |
 | <span dir="ltr">`~/Library/Application Support/Codex/Code Cache`</span> | מטמון קוד | אפליקציית Codex | נבנה מחדש | האפליקציה ממלאת אותו שוב תוך כדי עבודה |
-| <span dir="ltr">`~/Library/Application Support/Codex/logs`</span> | יומנים | אפליקציית Codex | אובד | רישום של עבודה קודמת, לא נדרש |
 
 ### Colima
 
 | אם קיים | שם | כלי | אם מוחקים | למה נכנס |
 | --- | --- | --- | --- | --- |
 | <span dir="ltr">`~/.colima/_lima`</span> | מכונות וירטואליות | Colima | אובד | הדיסקים של המכונות, עם images ו-containers שמצטברים |
-
-### Cursor
-
-| אם קיים | שם | כלי | אם מוחקים | למה נכנס |
-| --- | --- | --- | --- | --- |
-| <span dir="ltr">`~/Library/Application Support/Cursor/Cache`</span> | מטמון | Cursor | נבנה מחדש | האפליקציה ממלאת אותו שוב תוך כדי עבודה |
-| <span dir="ltr">`~/Library/Application Support/Cursor/CachedConfigurations`</span> | מטמון תצורות | Cursor | נבנה מחדש | האפליקציה ממלאת אותו שוב תוך כדי עבודה |
-| <span dir="ltr">`~/Library/Application Support/Cursor/CachedData`</span> | קוד העורך | Cursor | נבנה מחדש | האפליקציה ממלאת אותו שוב תוך כדי עבודה |
-| <span dir="ltr">`~/Library/Application Support/Cursor/CachedExtensionVSIXs`</span> | הרחבות שהורדו | Cursor | יורד שוב | קובצי התקנה של הרחבות שכבר מותקנות |
-| <span dir="ltr">`~/Library/Application Support/Cursor/CachedProfilesData`</span> | מטמון פרופילים | Cursor | נבנה מחדש | האפליקציה ממלאת אותו שוב תוך כדי עבודה |
-| <span dir="ltr">`~/Library/Application Support/Cursor/Code Cache`</span> | מטמון קוד | Cursor | נבנה מחדש | האפליקציה ממלאת אותו שוב תוך כדי עבודה |
-| <span dir="ltr">`~/Library/Application Support/Cursor/logs`</span> | יומנים | Cursor | אובד | רישום של עבודה קודמת, לא נדרש |
 
 ### הניתוח של Dart
 
@@ -343,7 +296,6 @@ diskwatch כותב את הדף הזה מתוך הקובץ <span dir="ltr">`instr
 | --- | --- | --- | --- | --- |
 | <span dir="ltr">`~/Library/Application Support/ai.opencode.desktop/Cache`</span> | מטמון | אפליקציית OpenCode | נבנה מחדש | האפליקציה ממלאת אותו שוב תוך כדי עבודה |
 | <span dir="ltr">`~/Library/Application Support/ai.opencode.desktop/Code Cache`</span> | מטמון קוד | אפליקציית OpenCode | נבנה מחדש | האפליקציה ממלאת אותו שוב תוך כדי עבודה |
-| <span dir="ltr">`~/Library/Application Support/ai.opencode.desktop/logs`</span> | יומנים | אפליקציית OpenCode | אובד | רישום של עבודה קודמת, לא נדרש |
 
 ### pkg
 
@@ -414,8 +366,8 @@ diskwatch כותב את הדף הזה מתוך הקובץ <span dir="ltr">`instr
 | <span dir="ltr">`~/Library/Developer/Xcode/DocumentationIndex`</span> | אינדקס התיעוד | Xcode | נבנה מחדש | נוצר שוב מהתיעוד |
 | <span dir="ltr">`~/Library/Developer/Xcode/iOS DeviceSupport`</span> | תמיכה במכשירים, iOS | Xcode | נבנה מחדש | נוצר לכל גרסת מערכת של מכשיר שחובר, והישנות נשארות |
 | <span dir="ltr">`~/Library/Developer/Xcode/tvOS DeviceSupport`</span> | תמיכה במכשירים, tvOS | Xcode | נבנה מחדש | נוצר לכל גרסת מערכת של מכשיר שחובר, והישנות נשארות |
-| <span dir="ltr">`~/Library/Developer/Xcode/visionOS DeviceSupport`</span> | תמיכה במכשירים, visionOS | Xcode | נבנה מחדש | נוצר לכל גרסת מערכת של מכשיר שחובר, והישנות נשארות |
 | <span dir="ltr">`~/Library/Developer/Xcode/watchOS DeviceSupport`</span> | תמיכה במכשירים, watchOS | Xcode | נבנה מחדש | נוצר לכל גרסת מערכת של מכשיר שחובר, והישנות נשארות |
+| <span dir="ltr">`~/Library/Developer/Xcode/XROS DeviceSupport`</span> | תמיכה במכשירים, visionOS | Xcode | נבנה מחדש | נוצר לכל גרסת מערכת של מכשיר שחובר, והישנות נשארות |
 
 ### בדיקות והורדות של Xcode
 
@@ -438,8 +390,7 @@ diskwatch כותב את הדף הזה מתוך הקובץ <span dir="ltr">`instr
 
 | אם קיים | שם | כלי | אם מוחקים | למה נכנס |
 | --- | --- | --- | --- | --- |
-| <span dir="ltr">`~/Library/Caches/antigravity-updater`</span> | עדכונים שהורדו | Antigravity | יורד שוב | עדכונים שהורדו, ונשארים אחרי ההתקנה |
-| <span dir="ltr">`~/Library/Caches/com.google.antigravity`</span> | מטמון | Antigravity | נבנה מחדש | האפליקציה ממלאת אותו שוב תוך כדי עבודה |
+| <span dir="ltr">`~/Library/Caches/com.google.antigravity`</span> | מטמון ועדכונים שהורדו | Antigravity | יורד שוב | עדכונים שהורדו נשארים כאן אחרי ההתקנה |
 
 ### cargo-xwin
 
@@ -469,7 +420,7 @@ diskwatch כותב את הדף הזה מתוך הקובץ <span dir="ltr">`instr
 
 | אם קיים | שם | כלי | אם מוחקים | למה נכנס |
 | --- | --- | --- | --- | --- |
-| <span dir="ltr">`/private/tmp/claude-{uid}`</span> | קבצים זמניים של שיחות | Claude Code | אובד | מה ששיחות משאירות אחריהן, גם תוצרי בנייה, עד ההפעלה מחדש הבאה |
+| <span dir="ltr">`/private/tmp/claude-{uid}`</span> | קבצים זמניים של שיחות | Claude Code | אובד | מה ששיחות משאירות אחריהן, כולל בניות |
 
 ### אפליקציית Claude
 
@@ -507,6 +458,7 @@ diskwatch כותב את הדף הזה מתוך הקובץ <span dir="ltr">`instr
 | אם קיים | שם | כלי | אם מוחקים | למה נכנס |
 | --- | --- | --- | --- | --- |
 | <span dir="ltr">`~/Library/Caches/Codex`</span> | מטמון | אפליקציית Codex | נבנה מחדש | האפליקציה ממלאת אותו שוב תוך כדי עבודה |
+| <span dir="ltr">`~/Library/Logs/com.openai.codex`</span> | יומנים | אפליקציית Codex | אובד | רישום של עבודה קודמת, לא נדרש |
 
 ### Colima
 
@@ -549,7 +501,7 @@ diskwatch כותב את הדף הזה מתוך הקובץ <span dir="ltr">`instr
 | אם קיים | שם | כלי | אם מוחקים | למה נכנס |
 | --- | --- | --- | --- | --- |
 | <span dir="ltr">`~/.cache/huggingface/hub`</span> | מודלים | Hugging Face | יורד שוב | כל מודל אפשר להוריד שוב |
-| <span dir="ltr">`~/.cache/huggingface/xet`</span> | מטמון הורדות | Hugging Face | יורד שוב | חלקים של קבצים שנשמרים כדי להאיץ הורדות |
+| <span dir="ltr">`~/.cache/huggingface/xet`</span> | מטמון הורדות | Hugging Face | נבנה מחדש | נשמר כדי לזרז העלאות והורדות |
 
 ### Lima
 
@@ -573,7 +525,6 @@ diskwatch כותב את הדף הזה מתוך הקובץ <span dir="ltr">`instr
 
 | אם קיים | שם | כלי | אם מוחקים | למה נכנס |
 | --- | --- | --- | --- | --- |
-| <span dir="ltr">`~/Library/Caches/@opencode-aidesktop-updater`</span> | עדכונים שהורדו, אפליקציה קודמת | אפליקציית OpenCode | יורד שוב | עדכונים שהורדו, ונשארים אחרי ההתקנה |
 | <span dir="ltr">`~/Library/Caches/@opencodedesktop-updater`</span> | עדכונים שהורדו | אפליקציית OpenCode | יורד שוב | עדכונים שהורדו, ונשארים אחרי ההתקנה |
 
 ### pip

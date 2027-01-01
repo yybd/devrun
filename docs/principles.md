@@ -45,24 +45,27 @@ does not fit them is not made. If a principle itself has to change, it is change
 15. **Three environments, by where the files are**: inside projects, in a tool's own folder, in folders all apps share.
 16. **The public instructions hold only tools others have too.** What only one computer has goes to the instructions of that
     computer, in the same format. They can also turn items off, and then they do not enter the catalog.
-17. **Finding only helps to write instructions.** `diskwatch find` shows large folders that have no instruction, to whoever writes them. It looks
+17. **The public instructions hold only what can be verified.** Each has a [source](sources.md) that anyone can check: the official
+    documentation, the published code, or the program itself. That a folder is on one computer is not a source.
+18. **Finding only helps to write instructions.** `diskwatch find` shows large folders that have no instruction, to whoever writes them. It looks
     only when it is run, answers only in Terminal, adds nothing, and has no part in making the catalog or the page.
 
 ## What is shown and what is deleted
 
-18. **The page shows the catalog, in two levels**: an area, or a project, and its items. There is no third.
-19. **diskwatch only measures.** Only `devrun clean --yes` deletes, and only what a recorded run created.
-20. **Nothing private is in this project.** Settings, your instructions, the catalog, measurements and runs are kept outside it.
+19. **The page shows the catalog, in two levels**: an area, or a project, and its items. There is no third.
+20. **diskwatch only measures.** Only `devrun clean --yes` deletes, and only what a recorded run created.
+21. **Nothing private is in this project.** Settings, your instructions, the catalog, measurements and runs are kept outside it.
 
 ## Who checks what
 
 The script checks principles 5 to 9 and 11 to 14, and refuses what breaks them. It cannot know whether something belongs to
-development, whether it may be deleted, who made it, or whether others have it. Principles 4, 10 and 16 are the responsibility of whoever
+development, whether it may be deleted, who made it, or whether others have it. Principles 4, 10, 16 and 17 are the responsibility of whoever
 writes the instruction, and `why` is where the answer is written.
 
 ## Before every change
 
 - Look inside the folder; do not decide by its name.
 - Do others have this tool? If not, it belongs in your own instructions.
+- Is there a source that says so? A public instruction gets a row in [the sources](sources.md), in both languages.
 - Does any word, field or level exist that is not in this page or in [the format](instructions.md)? Remove it.
 - Run `python3 -m unittest discover -s tests`.
