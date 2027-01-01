@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""diskwatch: a small local server that measures, once a day, what development
+"""diskwatch: a small local server that measures, every day, what development
 leaves on the disk and may be deleted, and shows on one page what holds the disk and what grew.
 
   diskwatch install     start it now and at every login (macOS LaunchAgent)
@@ -45,6 +45,7 @@ HISTORY = STORE / "disk-history.jsonl"
 CONFIG = HOME / ".config/devrun/config.json"
 LIB = HOME / "Library"
 LABEL = "local.diskwatch"
+TIMES = (1, 2, 4)  # how many measurements a day can be chosen
 SMALL = 10_000_000  # items below this are not stored
 HERE = Path(__file__).resolve().parent
 LISTS = {"area_names": "0-areas.json", "tool_names": "0-tools.json", "if_deleted": "0-if-deleted.json", "not_measured": "0-not-measured.json",
@@ -385,13 +386,23 @@ def build_name(path, names):
     return max((n for n in names if f"/{path}".endswith(f"/{n}")), key=len, default=None)
 
 
+def hours(at, times):
+    """The hours of the measurements in a day: the one that was chosen, and the others at equal distances from it."""
+    if not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", str(at)):
+        raise ValueError("the hour must look like 03:30")
+    if type(times) is not int or times not in TIMES:
+        raise ValueError(f"times, the measurements in a day, can be {', '.join(map(str, TIMES))}")
+    return sorted(f"{(int(at[:2]) + i * 24 // times) % 24:02}{at[2:]}" for i in range(times))
+
+
 def config():
     try:
         c = json.loads(CONFIG.read_text())
     except FileNotFoundError:
         c = {}
+    at, times = c.get("at", "03:30"), c.get("times", 1)
     return {"projects": [full(p) for p in c.get("projects", [])],  # each is one project; nothing looks for others
-            "exclude": {os.path.realpath(full(p)) for p in c.get("exclude", [])}, "at": c.get("at", "03:30")}
+            "exclude": {os.path.realpath(full(p)) for p in c.get("exclude", [])}, "at": at, "times": times, "hours": hours(at, times)}
 
 
 def port():  # apart from config(), so that a mistake in a list does not stop the server
@@ -423,8 +434,7 @@ def save_config(new):
     """Change what the page can set; every other key in the file stays."""
     if not isinstance(new, dict) or not all(isinstance(new.get(k), list) for k in ("projects", "exclude")):
         raise ValueError("bad settings")
-    if not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", str(new.get("at"))):
-        raise ValueError("the hour must look like 03:30")
+    hours(new.get("at"), new.get("times"))
     projects = clean_folders(new["projects"])
     for p in projects:
         if not (p / ".git").exists() and any(q != p for q in scan(p)):
@@ -435,7 +445,7 @@ def save_config(new):
         c = json.loads(CONFIG.read_text())
     except FileNotFoundError:
         c = {}
-    c.update(projects=[short(p) for p in projects], exclude=[short(p) for p in exclude], at=new["at"])
+    c.update(projects=[short(p) for p in projects], exclude=[short(p) for p in exclude], at=new["at"], times=new["times"])
     write(CONFIG, c)
 
 
@@ -919,7 +929,7 @@ def projects_command(parents):
         return print("Nothing was saved.")
     out = {int(n) for n in re.findall(r"\d+", a)}
     add = [p for i, p in enumerate(rows, 1) if i not in out]
-    save_config({"projects": [short(p) for p in conf["projects"] + add], "exclude": [short(p) for p in conf["exclude"]], "at": conf["at"]})
+    save_config({"projects": [short(p) for p in conf["projects"] + add], "exclude": [short(p) for p in conf["exclude"]], "at": conf["at"], "times": conf["times"]})
     make_catalog(config(), lists())
     print(f"Added {len(add)}. To change the list: Settings on the page, or {short(CONFIG)}")
 
@@ -1040,7 +1050,7 @@ def history():
 def measure():
     STORE.mkdir(mode=0o700, parents=True, exist_ok=True)
     now = sample()
-    hist = [h for h in history() if h["date"] != now["date"]] + [now]  # one sample a day
+    hist = [h for h in history() if h["date"] != now["date"]] + [now]  # the last one of each day is kept
     tmp = HISTORY.with_suffix(f".{os.getpid()}.tmp")
     tmp.write_text("".join(json.dumps(h, ensure_ascii=False) + "\n" for h in hist))
     tmp.replace(HISTORY)
@@ -1102,7 +1112,7 @@ def covers(conf, l, cat):
 def data(state):
     hist, conf, l = history(), config(), lists()
     apart(conf, l)
-    out = {"measuring": state["measuring"], "error": state["error"], "at": conf["at"], "runs": runs(),
+    out = {"measuring": state["measuring"], "error": state["error"], "at": conf["at"], "times": conf["times"], "hours": conf["hours"], "runs": runs(),
            "series": [{"date": h["date"], "free": h["free"]} for h in hist], "now": None, "past": {},
            "about": {"url": f"http://127.0.0.1:{port()}/", "folder": short(HERE),
                      "book": short(list_file("book")), "mine": short(MINE), "catalog": short(CATALOG), "data": short(STORE), "config": short(CONFIG)}}
@@ -1156,9 +1166,10 @@ class Watch:
             self.start()
 
     def due(self, now):
-        hist = history()
-        return (not hist or (hist[-1]["date"] < now.date().isoformat() and now.strftime("%H:%M") >= config()["at"])) \
-            and time.time() > self.retry
+        """Whether one of the hours passed since the last measurement."""
+        hist, today = history(), now.date()
+        past = [f"{d} {h}" for d in (today - timedelta(days=1), today) for h in config()["hours"] if f"{d} {h}" <= f"{now:%Y-%m-%d %H:%M}"]
+        return (not hist or f"{hist[-1]['date']} {hist[-1]['time']}" < past[-1]) and time.time() > self.retry
 
     def loop(self):  # checked every minute, so a computer that slept through the hour catches up
         while True:

@@ -387,6 +387,15 @@ class T(unittest.TestCase):
                 except urllib.error.HTTPError as e:
                     with e:
                         return e.code, b""
+
+            def measured():
+                """The page's data, once the measurement that runs now has ended."""
+                for _ in range(300):
+                    d = json.loads(ask("/data")[1])
+                    if not d["measuring"]:
+                        return d
+                    time.sleep(.1)
+                self.fail("still measuring after 30 seconds")
             self.assertEqual(ask("/")[0], 200)
             page = ask("/")[1].decode()
             icons = [i["src"] for i in json.loads(ask("/manifest.json")[1])["icons"]]
@@ -402,15 +411,11 @@ class T(unittest.TestCase):
             self.assertEqual(ask("/../devrun.py")[0], 404)
             self.assertEqual(ask("/measure", "POST")[0], 403)
             self.assertEqual(ask("/measure", "POST", **{"X-Diskwatch": "1"})[0], 202)
-            for _ in range(50):
-                d = json.loads(ask("/data")[1])
-                if not d["measuring"]:
-                    break
-                time.sleep(.1)
+            d = measured()
             self.assertEqual((d["measuring"], d["error"]), (False, ""))
 
             self.put("more/site/node_modules/x", 11)
-            send = lambda **c: ask("/config", "POST", json.dumps({"exclude": [], "at": "04:15", **c}).encode(), **{"X-Diskwatch": "1"})[0]
+            send = lambda **c: ask("/config", "POST", json.dumps({"exclude": [], "at": "04:15", "times": 2, **c}).encode(), **{"X-Diskwatch": "1"})[0]
             self.assertEqual(ask("/config", "POST", b"{}")[0], 403)
             scan = lambda path: ask("/scan", "POST", json.dumps({"path": path}).encode(), **{"X-Diskwatch": "1"})
             self.assertEqual(json.loads(scan("~/more")[1]), {"projects": ["~/more/site"]})
@@ -419,14 +424,13 @@ class T(unittest.TestCase):
             for bad in (["~/missing"], ["/"], [str(self.home)], ["relative"], ["~/work"]):
                 self.assertEqual(send(projects=bad), 400, bad)
             self.assertEqual(send(projects=["~/work/app"], at="25:00"), 400)
+            for bad in (0, 3, "2", True, None):
+                self.assertEqual(send(projects=["~/work/app"], times=bad), 400, bad)
             self.assertEqual(send(projects=["~/work/app", "~/more/site", "~/work/app/", "~/more/site/node_modules"], exclude=["~/work/app/keys"]), 200)
             c = json.loads((self.home / ".config/devrun/config.json").read_text())
-            self.assertEqual(c, {"projects": ["~/work/app", "~/more/site"], "exclude": ["~/work/app/keys"], "port": PORT, "at": "04:15"})
-            for _ in range(50):
-                d = json.loads(ask("/data")[1])
-                if not d["measuring"]:
-                    break
-                time.sleep(.1)
+            self.assertEqual(c, {"projects": ["~/work/app", "~/more/site"], "exclude": ["~/work/app/keys"], "port": PORT, "at": "04:15", "times": 2})
+            d = measured()
+            self.assertEqual((d["at"], d["times"], d["hours"]), ("04:15", 2, ["04:15", "16:15"]))
             self.assertEqual(set(d["now"]["projects"]), {"~/work/app", "~/more/site"})
 
             self.put("tools/x", 11)
@@ -451,11 +455,7 @@ class T(unittest.TestCase):
             self.assertEqual(send(projects=["~/work/app"]), 200)  # the settings do not touch the instructions
             m = json.loads(self.mine.read_text())
             self.assertEqual(([(x["path"], x["why"]) for x in m["instructions"]], m["off"]), ([("~/tools", "Made again")], ["~/.cache/uv"]))
-            for _ in range(50):
-                d = json.loads(ask("/data")[1])
-                if not d["measuring"]:
-                    break
-                time.sleep(.1)
+            d = measured()
             self.assertEqual({x["path"]: x["tool"] for x in d["covers"]["found"]}, {"~/tools": "npm", "~/.claude/projects": "Claude Code"})
             self.assertEqual(set(d["now"]["items"]), {"~/tools", "~/.claude/projects"})
         finally:
@@ -553,15 +553,17 @@ class T(unittest.TestCase):
 
     def test_due(self):
         import diskwatch as d
-        w, day = d.Watch(), datetime(2026, 5, 2, 9, 0)
-        keep = d.history
+        self.assertEqual((d.hours("03:30", 1), d.hours("22:15", 4)), (["03:30"], ["04:15", "10:15", "16:15", "22:15"]))
+        keep, w = (d.history, d.config), d.Watch()
         try:
-            for hist, now, want in (([], day, True), ([{"date": "2026-05-01"}], day, True),
-                                    ([{"date": "2026-05-01"}], day.replace(hour=2), False), ([{"date": "2026-05-02"}], day, False)):
-                d.history = lambda: hist
-                self.assertEqual(w.due(now), want)
+            for last, now, times, want in ((None, "02 09:00", 1, True), ("01 03:31", "02 09:00", 1, True), ("01 03:31", "02 02:00", 1, False), ("02 03:30", "02 23:00", 1, False),
+                                           ("02 03:31", "02 15:29", 2, False), ("02 03:31", "02 15:30", 2, True), ("02 15:31", "03 03:29", 2, False),
+                                           ("02 03:31", "02 09:30", 4, True), ("01 21:31", "02 03:00", 4, False), ("01 15:31", "02 01:00", 4, True)):  # slept through 21:30
+                d.history = lambda: [{"date": f"2026-05-{last[:2]}", "time": last[3:]}] if last else []
+                d.config = lambda: {"hours": d.hours("03:30", times)}
+                self.assertEqual(w.due(datetime.fromisoformat(f"2026-05-{now}")), want, (last, now, times))
         finally:
-            d.history = keep
+            d.history, d.config = keep
 
 
 if __name__ == "__main__":

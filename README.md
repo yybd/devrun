@@ -8,7 +8,7 @@ Two small tools for macOS that answer "what is development doing to my disk?"
 
 | Tool | What it does |
 |---|---|
-| **diskwatch** | Runs in the background, measures once a day what development leaves on the disk and may be deleted, and shows on one page what holds the disk and what grew. It never removes anything. |
+| **diskwatch** | Runs in the background, measures every day what development leaves on the disk and may be deleted, and shows on one page what holds the disk and what grew. It never removes anything. |
 | **devrun** | Runs a build or a test, writes down what it left on the disk, and can remove exactly that. |
 
 Nothing leaves your computer.
@@ -116,8 +116,8 @@ shows its part of the catalog.
 
 - **Projects**: the list of project folders. Only these are measured. Add them one by one, or scan a parent folder, check what
   was found, and save. If a project moves, change its path here. Folders can also be left out.
-- **Daily measurement**: the hour, 03:30 unless you change it. If the computer slept through it, it
-  measures on waking.
+- **When to measure**: the hour, 03:30 unless you change it, and how many times a day: once, twice or 4 times, at equal distances from
+  that hour. If the computer slept through it, it measures on waking. The last measurement of each day is kept for comparing.
 
 **Instructions**, a tab on the page: add, edit or remove your own instructions, one form with the six fields, and turn items off or
 back on. The areas and the tools are two closed
@@ -175,7 +175,7 @@ computer. `~/DevRuns` can be read only by you, because recorded commands may hol
 | `~/.config/devrun/my-instructions.json` | your instructions: what you added, and what you turned off |
 | `~/.config/devrun/my-areas.json`, `my-tools.json` | the areas and tools you added |
 | `~/DevRuns/catalog.json` | the catalog, made by the script |
-| `~/DevRuns/disk-history.jsonl` | the daily measurements |
+| `~/DevRuns/disk-history.jsonl` | the measurements, one for each day |
 | `~/DevRuns/runs`, `~/DevRuns/ledger.md` | the recorded runs, and a table of them |
 | `~/Library/Logs/diskwatch.log` | the server's log |
 
