@@ -109,8 +109,12 @@ shows its part of the catalog.
   example because the instructions changed.
 - A project is a folder in your list of projects. Claude Code worktrees count under their project and are also shown
   separately. A folder of your own source with the name of a build folder is counted too.
-- It reads sizes, and does not open your files.
-- Files shared between folders (hard links, APFS clones) can be counted twice, so sums are estimates.
+- A size is what comes back to the disk if exactly that is deleted. Files can share one place on the disk (APFS clones, hard links), as
+  pnpm and uv often make them, and it comes back only when all of them are deleted. So a sum can be larger than its parts, and a size
+  can be much smaller than what `du` or Finder say.
+- To know who shares, a measurement passes over the files of the whole disk, and takes about two minutes for 8 million files. It looks at where they lie, not at
+  what is in them, and keeps nothing of them. The folders it does not enter, such as Documents, are in
+  [`4-disk.json`](instructions/4-disk.json); what shares with a file there can come out too large.
 
 **Settings**, on the page:
 

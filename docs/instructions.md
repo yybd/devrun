@@ -205,6 +205,7 @@ format above, and `off`, the paths left out of the catalog. See [the example](..
 | [`1-instructions.he.json`](../instructions/1-instructions.he.json) | the Hebrew version of them: texts only, following the English |
 | [`2-devrun.json`](../instructions/2-devrun.json) | what `devrun clean` may remove, and the caches it only reports |
 | [`3-find.json`](../instructions/3-find.json) | where `diskwatch find` looks |
+| [`4-disk.json`](../instructions/4-disk.json) | the folders a measurement does not enter when it looks for who shares a place on the disk |
 
 **Take care with `2-devrun.json`**: `devrun clean` deletes what a run created in the items under `removable`, and
 the build folders it created that git ignores. It declares nothing: each entry is the `path` of an instruction, and under `removable`

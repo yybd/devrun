@@ -70,6 +70,38 @@ class T(unittest.TestCase):
         self.assertEqual(set(s["projects"]["~/work/app"]["items"]), {"target", ".claude/worktrees/w/target"})
         self.assertNotIn(str(self.home), json.dumps(s))
 
+    def test_a_size_is_what_deleting_would_free(self):
+        """A place that files share is counted for who would free it, and for nobody when a file outside uses it too."""
+        import diskwatch as d
+        clone = lambda a, b: subprocess.run(["cp", "-c", self.home / a, self.home / b], check=True)
+        first, second, uv = "work/app/target/", "work/app/.claude/worktrees/w/target/", ".cache/uv/"
+        clone(first + "x", first + "twin")  # twice in one folder: 12, once
+        self.put(first + "both", 20)
+        clone(first + "both", second + "both")  # in two folders of one project
+        self.put(first + "kinds", 30)
+        clone(first + "kinds", uv + "kinds")  # in two items
+        self.put(uv + "out", 40)
+        clone(uv + "out", "kept")  # also outside the catalog
+        self.put(uv + "names", 50)
+        os.link(self.home / uv / "names", self.home / uv / "names2")
+        self.put(uv + "link", 60)
+        os.link(self.home / uv / "link", self.home / "kept2")
+        with open(self.home / second / "both", "r+b") as f:  # a part that is not shared any more
+            f.write(os.urandom(5 * 2 ** 20))
+        mb = lambda n: round(n / 1e6)
+        s = self.go()[-1]
+        p = s["projects"]["~/work/app"]
+        self.assertEqual({k: mb(n) for k, n in p["items"].items()}, {"target": 17, ".claude/worktrees/w/target": 19})
+        self.assertEqual(mb(p["bytes"]), 51)
+        self.assertEqual(mb(s["build"]["target"]), 51)
+        self.assertEqual(mb(s["items"]["~/.cache/uv"]), 61)
+        self.assertEqual([(mb(n), *at) for n, *at in s["shared"]], [(30, "{project}/target", "~/.cache/uv")])
+        self.assertNotIn("kept", json.dumps(s))  # nothing of what is outside
+        l = d.lists(mine=mine())
+        t = d.totals(s, l, d.lookup(d.declared(l)))
+        self.assertEqual({e: mb(n) for e, n in t["totals"].items()}, {"projects": 51, "tools": 11, "system": 61})
+        self.assertEqual((mb(t["all"]), mb(t["back"])), (51 + 11 + 61 + 30, 51 + 61 + 30))
+
     def test_your_instructions_are_added_to_the_public_ones(self):
         import diskwatch as d
         app = "~/Library/Application Support/Claude/"
@@ -97,14 +129,16 @@ class T(unittest.TestCase):
         self.assertAlmostEqual(s["items"]["~/Library/Application Support/Tool"] / 1e6, 12, delta=.5)
         self.assertEqual(set(s["projects"]["~/work/app"]["items"]), {"renders"})  # target is turned off
         l = d.lists(mine=json.loads(self.mine.read_text()), my_area_names={"values": ["My tool"]}, my_tool_names={"values": ["Rust"]})
-        cats, by_tool, by_deleted = d.totals(s, l, d.lookup(d.declared(l)))
+        t = d.totals(s, l, d.lookup(d.declared(l)))
+        cats, by_tool, by_deleted = t["totals"], t["by_tool"], t["by_deleted"]
         self.assertAlmostEqual(cats["tools"] / 1e6, 23, delta=1)
         self.assertAlmostEqual(cats["system"] / 1e6, 11, delta=.5)  # .cache is a folder all tools share
         self.assertAlmostEqual(by_tool['Claude desktop app']["tools"] / 1e6, 11, delta=.5)
         self.assertAlmostEqual(by_tool['Rust']["tools"] / 1e6, 12, delta=.5)
         self.assertAlmostEqual(by_tool['unknown']["projects"] / 1e6, 15, delta=.5)
-        for by in (by_tool, by_deleted):  # each divides the same whole
-            self.assertEqual(sum(n for x in by.values() for n in x.values()), sum(cats.values()))
+        for by in (by_tool, by_deleted, t["by_area"]):  # each divides the same whole, when nothing is shared
+            self.assertEqual(sum(x["all"] for x in by.values()), t["all"])
+            self.assertEqual(sum(n for x in by.values() for e, n in x.items() if e != "all"), sum(cats.values()))
         self.assertAlmostEqual(by_deleted["lost"]["projects"] / 1e6, 15, delta=.5)
         self.assertIn("1-instructions.json", self.tool("share", "{project}/renders"))
         self.tool("drop", "{project}/renders")
@@ -549,7 +583,7 @@ class T(unittest.TestCase):
         own = d.read_list("devrun")
         words = {x["path"] for x in d.declared(l) + own["shared"] + own["removable"]} - {"{user_cache}/clang"}
         words |= {n for n in d.build_names(l) if n not in ("build", "dist", "out", "target", "release")} | set(l["projects"]["worktrees"])
-        for f in ("diskwatch.py", "devrun.py", "page.html"):
+        for f in ("diskwatch.py", "space.py", "devrun.py", "page.html"):
             text = (ROOT / f).read_text()
             for w in words:
                 self.assertFalse(re.search(r"['\"/~]" + re.escape(w.lstrip("~/")) + r"['\"/ ]", text), f"{w} is written in {f}")

@@ -18,6 +18,6 @@ seems to need one, say which principle it breaks and ask before writing it.
   What only one computer has goes to `~/.config/devrun/my-instructions.json`.
 - Every doc has an English and a Hebrew version. Change both in the same commit.
 - Tests: `python3 -m unittest discover -s tests`. They never read the instructions or the catalog of this computer.
-- The running server loads `diskwatch.py` once: after editing it, run `/usr/bin/python3 diskwatch.py install`. The page and the
+- The running server loads `diskwatch.py` and `space.py` once: after editing them, run `/usr/bin/python3 diskwatch.py install`. The page and the
   instructions are read again every time.
 - macOS only, Python's standard library only, `/usr/bin/python3` must be able to run it.

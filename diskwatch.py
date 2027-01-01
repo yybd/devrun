@@ -39,6 +39,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from zlib import crc32
 
+import space
+
 HOME = Path(os.environ.get("DEVRUN_HOME") or Path.home())
 STORE = HOME / "DevRuns"
 HISTORY = STORE / "disk-history.jsonl"
@@ -47,9 +49,10 @@ LIB = HOME / "Library"
 LABEL = "local.diskwatch"
 TIMES = (1, 2, 4)  # how many measurements a day can be chosen
 SMALL = 10_000_000  # items below this are not stored
+WAY = "freed"  # what a size says: what comes back after deleting. Measurements made in another way are not compared with these
 HERE = Path(__file__).resolve().parent
 LISTS = {"area_names": "0-areas.json", "tool_names": "0-tools.json", "if_deleted": "0-if-deleted.json", "not_measured": "0-not-measured.json",
-         "environments": "0-environments.json", "book": "1-instructions.json", "hebrew": "1-instructions.he.json", "devrun": "2-devrun.json", "find": "3-find.json"}
+         "environments": "0-environments.json", "book": "1-instructions.json", "hebrew": "1-instructions.he.json", "devrun": "2-devrun.json", "find": "3-find.json", "disk": "4-disk.json"}
 YOURS = {"my_area_names": "my-areas.json", "my_tool_names": "my-tools.json", "mine": "my-instructions.json"}  # of this computer only
 NAMED = {"area": "areas", "tool": "tools"}  # the fields whose value is a name from a closed list
 BOOKS = ("book", "mine")  # the files that hold instructions: the public one, and the one of this computer
@@ -368,9 +371,13 @@ def check_find(c):
             raise ValueError(f"a path must start with ~/ or /, with * only in the last part: {x['path']}")
 
 
+def check_disk(c):
+    check_paths([x["path"] for x in c["do_not_enter"]])
+
+
 CHECK = {"area_names": partial(check_list_of_names, source=True), "tool_names": check_tools, "my_area_names": check_list_of_names, "hebrew": check_hebrew,
          "my_tool_names": partial(check_list_of_names, source=True), "mine": check_mine, "book": check_book, "find": check_find, "if_deleted": check_values, "not_measured": check_not_measured,
-         "environments": check_environments, "devrun": check_devrun}
+         "environments": check_environments, "devrun": check_devrun, "disk": check_disk}
 
 
 def build_names(l):
@@ -996,12 +1003,54 @@ def lookup(rows):
 
 
 def du(p):
-    """Bytes on disk, or None when it could not be measured (never a false zero)."""
+    """What find shows: the bytes of a folder, or None when they are not known. A place that files share is counted for each."""
     try:
         r = subprocess.run(["du", "-skx", str(p)], capture_output=True, text=True, errors="replace", timeout=1800)
         return int(r.stdout.split("\t", 1)[0]) * 1024
     except (subprocess.TimeoutExpired, OSError, ValueError):
         return None
+
+
+def on_disk(p):
+    """(the top of the volume a path is on, the path from there). In the tests, the home they made."""
+    p = os.path.realpath(p)
+    if "DEVRUN_HOME" in os.environ:
+        return os.path.realpath(HOME), p
+    if os.stat(p).st_dev == os.stat(space.DATA).st_dev:
+        return space.DATA, space.DATA + p
+    top = p
+    while not os.path.ismount(top):
+        top = os.path.dirname(top)
+    return top, p
+
+
+def freed(paths, closed):
+    """space.freed(), for paths on any volume. Files on two volumes never share."""
+    own, together, tops = [None] * len(paths), {}, {}
+    for i, p in enumerate(paths):
+        try:
+            top, at = on_disk(p)
+            tops.setdefault(top, []).append((i, at))
+        except OSError:  # gone since it was found
+            continue
+    for top, its in tops.items():
+        out = [space.DATA * (top == space.DATA) + os.path.realpath(c) for c in closed]
+        sizes, shared = space.freed(top, [at for _, at in its], out)
+        for (i, _), n in zip(its, sizes):
+            own[i] = n
+        together.update({tuple(its[k][0] for k in ks): n for ks, n in shared.items()})
+    return own, together
+
+
+def add_up(own, together, group):
+    """{group: what deleting all that is in it frees}: what is its own, and what only its members share. None is in no group."""
+    out = {}
+    for who, n in [*(((k,), n) for k, n in own), *together]:
+        at = {group(k) for k in who}
+        if len(at) == 1 and n and None not in at:
+            g = at.pop()
+            out[g] = out.get(g, 0) + n
+    return out
 
 
 def sample():
@@ -1010,26 +1059,29 @@ def sample():
     bs = list(build_dirs(conf))
     cat = make_catalog(conf, l, bs)
     ps = sorted(full(x["path"]) for e in ON_DISK for a in cat[e] for x in a["items"])
-    with ThreadPoolExecutor(6) as pool:
-        sizes = list(pool.map(du, ps + [b for _, b in bs]))
-    worktrees = [Path(w).parts for w in l["projects"]["worktrees"]]
-    names, by_name = build_names(l), {}
-    projects = {}
-    missed = [short(p) for p, n in zip(ps + [b for _, b in bs], sizes) if n is None]
+    every = ps + [b for _, b in bs]
+    sizes, together = freed(every, [*(full(x["path"]) for x in l["disk"]["do_not_enter"]), *conf["exclude"]])
+    worktrees, names = [Path(w).parts for w in l["projects"]["worktrees"]], build_names(l)
+    roots = [None] * len(ps) + [short(root) for root, _ in bs]
+    units = [short(p) for p in ps] + [IN + build_name(p, names) for _, p in bs]  # the instruction of each
+    extra = [None] * len(ps) + [short(root) if in_worktree(root, p, worktrees) else None for root, p in bs]
+    sums = lambda of: add_up(list(enumerate(sizes)), list(together.items()), of.__getitem__)
+    whole, in_trees, by_unit, count = sums(roots), sums(extra), sums(units), Counter(roots)
+    projects = {r: {"bytes": whole.get(r, 0), "worktrees": in_trees.get(r, 0), "count": count[r], "items": {}} for r in dict.fromkeys(roots) if r}
     for (root, p), n in zip(bs, sizes[len(ps):]):
-        row = projects.setdefault(short(root), {"bytes": 0, "worktrees": 0, "count": 0, "items": {}})
-        row["bytes"] += n or 0
-        k = build_name(p, names)
-        by_name[k] = by_name.get(k, 0) + (n or 0)
-        row["count"] += 1
-        row["worktrees"] += (n or 0) if in_worktree(root, p, worktrees) else 0
         if n and n >= SMALL:
-            row["items"][str(p.relative_to(root))] = n
+            projects[short(root)]["items"][str(p.relative_to(root))] = n
+    shared = {}  # what items of more than one instruction share
+    for who, n in together.items():
+        at = tuple(sorted({units[i] for i in who}))
+        if len(at) > 1:
+            shared[at] = shared.get(at, 0) + n
     st = os.statvfs(HOME)
     return {"date": date.today().isoformat(), "time": time.strftime("%H:%M"),
             "free": st.f_bavail * st.f_frsize, "disk": st.f_blocks * st.f_frsize,
-            "items": {short(p): n for p, n in zip(ps, sizes) if n and n >= SMALL},
-            "projects": {k: v for k, v in projects.items() if v["bytes"] >= SMALL}, "build": by_name, "unmeasured": missed,
+            "way": WAY, "items": {short(p): n for p, n in zip(ps, sizes) if n and n >= SMALL},
+            "projects": {k: v for k, v in projects.items() if v["bytes"] >= SMALL}, "build": {u[len(IN):]: n for u, n in by_unit.items() if u.startswith(IN)},
+            "shared": [[n, *at] for at, n in shared.items()], "unmeasured": [short(p) for p, n in zip(every, sizes) if n is None],
             "roots": sorted(short(p) for p in conf["projects"]), "left_out": sorted(short(p) for p in conf["exclude"]),
             "lists": marks(l)}
 
@@ -1062,16 +1114,26 @@ def measure():
 # ---- the page's data
 
 def totals(s, l, where):
-    """({environment: bytes}, {tool: {environment: bytes}}, {if_deleted: {environment: bytes}}). What has no instruction any more is in none."""
-    made = {x["folder"]: x for x in in_projects(l)}
-    rows = [("projects", made[k], n) for k, n in s.get("build", {}).items() if k in made]
-    rows += [(x["environment"], x, n) for p, n in s["items"].items() for x in [where(p)] if x]
-    by = {"tool": {}, "if_deleted": {}}
-    for c, x, n in rows:
-        for k in by:
-            at = by[k].setdefault(x[k], {})
-            at[c] = at.get(c, 0) + n
-    return {"projects": sum(v["bytes"] for v in s["projects"].values()), **{c: sum(n for e, _, n in rows if e == c) for c in ON_DISK}}, by["tool"], by["if_deleted"]
+    """What is freed together by all the items of: an environment, an area, a tool, a kind of if_deleted, the kinds that come back, and
+    everything. What has no instruction any more is in none."""
+    made = {x["path"]: ("projects", x) for x in in_projects(l)}
+    of = lambda p: made.get(p) or next(((x["environment"], x) for x in [where(p)] if x), None)
+    own = [(IN + k, n) for k, n in s["build"].items()] + list(s["items"].items())
+    together = [(at, n) for n, *at in s["shared"]]
+    known = {p: of(p) for at in ([p for p, _ in own], *(at for at, _ in together)) for p in at}
+
+    def by(kind):
+        return add_up(own, together, lambda p: known[p] and kind(*known[p]))
+
+    def divided(k):
+        """{value of the field k: {"all": bytes, environment: bytes}}"""
+        out = {v: {"all": n} for v, n in by(lambda e, x: x[k]).items()}
+        for (v, e), n in by(lambda e, x: (x[k], e)).items():
+            out[v][e] = n
+        return out
+    envs = by(lambda e, x: e)
+    return {"totals": {e: envs.get(e, 0) for e in ALL}, "all": by(lambda e, x: True).get(True, 0), "back": by(lambda e, x: x["if_deleted"] in BACK or None).get(True, 0),
+            "by_tool": divided("tool"), "by_deleted": divided("if_deleted"), "by_area": divided("area")}
 
 
 def left(run):
@@ -1105,7 +1167,7 @@ def covers(conf, l, cat):
             "mine": l["mine"]["instructions"], "public": len(l["book"]["instructions"]), "off": l["off"], "areas": cat,
             "names": {k: [{"name": area(v) if k == "area" else v, "mine": n not in names[k]["book"]} for n, v in names[k]["mine"].items()] for k in NAMED},
             "shared": l["system"]["shared_folders"],
-            "environment": {e: {k: l[e][k] for k in ("name", "about")} for e in ALL}, "default": l["if_deleted"]["default"], "back": BACK,
+            "environment": {e: {k: l[e][k] for k in ("name", "about")} for e in ALL}, "default": l["if_deleted"]["default"],
             "build": [{**x, "folder": x["path"][len(IN):]} for a in cat["projects"] for x in a["items"]],
             "found": [{**x, "path": short(full(x["path"])), "environment": e, "area": i} for e in ON_DISK for i, a in enumerate(cat[e]) for x in a["items"]],
             **{k: l[k]["values"] for k in ("if_deleted", "not_measured")}, "files": {k: short(list_file(k)) for k in [*LISTS, *YOURS]}}
@@ -1119,13 +1181,15 @@ def data(state):
            "about": {"url": f"http://127.0.0.1:{port()}/", "folder": short(HERE),
                      "book": short(list_file("book")), "mine": short(MINE), "catalog": short(CATALOG), "data": short(STORE), "config": short(CONFIG)}}
     cat = read_catalog(conf, l)
+    hist = [h for h in hist if h.get("way") == WAY]
     if hist:
         off = lookup([{"path": p} for p in l["off"] if not p.startswith(IN)])
         near = lookup(declared(l))
         where = lambda p: None if off(p) else near(p)
-        whole = lambda s: dict(s, **dict(zip(("totals", "by_tool", "by_deleted"), totals(s, l, where))))
+        whole = lambda s: dict(s, **totals(s, l, where))
         here, today = {short(full(x["path"])) for e in ON_DISK for a in cat[e] for x in a["items"]}, date.fromisoformat(hist[-1]["date"])
-        out["now"] = whole(dict(hist[-1], items={p: n for p, n in hist[-1]["items"].items() if p in here}))  # only what is in the catalog
+        out["now"] = whole(dict(hist[-1], items={p: n for p, n in hist[-1]["items"].items() if p in here},
+                                shared=[x for x in hist[-1]["shared"] if all(p in here or p.startswith(IN) for p in x[1:])]))  # only what is in the catalog
         for days in (1, 7, 30):  # the newest sample that is at least that old
             limit = (today - timedelta(days=days)).isoformat()
             old = next((h for h in reversed(hist) if h["date"] <= limit), None)

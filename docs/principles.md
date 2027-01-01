@@ -67,10 +67,15 @@ does not fit them is not made. If a principle itself has to change, it is change
 ## What is shown and what is deleted
 
 19. **The page shows the catalog, in two levels**: an area, or a project, and its items. There is no third.
+    **A size is what comes back to the disk if exactly that is deleted.** Two files can share one place on the disk, and it comes back only
+    when the last of them is deleted. So sizes do not add up: the size of an area, a project or a whole environment is counted from the places
+    its files use, not from the sizes of its items. To know who shares, a measurement passes over the other files of the disk too. It looks
+    at where a file lies and not at what is in it, and nothing of a file outside the catalog is kept or shown. The folders it does not enter are in a list.
     The size of an item does not say whether it enters, only how it is shown: under 10 MB, its size is not shown.
     The overview also shows the whole disk in one bar: what each environment holds, the rest of what is full, and what is free. The rest is
-    one number, the disk's own figure less the catalog. Nothing in it is named or looked at.
-    It also shows how much of the catalog comes back after deleting: the sizes added up by the `if_deleted` of the instructions. That sums up
+    one number, the disk's own figure less what the environments hold, and with it what they share. Nothing in it is named.
+    It also shows how much of the catalog comes back after deleting: what all the items with the same
+    `if_deleted` free together. That sums up
     what is written, and is not advice to delete.
 20. **diskwatch only measures.** Only `devrun clean --yes` deletes, and only what a recorded run created.
 21. **Nothing private is in this project.** Settings, your instructions, the catalog, measurements and runs are kept outside it.

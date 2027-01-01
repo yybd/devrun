@@ -1,0 +1,23 @@
+{
+  "about": "To know what comes back after deleting, a measurement passes over the files of the whole disk. It looks only at where they lie, and nothing of them is kept. These are the folders it does not enter: macOS asks before a program may look in them, or they are other disks. An item that is declared inside one of them is measured all the same.",
+
+  "do_not_enter": [
+    {"path": "/Volumes", "description": "Other disks"},
+    {"path": "~/.Trash", "description": "The trash"},
+    {"path": "~/Desktop", "description": "Your own files"},
+    {"path": "~/Documents", "description": "Your own files"},
+    {"path": "~/Downloads", "description": "Your own files"},
+    {"path": "~/Library/Calendars", "description": "Calendars"},
+    {"path": "~/Library/CloudStorage", "description": "Files of cloud services"},
+    {"path": "~/Library/Containers", "description": "Data of sandboxed apps"},
+    {"path": "~/Library/Group Containers", "description": "Data that sandboxed apps share"},
+    {"path": "~/Library/Mail", "description": "Mail"},
+    {"path": "~/Library/Messages", "description": "Messages"},
+    {"path": "~/Library/Mobile Documents", "description": "iCloud Drive"},
+    {"path": "~/Library/Photos", "description": "Photos"},
+    {"path": "~/Library/Safari", "description": "Safari"},
+    {"path": "~/Movies", "description": "Your own files"},
+    {"path": "~/Music", "description": "Your own files"},
+    {"path": "~/Pictures", "description": "Your own files"}
+  ]
+}

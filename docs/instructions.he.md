@@ -210,6 +210,7 @@ diskwatch share ~/.my-tool/cache  # print an instruction of yours, for the publi
 | [<span dir="ltr">`1-instructions.he.json`</span>](../instructions/1-instructions.he.json) | הגרסה העברית שלהן: רק טקסטים, צמודים לאנגלית |
 | <span dir="ltr">[`2-devrun.json`](../instructions/2-devrun.json)</span> | מה <span dir="ltr">`devrun clean`</span> רשאי להסיר, והמטמונים שהוא רק מדווח עליהם |
 | <span dir="ltr">[`3-find.json`](../instructions/3-find.json)</span> | איפה <span dir="ltr">`diskwatch find`</span> מחפש |
+| <span dir="ltr">[`4-disk.json`](../instructions/4-disk.json)</span> | התיקיות שהמדידה לא נכנסת אליהן כשהיא בודקת מי חולק מקום בדיסק |
 
 **זהירות עם <span dir="ltr">`2-devrun.json`</span>**: <span dir="ltr">`devrun clean`</span> מוחק את מה שהרצה יצרה בפריטים שתחת <span dir="ltr">`removable`</span>, ואת תיקיות הבנייה שהיא יצרה ו-git מתעלם מהן. הקובץ לא מצהיר על דבר: כל שורה היא ה-<span dir="ltr">`path`</span> של הוראה, ותחת <span dir="ltr">`removable`</span> אפשר גם <span dir="ltr">`keep`</span> (שמות בתוכו שלא מוסרים לעולם) או <span dir="ltr">`remove_with`</span> (הפקודה שמסירה אותו). פריט תחת <span dir="ltr">`removable`</span> חייב להיות בתוך <span dir="ltr">`~/Library`</span> או בתיקייה נסתרת.
 
