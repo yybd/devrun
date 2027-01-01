@@ -35,7 +35,7 @@ it starts the diskwatch server. Keep the folder you cloned, because the commands
 | Open the page | `diskwatch open` |
 | Keep the page in the Dock | in Safari, **File › Add to Dock**; in Chrome, **⋮ › Cast, save, and share › Install page as app** |
 | Measure now | the button on the page |
-| Look for folders no catalog declares | `diskwatch find` |
+| Look for folders that have no instruction | `diskwatch find` |
 | Update | `git pull && ./install.sh` |
 | Stop it and remove it from login | `diskwatch uninstall` |
 | Install it again | `diskwatch install` |
@@ -50,43 +50,44 @@ terminal has to stay open.
 
 1. **Only what may be deleted is measured.** Caches, builds, sessions, versions, models and virtual machines
    that development leaves behind. Programs, settings, sign-ins and source code are not.
-2. **Only what is declared is measured**, at exact paths. Nothing is guessed, and there is no "everything else".
-3. **The declarations are JSON files**, called the catalog. The code names no folder; the page shows the
-   catalog as it is.
-4. **One format in every file**: an area, and in it items. An item is one thing, measured and deleted whole,
-   and is never inside another item.
-5. **The catalog has two parts.** The public one comes with the project and suits everyone. Yours is
-   on your computer only, is added to the public one, and can turn off items of it.
+2. **Only what has an instruction is measured and shown.** Nothing is guessed, and there is no "everything else".
+3. **The instructions are JSON files**, and the only source. The public ones come with the project and suit everyone. Yours are on
+   your computer only, are added to them, and can turn items off.
+4. **One format**: an instruction is one item, at one exact path, with six fields, all needed. An item is measured and deleted
+   whole, and is never inside another item.
+5. **The catalog is made by a script**, from the instructions and the disk. Nobody writes it, and no model is needed.
 6. **diskwatch only measures.** Only `devrun clean --yes` deletes, and only what a recorded run created.
 
 This is the short form. The full list, which binds every change: **[docs/principles.md](docs/principles.md)**.
 
-## The catalog
+## The instructions and the catalog
 
 | Word | What it is | For example |
 |---|---|---|
-| **Catalog** | the JSON files with the lists of items that may be deleted: the public ones, and yours | `catalog/2-tools.json` |
+| **Principles** | what may be declared, and in what form | [`docs/principles.md`](docs/principles.md) |
+| **Instructions** | which items enter the catalog, with all their fields: the public ones, and yours | [the rulebook](docs/rulebook.md) |
+| **Catalog** | what of them is on this computer. A script makes it | `~/DevRuns/catalog.json` |
 | **Environment** | where the files are: inside projects, in a tool's own folder, or in folders all apps share | system |
 | **Area** | a tool or a subject; a name, not a folder | npm |
-| **Item** | a file or a folder of the area, at a path of its own. It has a size and can be deleted | `~/.npm/_cacache` |
+| **Item** | a file or a folder at one exact path. It has a size and can be deleted | `~/.npm/_cacache` |
 
 The three environments are the three tabs of the page:
 
-| Environment | What is in it | File |
-|---|---|---|
-| **1. Projects** | folders that builds create, such as `node_modules` and `target`, at any depth | [`1-projects.json`](catalog/1-projects.json) |
-| **2. Tools** | what each tool keeps in a folder of its own, such as `~/.claude` and the simulators | [`2-tools.json`](catalog/2-tools.json) |
-| **3. System** | what tools leave in shared folders, such as `~/Library/Caches` | [`3-system.json`](catalog/3-system.json) |
+| Environment | What is in it |
+|---|---|
+| **1. Projects** | folders that builds create, such as `node_modules` and `target`, at any depth |
+| **2. Tools** | what each tool keeps in a folder of its own, such as `~/.claude` and the simulators |
+| **3. System** | what tools leave in shared folders, such as `~/Library/Caches` |
 
 To fit it to your computer:
 
 ```bash
-diskwatch find                       # look for large folders that no catalog declares
-diskwatch add ~/.my-tool/cache       # add one to your catalog
-diskwatch off "Claude Code"          # do not measure an area, or one path
+diskwatch find                       # look for large folders that have no instruction
+diskwatch add ~/.my-tool/cache --area "My tool" --name Cache --tool "My tool" --if-deleted rebuilt --why "The tool fills it again"
+diskwatch off "Claude Code"          # leave an area, or one path, out of the catalog
 ```
 
-The format of the catalog and how it is built: **[docs/catalog.md](docs/catalog.md)**.
+The format, and how the catalog is made: **[docs/instructions.md](docs/instructions.md)**.
 
 Not measured: `~/Library/Containers`, where sandboxed apps (Docker Desktop too) keep their data, folders you
 left out, and folders macOS protects. The page says how many could not be read.
@@ -99,11 +100,11 @@ every item what happens if it is deleted.
 An overview, and a tab for each environment with its size. At the top of a tab, "What is measured here"
 shows its part of the catalog.
 
-- There are two levels: a row is an area, or a project, and a click shows its items: name, path, description, tool, and what
+- There are two levels: a row is an area, or a project, and a click shows its items: name, path, why it is here, tool, and what
   happens if each is deleted.
 - What is smaller than 100 MB is gathered in one row at the end. Under 10 MB, the size is not shown.
 - "What grew" appears after the second daily measurement. "—" means there is nothing to compare with, for
-  example because the catalog changed.
+  example because the instructions changed.
 - A project is the outermost folder above a build folder that has `.git`. Claude Code worktrees count under
   their project and are also shown separately. A folder of your own source with the name of a build folder is counted too.
 - It reads sizes, and does not open your files.
@@ -113,7 +114,7 @@ shows its part of the catalog.
 
 - **Projects**: the projects folders, and folders inside them to leave out. Until you choose, `~/Developer`,
   `~/Projects`, `~/code` and similar.
-- **The catalog**: your own items, and items not to measure. Nothing is deleted from the disk.
+- **The instructions**: your own, and items to leave out. Nothing is deleted from the disk.
 - **Daily measurement**: the hour, 03:30 unless you change it. If the computer slept through it, it
   measures on waking.
 
@@ -140,7 +141,7 @@ devrun clean 20260102-101500 --yes   # remove it
 | **Only reported** | What was written to caches all projects share: npm, pnpm, Gradle, Cargo and others |
 
 What it may remove outside the project, and the caches it reports, are listed in
-[`4-devrun.json`](catalog/4-devrun.json).
+[`2-devrun.json`](instructions/2-devrun.json).
 
 It does not see Docker images or emulator disks. What another program wrote to a shared cache during
 the run is counted too, and a file there that grew in place is not seen.
@@ -166,7 +167,8 @@ computer. `~/DevRuns` can be read only by you, because recorded commands may hol
 | File | What is in it |
 |---|---|
 | `~/.config/devrun/config.json` | your settings |
-| `~/.config/devrun/my-catalog.json` | your catalog: what you added, and what you turned off |
+| `~/.config/devrun/my-instructions.json` | your instructions: what you added, and what you turned off |
+| `~/DevRuns/catalog.json` | the catalog, made by the script |
 | `~/DevRuns/disk-history.jsonl` | the daily measurements |
 | `~/DevRuns/runs`, `~/DevRuns/ledger.md` | the recorded runs, and a table of them |
 | `~/Library/Logs/diskwatch.log` | the server's log |

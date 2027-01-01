@@ -1,0 +1,9 @@
+{
+  "about": "The three environments: where files are, and where projects are looked for.",
+
+  "projects": {"name": {"en": "Projects", "he": "סביבת הפרויקטים"}, "about": {"en": "What was created inside your projects folders: build folders, at any depth. Not the source code. {project} is any folder inside a project.", "he": "מה שנוצר בתוך תיקיות הפרויקטים: תיקיות בנייה, בכל עומק. לא קוד המקור. {project} הוא כל תיקייה בתוך פרויקט."}, "look_in": ["~/Developer", "~/Projects", "~/projects", "~/Code", "~/code", "~/dev", "~/src", "~/repos", "~/workspace"], "do_not_enter": [".git"], "worktrees": [".claude/worktrees"]},
+
+  "tools": {"name": {"en": "Tools", "he": "סביבת הכלים"}, "about": {"en": "What each tool keeps in a folder of its own, and can be deleted. The programs themselves are not measured.", "he": "מה שכל כלי שומר בתיקייה משלו, ואפשר למחוק. התוכנות עצמן לא נמדדות."}},
+
+  "system": {"name": {"en": "System", "he": "סביבת המערכת"}, "about": {"en": "What the work left in the folders all apps share: caches, logs and temporary files.", "he": "מה שהעבודה השאירה בתיקיות שמשותפות לכל האפליקציות: מטמונים, יומנים וקבצים זמניים."}, "shared_folders": [{"path": "~/Library/Caches", "description": {"en": "Caches of all apps", "he": "המטמונים של כל האפליקציות"}}, {"path": "~/Library/Logs", "description": {"en": "Logs of all apps", "he": "היומנים של כל האפליקציות"}}, {"path": "~/.cache", "description": {"en": "Caches of command-line tools", "he": "המטמונים של כלי שורת הפקודה"}}, {"path": "/private/tmp", "description": {"en": "Temporary files", "he": "קבצים זמניים"}}, {"path": "{user_cache}", "description": {"en": "Caches macOS makes for each user", "he": "מטמונים ש-macOS יוצר לכל משתמש"}}]}
+}

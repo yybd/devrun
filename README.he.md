@@ -38,7 +38,7 @@ cd devrun
 | לפתוח את הדף | <span dir="ltr">`diskwatch open`</span> |
 | לשמור את הדף ב-Dock | ב-Safari: <span dir="ltr">**File › Add to Dock**</span>. ב-Chrome: <span dir="ltr">**⋮ › Cast, save, and share › Install page as app**</span> |
 | למדוד עכשיו | הכפתור שבדף |
-| לאתר תיקיות שאף קטלוג לא מצהיר עליהן | <span dir="ltr">`diskwatch find`</span> |
+| לאתר תיקיות שאין להן הוראה | <span dir="ltr">`diskwatch find`</span> |
 | לעדכן | <span dir="ltr">`git pull && ./install.sh`</span> |
 | לעצור ולהסיר מהכניסה למחשב | <span dir="ltr">`diskwatch uninstall`</span> |
 | להתקין מחדש | <span dir="ltr">`diskwatch install`</span> |
@@ -51,44 +51,46 @@ cd devrun
 ## העקרונות
 
 1. **נמדד רק מה שמועמד למחיקה.** מטמונים, תוצרי בנייה, שיחות, גרסאות, מודלים ומכונות וירטואליות שהפיתוח משאיר. תוכנות, הגדרות, כניסות לחשבון וקוד מקור לא נמדדים.
-2. **נמדד רק מה שמוצהר**, בנתיבים מדויקים. המדידה לא מנחשת דבר, ואין "כל השאר".
-3. **ההצהרות הן קובצי JSON**, והם נקראים קטלוג. בקוד אין שם של אף תיקייה, והדף מציג את הקטלוג כמו שהוא.
-4. **פורמט אחד בכל הקבצים**: תחום, ובתוכו פריטים. פריט הוא דבר אחד, שנמדד ונמחק כולו, ואין פריט בתוך פריט.
-5. **לקטלוג שני חלקים.** הציבורי מגיע עם הפרויקט ומתאים לכולם. שלך נמצא רק במחשב שלך, מתווסף לציבורי, ויכול לכבות פריטים ממנו.
+2. **נמדד ומוצג רק מה שיש לו הוראה.** לא מנחשים דבר, ואין "כל השאר".
+3. **ספר ההוראות הוא קובצי JSON**, והם המקור היחיד. ההוראות הציבוריות מגיעות עם הפרויקט ומתאימות לכולם. שלך נמצאות רק במחשב שלך, מתווספות אליהן, ויכולות לכבות פריטים.
+4. **פורמט אחד**: הוראה היא פריט אחד, בנתיב אחד מדויק, עם שישה שדות, כולם חובה. פריט נמדד ונמחק כולו, ואין פריט בתוך פריט.
+5. **סקריפט יוצר את הקטלוג**, מההוראות ומהדיסק. אף אחד לא כותב אותו, ולא צריך מודל.
 6. **diskwatch רק מודד.** רק <span dir="ltr">`devrun clean --yes`</span> מוחק, ורק את מה שהרצה רשומה יצרה.
 
 זו הצורה הקצרה. הרשימה המלאה, שמחייבת כל שינוי: **[docs/principles.he.md](docs/principles.he.md)**.
 
-## הקטלוג
+## ההוראות והקטלוג
 
 | מושג | מה הוא | לדוגמה |
 |---|---|---|
-| **קטלוג** | קובצי ה-JSON עם הרשימות של הפריטים שמועמדים למחיקה: הציבוריים ושלך | <span dir="ltr">`catalog/2-tools.json`</span> |
+| **עקרונות** | מה מותר להצהיר, ובאיזו צורה | [העקרונות](docs/principles.he.md) |
+| **הוראות** | איזה פריטים נכנסים לקטלוג, עם כל השדות שלהם: הציבוריות ושלך | [ספר ההוראות](docs/rulebook.he.md) |
+| **קטלוג** | מה מתוכם נמצא במחשב הזה. סקריפט יוצר אותו | <span dir="ltr">`~/DevRuns/catalog.json`</span> |
 | **סביבה** | איפה הקבצים נמצאים: בתוך פרויקטים, בתיקייה של הכלי עצמו, או בתיקיות שמשותפות לכל האפליקציות | מערכת |
 | **תחום** | כלי או נושא. זה שם, לא תיקייה | npm |
-| **פריט** | קובץ או תיקייה של התחום, בנתיב מסוים. יש לו גודל ואפשר למחוק אותו | <span dir="ltr">`~/.npm/_cacache`</span> |
+| **פריט** | קובץ או תיקייה בנתיב אחד מדויק. יש לו גודל ואפשר למחוק אותו | <span dir="ltr">`~/.npm/_cacache`</span> |
 
 שלוש הסביבות הן שלוש הלשוניות שבדף:
 
-| סביבה | מה יש בה | קובץ |
-|---|---|---|
-| **1. פרויקטים** | תיקיות שנוצרות בבנייה, כמו <span dir="ltr">`node_modules`</span> ו-<span dir="ltr">`target`</span>, בכל עומק | <span dir="ltr">[`1-projects.json`](catalog/1-projects.json)</span> |
-| **2. כלים** | מה שכל כלי שומר בתיקייה משלו, כמו <span dir="ltr">`~/.claude`</span> והסימולטורים | <span dir="ltr">[`2-tools.json`](catalog/2-tools.json)</span> |
-| **3. מערכת** | מה שכלים משאירים בתיקיות משותפות, כמו <span dir="ltr">`~/Library/Caches`</span> | <span dir="ltr">[`3-system.json`](catalog/3-system.json)</span> |
+| סביבה | מה יש בה |
+|---|---|
+| **1. פרויקטים** | תיקיות שנוצרות בבנייה, כמו <span dir="ltr">`node_modules`</span> ו-<span dir="ltr">`target`</span>, בכל עומק |
+| **2. כלים** | מה שכל כלי שומר בתיקייה משלו, כמו <span dir="ltr">`~/.claude`</span> והסימולטורים |
+| **3. מערכת** | מה שכלים משאירים בתיקיות משותפות, כמו <span dir="ltr">`~/Library/Caches`</span> |
 
-כדי להתאים אותו למחשב שלך:
+כדי להתאים למחשב שלך:
 
 <div dir="ltr">
 
 ```bash
-diskwatch find                       # look for large folders that no catalog declares
-diskwatch add ~/.my-tool/cache       # add one to your catalog
-diskwatch off "Claude Code"          # do not measure an area, or one path
+diskwatch find                       # look for large folders that have no instruction
+diskwatch add ~/.my-tool/cache --area "My tool" --name Cache --tool "My tool" --if-deleted rebuilt --why "The tool fills it again"
+diskwatch off "Claude Code"          # leave an area, or one path, out of the catalog
 ```
 
 </div>
 
-הפורמט של הקטלוג ואיך הוא נבנה: **[docs/catalog.he.md](docs/catalog.he.md)**.
+הפורמט, ואיך הקטלוג נוצר: **[docs/instructions.he.md](docs/instructions.he.md)**.
 
 לא נמדדים: <span dir="ltr">`~/Library/Containers`</span>, שם אפליקציות מבודדות (גם Docker Desktop) שומרות את הנתונים שלהן, תיקיות שהחרגת, ותיקיות ש-macOS מגן עליהן. הדף מציין כמה תיקיות לא ניתן היה לקרוא.
 
@@ -98,9 +100,9 @@ diskwatch off "Claude Code"          # do not measure an area, or one path
 
 סקירה, ולשונית לכל סביבה עם הגודל שלה. בראש כל לשונית, "מה נסקר כאן" מציג את החלק שלה בקטלוג.
 
-- יש שתי רמות: שורה היא תחום, או פרויקט, ולחיצה עליה מראה את הפריטים: שם, נתיב, תיאור, כלי, ומה קורה אם מוחקים כל אחד.
+- יש שתי רמות: שורה היא תחום, או פרויקט, ולחיצה עליה מראה את הפריטים: שם, נתיב, למה נכנס, כלי, ומה קורה אם מוחקים כל אחד.
 - מה שקטן מ-100MB מרוכז בשורה אחת בסוף. מתחת ל-10MB לא מוצג גודל.
-- "מה גדל" מופיע אחרי המדידה היומית השנייה. "—" אומר שאין למה להשוות, למשל כי הקטלוג השתנה.
+- "מה גדל" מופיע אחרי המדידה היומית השנייה. "—" אומר שאין למה להשוות, למשל כי ההוראות השתנו.
 - פרויקט הוא התיקייה החיצונית ביותר מעל תיקיית הבנייה שיש בה <span dir="ltr">`.git`</span>. תיקיות worktree של Claude Code נספרות תחת הפרויקט שלהן, ומוצגות גם בנפרד. תיקיית קוד שלך ששמה כשם של תיקיית בנייה תיספר גם היא.
 - נקראים גדלים בלבד, והקבצים שלך לא נפתחים.
 - קבצים שמשותפים לכמה תיקיות (hard links, APFS clones) עלולים להיספר פעמיים, ולכן הסכומים משוערים.
@@ -108,7 +110,7 @@ diskwatch off "Claude Code"          # do not measure an area, or one path
 **הגדרות**, בדף:
 
 - **פרויקטים**: תיקיות הפרויקטים, ותיקיות בתוכן שלא יימדדו. עד שבוחרים: <span dir="ltr">`~/Developer`</span>, <span dir="ltr">`~/Projects`</span>, <span dir="ltr">`~/code`</span> ודומות.
-- **הקטלוג**: הפריטים שלך, ופריטים שלא לסרוק. שום דבר לא נמחק מהדיסק.
+- **ספר ההוראות**: ההוראות שלך, ופריטים שלא לסרוק. שום דבר לא נמחק מהדיסק.
 - **מדידה יומית**: השעה, 03:30 אם לא משנים. אם המחשב ישן באותה שעה, המדידה תתבצע כשיתעורר.
 
 את הפורט אפשר לשנות רק בקובץ <span dir="ltr">`~/.config/devrun/config.json`</span>. דוגמה נמצאת ב-<span dir="ltr">`config.example.json`</span>. אחרי השינוי מריצים <span dir="ltr">`diskwatch install`</span>.
@@ -136,7 +138,7 @@ devrun clean 20260102-101500 --yes   # remove it
 | **נשאר, אלא אם מוסיפים <span dir="ltr">`--used`</span>** | תיקייה שהשתמשו בה אחרי ההרצה |
 | **רק מדווח** | מה שנכתב למטמונים שמשותפים לכל הפרויקטים: npm, pnpm, Gradle, Cargo ואחרים |
 
-מה שמותר לו להסיר מחוץ לפרויקט, והמטמונים שהוא מדווח עליהם, רשומים ב-<span dir="ltr">[`4-devrun.json`](catalog/4-devrun.json)</span>.
+מה שמותר לו להסיר מחוץ לפרויקט, והמטמונים שהוא מדווח עליהם, רשומים ב-<span dir="ltr">[`2-devrun.json`](instructions/2-devrun.json)</span>.
 
 הוא לא רואה תמונות של Docker או דיסקים של אמולטורים. מה שתוכנה אחרת כתבה למטמון משותף בזמן ההרצה נספר גם הוא, וקובץ שם שגדל במקומו לא נראה.
 
@@ -156,7 +158,8 @@ devrun clean 20260102-101500 --yes   # remove it
 | קובץ | מה יש בו |
 |---|---|
 | <span dir="ltr">`~/.config/devrun/config.json`</span> | ההגדרות |
-| <span dir="ltr">`~/.config/devrun/my-catalog.json`</span> | הקטלוג שלך: מה הוספת ומה כיבית |
+| <span dir="ltr">`~/.config/devrun/my-instructions.json`</span> | ההוראות שלך: מה הוספת ומה כיבית |
+| <span dir="ltr">`~/DevRuns/catalog.json`</span> | הקטלוג, שהסקריפט יוצר |
 | <span dir="ltr">`~/DevRuns/disk-history.jsonl`</span> | המדידות היומיות |
 | <span dir="ltr">`~/DevRuns/runs`</span>, <span dir="ltr">`~/DevRuns/ledger.md`</span> | ההרצות שנרשמו, וטבלה שלהן |
 | <span dir="ltr">`~/Library/Logs/diskwatch.log`</span> | היומן של השרת |

@@ -1,5 +1,5 @@
 {
-  "about": "What devrun looks at before and after a run. It declares nothing: each path here is an item of the catalog, declared there. devrun clean removes only what the run itself created: in the items under removable, and build folders of 1-projects.json that git ignores.",
+  "about": "What devrun looks at before and after a run. It declares nothing: each path here is the path of an instruction. devrun clean removes only what the run itself created: in the items under removable, and build folders inside projects that git ignores.",
 
   "never_remove_note": "Items inside projects that are measured and never removed: they may hold versions you already published.",
 

@@ -4,9 +4,23 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-os.environ["DEVRUN_HOME"] = tempfile.mkdtemp()  # the tests never read the catalog of this computer
+os.environ["DEVRUN_HOME"] = tempfile.mkdtemp()  # the tests never read the instructions of this computer
 TOOL = ROOT / "diskwatch.py"
 PORT = 17321
+
+
+def row(path, **k):
+    """An instruction, with every field."""
+    return {"path": path, "area": "x", "name": "x", "tool": "js", "if_deleted": "lost", "why": "x", **k}
+
+
+def mine(*rows, off=()):
+    return {"instructions": list(rows), "off": list(off)}
+
+
+def words(path, **k):
+    """The same, as it is written after diskwatch add."""
+    return [path, *(w for f in ("area", "name", "tool", "if_deleted", "why") for w in ("--" + f.replace("_", "-"), row(path, **k)[f]))]
 
 
 class T(unittest.TestCase):
@@ -26,7 +40,7 @@ class T(unittest.TestCase):
         c = self.home / ".config/devrun/config.json"
         c.parent.mkdir(parents=True)
         c.write_text(json.dumps({"projects": ["~/work"], "exclude": ["~/work/keys"], "port": PORT}))
-        self.mine = self.home / ".config/devrun/my-catalog.json"
+        self.mine = self.home / ".config/devrun/my-instructions.json"
         self.hist = self.home / "DevRuns/disk-history.jsonl"
 
     def tearDown(self):
@@ -56,22 +70,22 @@ class T(unittest.TestCase):
         self.assertEqual(set(s["projects"]["~/work/app"]["items"]), {"target", ".claude/worktrees/w/target"})
         self.assertNotIn(str(self.home), json.dumps(s))
 
-    def test_your_catalog_is_added_to_the_public_one(self):
+    def test_your_instructions_are_added_to_the_public_ones(self):
         import diskwatch as d
         app = "~/Library/Application Support/Claude/"
         self.put("Library/Application Support/Tool/x", 12)
         self.put("Library/Application Support/Claude/scratch-workspaces/x", 11)
         self.put("Library/Application Support/Claude/simulator-builds/x", 13)
         self.put("work/app/renders/x", 15)
-        self.tool("add", "~/Library/Application Support/Tool", "--name", "My tool", "--tool", "Rust", "--if-deleted", "lost")
-        self.tool("add", "{project}/renders", "--description", "Videos")
-        self.assertEqual(json.loads(self.mine.read_text())["areas"], [
-            {"name": "My tool", "path": "~/Library/Application Support", "description": "My tool",
-             "items": [{"name": "My tool", "path": "Tool", "tool": "Rust", "if_deleted": "lost"}]},
-            {"name": "renders", "path": "{project}", "description": "Videos",
-             "items": [{"name": "renders", "path": "renders", "tool": "unknown", "if_deleted": "unknown"}]}])
-        for bad in (["~/.cache/uv"], ["~/.cache"], ["~/Library/Application Support"], ["~/missing"], ["~"], ["~/work/app"], ["{project}/dist"], ["{project}/../x"], ["~/.undeclared", "--if-deleted", "z"]):
-            self.assertIn("diskwatch: ", self.tool("add", *bad, ok=False), bad)
+        self.tool("add", *words("~/Library/Application Support/Tool", area="My tool", tool="Rust"))
+        self.tool("add", *words("{project}/renders", tool="unknown"))
+        self.assertEqual(json.loads(self.mine.read_text())["instructions"],  # in the order of the paths, and with every field
+                         [row("{project}/renders", tool="unknown"), row("~/Library/Application Support/Tool", area="My tool", tool="Rust")])
+        for bad in ("~/.cache/uv", "~/.cache", "~/Library/Application Support", "~/missing", "~", "~/work/app", "{project}/dist", "{project}/../x"):
+            self.assertIn("diskwatch: ", self.tool("add", *words(bad), ok=False), bad)
+        self.tool("add", *words("~/.undeclared", if_deleted="z"), ok=False)
+        self.put(".ssh/x", 1)
+        self.assertIn("diskwatch: never enters: ~/.ssh", self.tool("add", *words("~/.ssh"), ok=False))
         for x in (app + "simulator-builds", "Claude Code", "~/.cache/uv", "{project}/target"):  # one path, or an area by its name
             self.tool("off", x)
         self.tool("on", "~/.cache/uv")
@@ -87,9 +101,45 @@ class T(unittest.TestCase):
         self.assertAlmostEqual(by_tool[json.dumps({"en": "Claude desktop app", "he": "אפליקציית Claude"}, ensure_ascii=False)]["tools"] / 1e6, 11, delta=.5)
         self.assertAlmostEqual(by_tool['"Rust"']["tools"] / 1e6, 12, delta=.5)
         self.assertAlmostEqual(by_tool['"unknown"']["projects"] / 1e6, 15, delta=.5)
-        self.assertIn("catalog/1-projects.json", self.tool("share", "{project}/renders"))
+        self.assertIn("1-instructions.json", self.tool("share", "{project}/renders"))
         self.tool("drop", "{project}/renders")
-        self.assertEqual(len(json.loads(self.mine.read_text())["areas"]), 1)
+        self.assertEqual(len(json.loads(self.mine.read_text())["instructions"]), 1)
+
+    def test_every_field_is_needed_and_none_is_filled_in(self):
+        self.assertIn("missing: area, name, tool, if_deleted, why", self.tool("add", "~/.undeclared", ok=False))
+        for k in ("area", "name", "tool", "if_deleted", "why"):
+            self.assertIn(f"missing: {k}", self.tool("add", *words("~/.undeclared", **{k: " "}), ok=False))
+        self.assertFalse(self.mine.exists())
+
+    def catalog(self):
+        c = json.loads((self.home / "DevRuns/catalog.json").read_text())
+        return {y["path"]: {**y, "area": x["name"], "environment": e} for e in ("projects", "tools", "system") for x in c[e] for y in x["items"]}
+
+    def test_the_catalog_is_made_from_the_instructions_and_the_disk(self):
+        import diskwatch as d
+        import shutil
+        self.tool("measure")
+        c = self.catalog()
+        self.assertEqual(set(c), {"{project}/target", "~/.cache/uv", "~/.claude/projects"})  # and nothing of what has no instruction
+        rows = {x["path"]: x for x in d.read_list("book")["instructions"]}
+        for p, x in c.items():
+            self.assertEqual({k: x[k] for k in d.FIELDS}, rows[p])  # the fields are copied as they are
+        before = (self.home / "DevRuns/catalog.json").read_text().split('"projects"')[1]
+        self.tool("measure")
+        self.assertEqual((self.home / "DevRuns/catalog.json").read_text().split('"projects"')[1], before)  # the same disk gives the same catalog
+        shutil.rmtree(self.home / ".cache/uv")  # deleted from the computer: out of the catalog, and the instruction stays
+        s = self.go()[-1]
+        self.assertEqual(set(self.catalog()), {"{project}/target", "~/.claude/projects"})
+        self.assertNotIn("~/.cache/uv", s["items"])
+        self.put(".cache/uv/x", 11)
+        self.tool("measure")
+        self.assertIn("~/.cache/uv", self.catalog())
+        self.tool("add", *words("~/.undeclared"))  # every change makes it again
+        self.assertEqual(self.catalog()["~/.undeclared"]["mine"], True)
+        self.tool("off", "~/.cache/uv")
+        self.assertNotIn("~/.cache/uv", self.catalog())
+        self.tool("drop", "~/.undeclared")
+        self.assertNotIn("~/.undeclared", self.catalog())
 
     def test_a_file_is_declared_in_one_place_only(self):
         """In all the files together, also when the same file is written another way."""
@@ -98,68 +148,80 @@ class T(unittest.TestCase):
         (home / ".cache").mkdir(exist_ok=True)
         if not (home / "link").exists():
             (home / "link").symlink_to(home / ".cache")
-        area = lambda path, name: {"name": path + name, "path": path, "description": "x", "items": [{"name": "x", "path": name, "tool": "js", "if_deleted": "lost"}]}
-        d.lists({"areas": [area("~/.x", "y"), area("{project}", "renders")], "off": []})
-        for at, name, why in (("~/.cache", "uv", "already declared in .*3-system.json"), ("~/.CACHE", "Uv", "already declared"), ("~/link", "uv", "already declared"),
-                              (str(home / ".cache"), "uv", "already declared"), ("~/.cache/uv", "x", "inside another"), ("~", ".npm", "inside another"),
-                              ("{project}", "Target", "already declared"), ("{project}/app", "target", "already declared"), ("{project}", "apple", "inside another"),
-                              ("{project}/app/target", "x", "inside another")):
-            with self.assertRaisesRegex(ValueError, "my-catalog.json: .*" + why + ".*diskwatch drop", msg=(at, name)):
-                d.lists({"areas": [area(at, name)], "off": []})
-        with self.assertRaisesRegex(ValueError, "already declared in .*my-catalog.json"):
-            d.lists({"areas": [area("~/.x", "y"), area("~/.X", "y")], "off": []})
+        d.lists(mine(row("~/.x/y"), row("{project}/renders")))
+        for p, why in (("~/.cache/uv", "already declared in .*1-instructions.json"), ("~/.CACHE/Uv", "already declared"), ("~/link/uv", "already declared"),
+                       (str(home / ".cache/uv"), "already declared"), ("~/.cache/uv/x", "inside another"), ("~/.npm", "inside another"),
+                       ("{project}/Target", "already declared"), ("{project}/app/target", "already declared"), ("{project}/apple", "inside another"),
+                       ("{project}/app/target/x", "inside another"), ("~/.ssh", "never enters"), ("~/.SSH/keys", "never enters"), ("~/.local", "never enters")):
+            with self.assertRaisesRegex(ValueError, "my-instructions.json: .*" + why + ".*diskwatch drop", msg=p):
+                d.lists(mine(row(p)))
+        with self.assertRaisesRegex(ValueError, "already declared in .*my-instructions.json"):
+            d.lists(mine(row("~/.x/y"), row("~/.X/y")))
+        for k in ("area", "tool"):  # one way to write a name
+            with self.assertRaisesRegex(ValueError, f"calls its {k}"):
+                d.lists(mine(row("~/.x/y", **{k: "OLLAMA"})))
 
     def test_a_double_declaration_stops_the_measurement_and_can_be_taken_out(self):
-        self.mine.write_text(json.dumps({"areas": [{"name": "x", "path": "~/.cache", "description": "x", "items": [{"name": "x", "path": "uv", "tool": "js", "if_deleted": "lost"}]}], "off": []}))
+        self.mine.write_text(json.dumps(mine(row("~/.cache/uv"))))
         self.assertIn("already declared", self.tool("measure", ok=False))
         self.tool("drop", "~/.cache/uv")
         self.tool("measure")
-        self.mine.write_text(json.dumps({"areas": [{"name": "x", "path": "~/work/app", "description": "x", "items": [{"name": "x", "path": "data", "tool": "js", "if_deleted": "lost"}]}], "off": []}))
+        self.mine.write_text(json.dumps(mine(row("~/work/app/data"))))
         self.assertIn("overlaps a projects folder", self.tool("accept", ok=False))
 
     def test_a_file_edited_by_hand_is_refused_until_accepted(self):
         import diskwatch as d
-        self.tool("add", "~/.undeclared", "--tool", "js", "--if-deleted", "lost")
+        self.tool("add", *words("~/.undeclared"))
         self.tool("measure")
         c = json.loads(self.mine.read_text())
-        c["areas"][0]["items"][0]["tool"] = "rust"
+        c["instructions"][0]["tool"] = "rust"
         self.mine.write_text(json.dumps(c))
-        for a in (["measure"], ["off", "~/.undeclared/x"], ["add", "~/.tiny"]):
-            self.assertRegex(self.tool(*a, ok=a[0] == "add"), "diskwatch accept|Added")  # add checks all of it, as accept does
+        for a in (["measure"], ["off", "~/.undeclared/x"]):
+            self.assertIn("diskwatch accept", self.tool(*a, ok=False))
         self.mine.write_text(json.dumps(c, indent=4))
-        self.assertIn("my-catalog.json: changed by hand", self.tool("measure", ok=False))
+        self.assertIn("my-instructions.json: changed by hand", self.tool("measure", ok=False))
         self.assertIn("Accepted: ~/.config", self.tool("accept"))
+        self.assertEqual(self.mine.read_text(), d.layout(c))  # laid out like every other
         self.tool("measure")
         self.assertIn("accepted already", self.tool("accept"))
-        c["areas"].append({"name": "again", "path": "~", "description": "x", "items": [{"name": "x", "path": ".undeclared", "tool": "js", "if_deleted": "lost"}]})
+        c["instructions"].append(row("~/.undeclared"))
         self.mine.write_text(json.dumps(c))
         self.assertIn("already declared", self.tool("accept", ok=False))
-        self.mine.write_text('{"areas": [], "areas": [], "off": []}')
+        self.mine.write_text('{"instructions": [], "instructions": [], "off": []}')
         self.assertIn("written twice", self.tool("accept", ok=False))
-        d.lists({"areas": [], "off": []})  # the public files, as they are in this project, are accepted
+        d.lists(mine())  # the public files, as they are in this project, are accepted
 
-    def test_adding_to_an_area_and_to_the_public_catalog(self):
+    def test_adding_to_an_area_and_to_the_public_instructions(self):
         import shutil
         for n in ("a", "b"):
             self.put(f".new/{n}/x", 1)
-        self.tool("add", "~/.new/a", "--area", "New tool", "--name", "A")
-        self.tool("add", "~/.new/b", "--area", "New tool", "--name", "B", "--description", "Second")
-        m = json.loads(self.mine.read_text())["areas"]
-        self.assertEqual([(x["name"], x["path"], [y["name"] for y in x["items"]]) for x in m], [("New tool", "~/.new", ["A", "B"])])
-        self.assertIn("same name", self.tool("add", "~/.tiny", "--name", "New tool", ok=False))
+        self.tool("add", *words("~/.new/a", area="New tool"))
+        self.tool("add", *words("~/.new/b", area="new TOOL", tool="NPM"))  # a name that is known is written as it is
+        self.assertEqual([(x["area"], x["tool"]) for x in json.loads(self.mine.read_text())["instructions"]], [("New tool", "js"), ("New tool", "npm")])
+        c = json.loads((self.home / "DevRuns/catalog.json").read_text())
+        self.assertEqual([(x["path"], len(x["items"])) for x in c["tools"] if x["name"] == "New tool"], [("~/.new", 2)])
         tool = self.home / "copy"
         shutil.copytree(ROOT, tool, ignore=shutil.ignore_patterns(".git", "__pycache__"))
         go = lambda *a: subprocess.run([sys.executable, tool / "diskwatch.py", *a], capture_output=True, text=True, env=self.env)
         self.put("Library/Caches/some-tool/x", 1)
-        self.assertIn("catalog/3-system.json", go("add", "~/Library/Caches/some-tool", "--public", "--tool", "js", "--if-deleted", "rebuilt").stdout)
-        self.assertEqual(json.loads((tool / "catalog/3-system.json").read_text())["areas"][-1]["items"][0]["path"], "some-tool")
+        self.assertIn("It is in the catalog", go("add", *words("~/Library/Caches/some-tool"), "--public").stdout)
+        self.assertIn("not on this computer now", go("add", *words("~/.a-tool/cache"), "--public").stdout)
+        book = lambda: {x["path"] for x in json.loads((tool / "instructions/1-instructions.json").read_text())["instructions"]}
+        self.assertLessEqual({"~/Library/Caches/some-tool", "~/.a-tool/cache"}, book())
+        self.assertIn("~/.a-tool/cache", (tool / "docs/rulebook.he.md").read_text())
         self.assertEqual(go("measure").returncode, 0)
-        self.assertIn("already measured", go("add", "~/Library/Caches/some-tool").stderr)
+        self.assertIn("already measured", go("add", *words("~/Library/Caches/some-tool")).stderr)
+        self.assertEqual(go("drop", "~/.a-tool/cache", "--public").returncode, 0)
+        self.assertNotIn("~/.a-tool/cache", book())
+        self.assertIn("has no instruction", go("drop", "~/.cache/uv", "--public").stderr)  # devrun points to it
 
-    def test_the_files_are_laid_out_by_the_tool(self):
+    def test_the_files_and_the_rulebook_are_written_by_the_tool(self):
         import diskwatch as d
-        for which in (*d.ALL, "devrun"):
+        for which in ("environments", "book", "devrun", "find"):
             self.assertEqual(d.layout(d.read_list(which)), d.list_file(which).read_text(), which)
+        self.assertEqual(d.in_order(d.read_list("book")), d.read_list("book"))
+        for lang, p in d.BOOK_PAGES.items():
+            self.assertEqual(d.book_page(d.lists(mine(row("~/.x/y"))), lang), p.read_text())  # only the public ones are in it
 
     def test_old_measurements_are_read_in_todays_words(self):
         s = self.go()[-1]
@@ -188,19 +250,13 @@ class T(unittest.TestCase):
 
     def test_an_item_is_never_inside_another(self):
         import diskwatch as d
-        rows = [x["path"] for c in d.ALL for x in d.flat(d.lists({"areas": [], "off": []})[c]["areas"])]
+        rows = [x["path"] for x in d.lists(mine())["rows"]]
         self.assertEqual([(p, q) for p in rows for q in rows if d.holds(p, q)], [])
 
-    def test_devrun_points_to_the_catalog_and_an_area_keeps_its_tool(self):
+    def test_devrun_points_to_instructions(self):
         import diskwatch as d
-        own, l = d.read_list("devrun"), d.lists({"areas": [], "off": []})
-        self.assertLessEqual({x["path"] for x in own["shared"] + own["removable"]}, {x["path"] for x in d.declared(l)})
-        tools = {}
-        for c in d.ALL:
-            for x in l[c]["areas"]:
-                tools.setdefault(json.dumps(x["name"]), []).append({json.dumps(y["tool"]) for y in x["items"]})
-        for name, of in tools.items():
-            self.assertTrue(set.intersection(*of), f"{name} has no tool in common between the files")
+        own = d.read_list("devrun")
+        self.assertLessEqual({x["path"] for x in own["shared"] + own["removable"]}, {x["path"] for x in d.declared(d.lists(mine()))})
 
     def test_server(self):
         s = self.go()[-1]
@@ -259,15 +315,15 @@ class T(unittest.TestCase):
 
             self.put("tools/x", 11)
             ok = dict(projects=["~/work"])
-            new = lambda path, **k: {"new": [{"path": path, "name": "Tools", "tool": "js", "if_deleted": "lost", **k}]}
-            for bad in (new("~/.cache/uv"), new("~/tools", if_deleted="z"), new(None), new("~/.claude/projects/a"), new("~/work/app"), new("~/missing"), new("~"),
+            new = lambda path, **k: {"new": [row(path, **k)]}
+            for bad in (new("~/.cache/uv"), new("~/tools", if_deleted="z"), new("~/tools", why=""), new(None), new("~/.claude/projects/a"), new("~/work/app"), new("~/missing"), new("~"),
                         {"new": ["~/tools"]}, {"keep": "x"}, {"off": [3]}, {"off": ["~/../x"]}, {"off": ["/"]}, {"off": ["relative"]}):
                 self.assertEqual(send(**ok, **bad), 400, bad)
             self.assertFalse(self.mine.exists())
             self.assertEqual(send(**ok, **new("~/tools"), off=["~/.cache/uv", "~/.deleted-later", "{project}/target"]), 200)
             self.assertEqual(send(**ok), 200)  # a page that does not send them leaves them as they are
             m = json.loads(self.mine.read_text())
-            self.assertEqual(([x["path"] for x in m["areas"]], m["off"]), (["~"], ["~/.cache/uv", "~/.deleted-later", "{project}/target"]))
+            self.assertEqual(([x["path"] for x in m["instructions"]], m["off"]), (["~/tools"], ["~/.cache/uv", "~/.deleted-later", "{project}/target"]))
             for _ in range(50):
                 d = json.loads(ask("/data")[1])
                 if not d["measuring"]:
@@ -281,40 +337,37 @@ class T(unittest.TestCase):
             p.stdout.close()
 
     def test_the_docs_name_every_file_word_and_command(self):
-        """The docs explain the catalog and do not repeat it: what is declared is read in the files and on the page."""
+        """The docs explain the format; what is declared is read in the rulebook."""
         import diskwatch as d
         l = d.lists()
-        fields = {"name", "path", "description", "items", "tool", "if_deleted", "keep", "remove_with", "off"}
-        for name in ("docs/catalog.md", "docs/catalog.he.md"):
+        fields = {*d.FIELDS, "instructions", "never", "keep", "remove_with", "off"}
+        for name in ("docs/instructions.md", "docs/instructions.he.md"):
             text = (ROOT / name).read_text()
-            for w in [*d.LISTS.values(), "my-catalog.json", *(v["id"] for v in l["if_deleted"]["values"]), *fields]:
+            for w in [*d.LISTS.values(), "my-instructions.json", *(v["id"] for v in l["if_deleted"]["values"]), *fields]:
                 self.assertTrue(re.search(r"(?<![\w.])" + re.escape(w) + r"\b", text), f"{w} is missing from {name}")
-            for c in ("find", "add", "drop", "off", "on", "share"):
+            for c in ("find", "add", "drop", "off", "on", "share", "accept"):
                 self.assertIn(f"diskwatch {c}", text, name)
         for name in ("README.md", "README.he.md"):
             text = (ROOT / name).read_text()
             for c in ("install", "uninstall", "open", "find"):
                 self.assertIn(f"diskwatch {c}", text, name)
-            self.assertIn("docs/catalog", text)
+            self.assertIn("docs/instructions", text)
         for f in ROOT.glob("**/*.md"):  # no link to a file that is not there
             for link in re.findall(r"\]\((?!http|#)([^)#]+)", f.read_text()):
                 self.assertTrue((f.parent / link).exists(), f"{link} in {f.name}")
 
     def test_the_lists_are_read_from_the_files(self):
-        import diskwatch as d
         import shutil
         tool = self.home / "copy"
         shutil.copytree(ROOT, tool, ignore=shutil.ignore_patterns(".git", "__pycache__"))
-        own = tool / "catalog"
-        go = lambda: subprocess.run([sys.executable, tool / "diskwatch.py", "measure"], capture_output=True, text=True, env=self.env)
-        projects = json.loads((ROOT / "catalog/1-projects.json").read_text())
+        own = tool / "instructions"
+        go = lambda *a: subprocess.run([sys.executable, tool / "diskwatch.py", *(a or ["measure"])], capture_output=True, text=True, env=self.env)
 
         def put(name, value):
             (own / name).write_text(value if isinstance(value, str) else json.dumps(value))
 
-        def one(*items, **area):
-            return {"name": "Tools", "about": "x", "areas": [{"name": "x", "path": "~/.tool", "description": "x", "items": list(items), **area}]}
-        y = {"name": "y", "path": "b", "tool": "js", "if_deleted": "rebuilt"}
+        def one(*rows, **k):
+            return {"about": "x", "instructions": list(rows), "never": [{"path": "~/.keys", "why": "x"}], **k}
         self.put("work/app/my-output/x", 15)
         self.put("work/app/deep/my/output/x", 16)
         self.put("work/app/output/x", 16)
@@ -324,55 +377,43 @@ class T(unittest.TestCase):
         go()
         a = json.loads(self.hist.read_text())
         self.assertFalse([p for p in a["items"] if "tool" in p])
-        mine = {"name": "x", "path": "my-output", "tool": "js", "if_deleted": "rebuilt"}
-        inside = lambda at="{project}", **k: {**projects, "areas": [{"name": "Me", "path": at, "description": "x", "items": [{**mine, **k}]}]}
-        for bad in (inside("~/x"), inside("{project}", path="a*"), inside("{project}/.."), inside(tool=""), inside(if_deleted=None)):
-            put("1-projects.json", bad)
-            self.assertIn("ValueError: ", go().stderr, bad)
-        put("1-projects.json", {**projects, "areas": inside()["areas"] + [{**inside("{project}/my", path="output")["areas"][0], "name": "Other"}]})
-        good = one({**y, "path": "data-a"}, {**y, "path": "data-b", "tool": "rust"})
-        put("2-tools.json", good)
-        devrun = json.loads((own / "4-devrun.json").read_text())
-        put("4-devrun.json", {**devrun, "removable": [], "shared": []})
+        put("1-instructions.json", one(row("{project}/my-output"), row("{project}/my/output"), row("~/.tool/data-a"), row("~/.tool/data-b", tool="rust"), row("~/.cache/uv")))
+        devrun = json.loads((own / "2-devrun.json").read_text())
+        put("2-devrun.json", {**devrun, "removable": [], "shared": []})
         self.assertIn("not accepted yet", go().stderr)
-        subprocess.run([sys.executable, tool / "diskwatch.py", "accept"], check=True, capture_output=True, env=self.env)
+        self.assertEqual(go("accept").returncode, 0)
         go()
         s = json.loads(self.hist.read_text())
-        self.assertEqual(set(s["items"]), {"~/.tool/data-a", "~/.tool/data-b", "~/.cache/uv"})  # .cache is in the list of the system
+        self.assertEqual(set(s["items"]), {"~/.tool/data-a", "~/.tool/data-b", "~/.cache/uv"})
         self.assertEqual(set(s["projects"]["~/work/app"]["items"]), {"my-output", "deep/my/output"})
-        self.assertEqual(d.lookup(d.declared({"tools": good, "system": {"areas": []}}))("~/.tool/data-b/x")["tool"], "rust")  # the item that holds it
+        self.assertEqual({p: x["environment"] for p, x in self.catalog().items()}, {"{project}/my-output": "projects", "{project}/my/output": "projects",
+                                                                                  "~/.tool/data-a": "tools", "~/.tool/data-b": "tools", "~/.cache/uv": "system"})
         self.assertTrue(s["lists"]["projects"] != a["lists"]["projects"] and s["lists"]["items"] != a["lists"]["items"])
-        bads = [one({**y, "path": p}) for p in ("b/c", ".", "..", "*", "data-*", "")] + [one(y, path=p) for p in ("~/a/*", "~/a/./b", "~/a/../b", "Library", "{project}", "~/Library/Caches")]
-        for bad in ("{", "{}", one(), one(y, name=None, items=None), one(y, extra=1), one({**y, "extra": 1}), one({**y, "name": {"en": "x"}}), one(y, y), one(y, if_deleted="lost"), one(y, tool="js"), one({**y, "name": ""}),
-                    one({**y, "tool": None}), one({k: v for k, v in y.items() if k != "if_deleted"}), one({**y, "tool": {"en": "x"}}), one({**y, "if_deleted": "z"}),
-                    {**one(y), "areas": one(y)["areas"] + one(y, name="z", path="~/.tool/b")["areas"]}, {**one(y), "areas": one(y)["areas"] + one(y, path="~/.z")["areas"]}, *bads):
-            put("2-tools.json", bad)
+        y = row("~/.tool/b")
+        bads = [one({**y, "path": p}) for p in ("~/a/*", "~/a/data-*", "~/a/./b", "~/a/../b", "~/a/", "~", "", "Library", "{project}", "{project}/a*", "{project}/../x", "{other}/x", None, "~/.keys/a")]
+        bads += [one({**y, k: v}) for k in ("area", "name", "tool", "why") for v in ("", None, {"en": "x"})] + [one({k: v for k, v in y.items() if k != w}) for w in y]
+        for bad in ("{", "{}", one(y, y), one({**y, "extra": 1}), one({**y, "if_deleted": "z"}), one(y, never=[{"path": "~/.keys"}]), one(y, instructions="x"), one(y, row("~/.tool/c", tool="JS")), *bads):
+            put("1-instructions.json", bad)
             r = go()
-            self.assertIn("ValueError: ~/copy/catalog/2-tools.json: ", r.stderr.splitlines()[-1], bad)
+            self.assertIn("ValueError: ~/copy/instructions/1-instructions.json: ", r.stderr.splitlines()[-1], bad)
         self.assertEqual(json.loads(self.hist.read_text().splitlines()[-1])["items"], s["items"])  # the last good one stays
 
-    def test_a_mistake_in_your_catalog_names_the_file(self):
-        y = {"name": "x", "path": "b", "tool": "js", "if_deleted": "lost"}
-        one = lambda x=y, path="~/a", **k: json.dumps({"areas": [{"name": "x", "path": path, "description": "x", "items": [x]}], "off": [], **k})
-        for bad in ("{", "{}", one({**y, "tool": "NPM"}), one({**y, "if_deleted": ""}), one(path="~/*"), one(off="x"), one(off=["x"]), one({**y, "path": "."}), one(path="{project}/..")):
+    def test_a_mistake_in_your_instructions_names_the_file(self):
+        for bad in ("{", "{}", *(json.dumps(x) for x in (mine(row("~/a/b", tool="NPM")), mine(row("~/a/b", if_deleted="")), mine(row("~/*/b")), {**mine(), "off": "x"}, mine(off=["x"]),
+                                                          mine(row("~/a/.")), mine(row("{project}/../b")), {**mine(), "areas": []}))):
             self.mine.write_text(bad)
-            self.assertIn("ValueError: ~/.config/devrun/my-catalog.json: ", self.tool("measure", ok=False), bad)
+            self.assertIn("ValueError: ~/.config/devrun/my-instructions.json: ", self.tool("measure", ok=False), bad)
 
-    def test_every_list_has_one_format(self):
-        """An area and its items are written with the same fields in every file."""
+    def test_every_instruction_has_one_format(self):
+        """The same fields, in the same order, in the public ones and in the example of yours."""
         import diskwatch as d
-        l = d.lists()
-        example = json.loads((ROOT / "my-catalog.example.json").read_text())
+        example = json.loads((ROOT / "my-instructions.example.json").read_text())
         d.check_mine(example)
-        for rows in [example["areas"]] + [l[c]["areas"] for c in d.ALL]:
-            for x in rows:
-                self.assertEqual(list(x), ["name", "path", "description", "items"])
-                for y in x["items"]:
-                    self.assertTrue({"name", "path", "tool", "if_deleted"} <= set(y) <= {"name", "path", "description", "tool", "if_deleted"}, y)
-                    self.assertIn(y["if_deleted"], [v["id"] for v in l["if_deleted"]["values"]])
+        for x in d.read_list("book")["instructions"] + example["instructions"]:
+            self.assertEqual(tuple(x), d.FIELDS)
 
     def test_the_code_names_nothing_it_looks_for(self):
-        """What is looked for is written only in catalog/."""
+        """What is looked for is written only in instructions/."""
         import diskwatch as d
         l = d.lists()
         own = d.read_list("devrun")

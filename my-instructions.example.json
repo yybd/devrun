@@ -1,0 +1,22 @@
+{
+  "instructions": [
+    {
+      "path": "{project}/renders",
+      "area": "Video projects",
+      "name": "Rendered videos",
+      "tool": "unknown",
+      "if_deleted": "rebuilt",
+      "why": "Rendered again from the project"
+    },
+    {
+      "path": "~/Library/Application Support/com.example.my-app/models",
+      "area": "My app",
+      "name": "Downloaded models",
+      "tool": "My app",
+      "if_deleted": "downloaded",
+      "why": "What my app downloads when I test it"
+    }
+  ],
+
+  "off": ["~/.npm/_logs", "{project}/dist"]
+}

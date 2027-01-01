@@ -1,0 +1,141 @@
+<div dir="rtl">
+
+*[English](instructions.md) · עברית*
+
+# ההוראות והקטלוג
+
+- **ספר ההוראות** קובע איזה פריטים יכולים להיכנס לקטלוג, עם כל השדות שלהם. לקריאת כולן: **[ספר ההוראות](rulebook.he.md)**.
+- **הקטלוג** הוא מה שמתוכן נמצא במחשב הזה. סקריפט יוצר אותו, ואף אחד לא כותב אותו.
+
+הכללים המחייבים, ועל מה בכלל מצהירים: **[העקרונות](principles.he.md)**.
+
+## סביבה, תחום, פריט
+
+- **סביבה** היא איפה הקבצים נמצאים. יש שלוש: פרויקטים, כלים, מערכת. היא נקבעת לפי הנתיב.
+- **תחום** הוא כלי או נושא, כמו pip או הסימולטורים. זה שם שמקבץ פריטים, לא תיקייה.
+- **פריט** הוא קובץ או תיקייה בנתיב אחד מדויק. רק לפריט יש גודל, ורק פריט אפשר למחוק.
+
+## הפורמט
+
+הוראה היא פריט אחד. יש פורמט אחד, וכל ששת השדות חובה:
+
+<div dir="ltr">
+
+```json
+{
+  "path": "~/.ollama/models",
+  "area": "Ollama",
+  "name": {"en": "Models", "he": "מודלים"},
+  "tool": "Ollama",
+  "if_deleted": "downloaded",
+  "why": {"en": "Each model can be downloaded again", "he": "כל מודל אפשר להוריד שוב"}
+}
+```
+
+</div>
+
+| שדה | מה הוא אומר |
+|---|---|
+| <span dir="ltr">`path`</span> | נתיב אחד מדויק. הוא גם המזהה של ההוראה |
+| <span dir="ltr">`area`</span> | הכלי או הנושא שהיא שייכת אליו, כתוב באותה צורה בכל ההוראות |
+| <span dir="ltr">`name`</span> | מה זה |
+| <span dir="ltr">`tool`</span> | מי יצר אותו, כתוב באותה צורה בכל ההוראות. כשהנתיב לא אומר מי: רק מה שוודאי, או <span dir="ltr">`unknown`</span> |
+| <span dir="ltr">`if_deleted`</span> | מה קורה אם מוחקים: <span dir="ltr">`id`</span> מתוך <span dir="ltr">`0-if-deleted.json`</span>. מידע בלבד, אף כלי לא פועל לפיו |
+| <span dir="ltr">`why`</span> | למה הוא נכנס: למה אפשר למחוק אותו, או למה הוא גדל |
+
+הערכים של <span dir="ltr">`if_deleted`</span>:
+
+| ערך | מה קורה |
+|---|---|
+| <span dir="ltr">`rebuilt`</span> | הכלי יוצר אותו שוב לבד |
+| <span dir="ltr">`downloaded`</span> | חוזר מהאינטרנט |
+| <span dir="ltr">`partly`</span> | חלק חוזר וחלק לא |
+| <span dir="ltr">`lost`</span> | נמצא רק כאן |
+| <span dir="ltr">`unknown`</span> | תלוי בפרויקט או באפליקציה, כדאי לבדוק קודם מה בפנים |
+
+ובאופן כללי:
+
+- טקסט נכתב כרגיל, או באנגלית ובעברית: <span dir="ltr">`{"en": "…", "he": "…"}`</span>.
+- נתיב מתחיל ב-<span dir="ltr">`~/`</span>, ב-<span dir="ltr">`/`</span> או ב-<span dir="ltr">`{project}/`</span>, בלי <span dir="ltr">`*`</span>. <span dir="ltr">`{project}`</span> הוא כל תיקייה בתוך פרויקט, בכל עומק. <span dir="ltr">`{uid}`</span> הוא מספר המשתמש שלך, ו-<span dir="ltr">`{user_cache}`</span> הוא תיקיית המטמונים ש-macOS נותן לכל משתמש. קישורים מדולגים.
+- <span dir="ltr">`{project}`</span> הוא פרויקטים, נתיב בתוך אחת מ-<span dir="ltr">`shared_folders`</span> שבקובץ <span dir="ltr">`0-environments.json`</span> הוא מערכת, וכל השאר כלים.
+- טעות מוצגת בדף עם שם הקובץ, ושום דבר לא נמדד עד שהיא מתוקנת.
+
+## איך הקטלוג נוצר
+
+בכל מדידה, ובכל שינוי בהוראות, הסקריפט:
+
+1. עובר על ההוראות, הציבוריות ושלך;
+2. בודק אם הנתיב קיים במחשב הזה, ומדלג על מה שלא קיים או שכיבית;
+3. מעתיק את השדות של השאר, כמו שהם, לקובץ <span dir="ltr">`~/DevRuns/catalog.json`</span>, לפי סביבה ותחום.
+
+מה שאין לו הוראה לא נמצא בקטלוג, ולא מוצג בדף. פריט שנמחק מהמחשב יוצא מהקטלוג בפעם הבאה שהוא נוצר. ההוראה שלו נשארת, ולכן אם הפריט ייווצר שוב, הוא יחזור.
+
+## הוספה והורדה
+
+<div dir="ltr">
+
+```bash
+diskwatch add ~/.my-tool/cache --area "My tool" --name Cache --tool "My tool" --if-deleted rebuilt --why "The tool fills it again"
+diskwatch add "{project}/renders" --area Videos --name Renders --tool unknown --if-deleted rebuilt --why "Rendered again from the project"
+diskwatch drop ~/.my-tool/cache   # take an instruction out
+diskwatch off ~/.npm/_logs        # leave one item out of the catalog
+diskwatch off "Claude Code"       # leave out a whole area
+diskwatch on "Claude Code"        # put it back
+```
+
+</div>
+
+שם בתוך <span dir="ltr">`{project}`</span> תופס כל תיקייה בשם הזה, בכל הפרויקטים. כדאי לבחור שם שרק בניות משתמשות בו.
+
+<span dir="ltr">`add`</span> דוחה הוראה שחסר בה שדה ואומר איזה, נתיב שכבר יש לו הוראה, נתיב שנמצא בתוך אחר, ומה שרשום תחת <span dir="ltr">`never`</span>. דבר לא מתמלא לבד. <span dir="ltr">`add`</span> ו-<span dir="ltr">`drop`</span> פועלים על ההוראות שלך, ועם <span dir="ltr">`--public`</span> על הציבוריות. אף אחת מהפקודות האלה לא מוחקת דבר מהדיסק.
+
+**לא מומלץ לערוך קובץ ביד.** כל הפקודות, וגם הדף, שומרים דרך פונקציה אחת שבודקת את כל הכללים בכל הקבצים יחד. קובץ שנערך בדרך אחרת לא מתקבל, ושום דבר לא נמדד, עד שמריצים:
+
+<div dir="ltr">
+
+```bash
+diskwatch accept                  # check the edited files, and say exactly what is wrong in them
+```
+
+</div>
+
+מה שהתקבל רשום ב-<span dir="ltr">`0-accepted.json`</span>, ובשלך ב-<span dir="ltr">`my-instructions.accepted.json`</span>. הכלי כותב את שניהם.
+
+## חיפוש מה שאין לו הוראה
+
+<div dir="ltr">
+
+```bash
+diskwatch find                    # offers, and asks what to add; --least 100 shows folders from 100 MB
+diskwatch share ~/.my-tool/cache  # print an instruction of yours, for the public ones
+```
+
+</div>
+
+<span dir="ltr">`find`</span> מחפש פעם אחת, בטרמינל בלבד: בתיקיות הנסתרות של תיקיית הבית, בנתונים של אפליקציות, בקבצים זמניים, ובמה ש-git מתעלם ממנו בפרויקטים. הוא לא מוסיף דבר לבד. <span dir="ltr">`yours`</span> מסמן תיקייה שיש בה שם שלך או שהיא בפרויקט אחד בלבד, ו-<span dir="ltr">`check`</span> את השאר. הוא לא יכול לדעת אם תיקייה שייכת לפיתוח או אם מותר למחוק אותה: קודם בודקים מה בפנים.
+
+## ציבורי ושלך
+
+| | ציבורי | שלך |
+|---|---|---|
+| איפה | <span dir="ltr">`instructions/1-instructions.json`</span>, בתוך הפרויקט | <span dir="ltr">`~/.config/devrun/my-instructions.json`</span>, רק במחשב שלך |
+| מה שייך לשם | כלי שיש גם לאחרים, וכותב לאותו נתיב בכל Mac | האפליקציות שלך, תוצרים של פרויקט אחד, תיקייה שקיימת רק כאן |
+| שמות שמופיעים בו | רק של כלים, אף פעם לא של אדם או פרויקט | כל שם |
+| איך הוא משתנה | <span dir="ltr">`git pull`</span>, או pull request שנעשה עם <span dir="ltr">`--public`</span> | ההגדרות בדף, או הפקודות שלמעלה |
+
+שלך **מתווספות** לציבוריות, ולכן עדכונים ממשיכים להגיע. אם עדכון מוסיף הוראה לנתיב שכבר יש אצלך, שום דבר לא נמדד עד שמוציאים את שלך ב-<span dir="ltr">`diskwatch drop`</span>. בקובץ <span dir="ltr">`my-instructions.json`</span> שתי רשימות: <span dir="ltr">`instructions`</span>, בפורמט שלמעלה, ו-<span dir="ltr">`off`</span>, הנתיבים שלא נכנסים לקטלוג. ראה [דוגמה](../my-instructions.example.json).
+
+## הקבצים
+
+| קובץ | מה יש בו |
+|---|---|
+| <span dir="ltr">[`0-environments.json`](../instructions/0-environments.json)</span> | שלוש הסביבות, ואיפה מחפשים פרויקטים |
+| <span dir="ltr">[`0-if-deleted.json`](../instructions/0-if-deleted.json)</span> | מה יכול לקרות אחרי מחיקה |
+| <span dir="ltr">[`0-not-measured.json`](../instructions/0-not-measured.json)</span> | מה לא נמדד, כפי שהדף מציג |
+| <span dir="ltr">[`1-instructions.json`](../instructions/1-instructions.json)</span> | ההוראות הציבוריות, ותחת <span dir="ltr">`never`</span> מה שהוראה לא יכולה לציין |
+| <span dir="ltr">[`2-devrun.json`](../instructions/2-devrun.json)</span> | מה <span dir="ltr">`devrun clean`</span> רשאי להסיר, והמטמונים שהוא רק מדווח עליהם |
+| <span dir="ltr">[`3-find.json`](../instructions/3-find.json)</span> | איפה <span dir="ltr">`diskwatch find`</span> מחפש |
+
+**זהירות עם <span dir="ltr">`2-devrun.json`</span>**: <span dir="ltr">`devrun clean`</span> מוחק את מה שהרצה יצרה בפריטים שתחת <span dir="ltr">`removable`</span>, ואת תיקיות הבנייה שהיא יצרה ו-git מתעלם מהן. הקובץ לא מצהיר על דבר: כל שורה היא ה-<span dir="ltr">`path`</span> של הוראה, ותחת <span dir="ltr">`removable`</span> אפשר גם <span dir="ltr">`keep`</span> (שמות בתוכו שלא מוסרים לעולם) או <span dir="ltr">`remove_with`</span> (הפקודה שמסירה אותו). פריט תחת <span dir="ltr">`removable`</span> חייב להיות בתוך <span dir="ltr">`~/Library`</span> או בתיקייה נסתרת.
+
+</div>

@@ -31,29 +31,28 @@ class T(unittest.TestCase):
         return r, json.loads(f.read_text())
 
     def test_the_lists_are_read_from_the_files(self):
-        self.tool = self.home / "copy/devrun.py"  # a copy whose catalog can be changed
+        self.tool = self.home / "copy/devrun.py"  # a copy whose instructions can be changed
         shutil.copytree(TOOL.parent, self.tool.parent, ignore=shutil.ignore_patterns(".git", "__pycache__"))
-        own = self.tool.parent / "catalog"
-        l = json.loads((TOOL.parent / "catalog/4-devrun.json").read_text())
+        own = self.tool.parent / "instructions"
+        l = json.loads((TOOL.parent / "instructions/2-devrun.json").read_text())
         l["removable"] = [{"path": "~/.mine", "keep": ["stay*"]}]
         (self.home / ".mine").mkdir()
-        (own / "4-devrun.json").write_text(json.dumps(l))
+        (own / "2-devrun.json").write_text(json.dumps(l))
         accept = lambda: subprocess.run([sys.executable, self.tool.parent / "diskwatch.py", "accept"], check=True, capture_output=True, env={**os.environ, "DEVRUN_HOME": str(self.home)})
-        r = self.dr("run", "--", "touch", "ran")  # it only points to the catalog, so the item must be there
-        self.assertIn("~/.mine is not in the catalog", r.stderr)
-        mine = self.home / ".config/devrun/my-catalog.json"
+        r = self.dr("run", "--", "touch", "ran")  # it only points to instructions, so there must be one
+        self.assertIn("~/.mine has no instruction", r.stderr)
+        mine = self.home / ".config/devrun/my-instructions.json"
         mine.parent.mkdir(parents=True)
-        mine.write_text(json.dumps({"areas": [{"name": "Mine", "path": "~", "description": "x", "items": [
-            {"name": "x", "path": ".mine", "tool": "unknown", "if_deleted": "rebuilt"}]}], "off": []}))
+        mine.write_text(json.dumps({"instructions": [{"path": "~/.mine", "area": "Mine", "name": "x", "tool": "unknown", "if_deleted": "rebuilt", "why": "x"}], "off": []}))
         self.assertIn("not accepted yet", self.dr("run", "--", "touch", "ran").stderr)
         accept()
         _, run = self.run_(f"mkdir '{self.home}/.mine/new' '{self.home}/.mine/stay1' '{self.dd}/New-xyz'")
         self.assertEqual([Path(x["path"]).name for x in run["items"]], ["new"])
         for path, name in (("~", "Documents"), ("~", "Library"), ("/tmp", "x")):
             l["removable"][0]["path"] = f"{path}/{name}"
-            (own / "4-devrun.json").write_text(json.dumps(l))
+            (own / "2-devrun.json").write_text(json.dumps(l))
             r = self.dr("run", "--", "touch", "ran")
-            self.assertIn("4-devrun.json: removable must be", r.stderr, path)
+            self.assertIn("2-devrun.json: removable must be", r.stderr, path)
             self.assertFalse((self.repo / "ran").exists())
 
     def test_records_and_removes_only_what_is_new(self):
@@ -74,10 +73,10 @@ class T(unittest.TestCase):
             self.assertTrue(p.exists(), p)
 
     def test_your_build_folders_count_and_releases_stay(self):
-        mine = self.home / ".config/devrun/my-catalog.json"
+        mine = self.home / ".config/devrun/my-instructions.json"
         mine.parent.mkdir(parents=True)
-        mine.write_text(json.dumps({"areas": [{"name": "x", "path": "{project}", "description": "x", "items": [
-            {"name": n, "path": n, "tool": "unknown", "if_deleted": "rebuilt"} for n in ("renders", "releases")]}], "off": []}))
+        mine.write_text(json.dumps({"instructions": [{"path": "{project}/" + n, "area": "x", "name": n, "tool": "unknown", "if_deleted": "rebuilt", "why": "x"}
+                                                     for n in ("renders", "releases")], "off": []}))
         subprocess.run([sys.executable, TOOL.parent / "diskwatch.py", "accept"], check=True, capture_output=True, env={**os.environ, "DEVRUN_HOME": str(self.home)})
         self.sh("printf 'renders/\\nrelease/\\nreleases/\\nunknown/\\n' >> .gitignore")
         _, run = self.run_("for d in renders release releases unknown; do mkdir $d; echo x > $d/f; done")

@@ -1,0 +1,133 @@
+*English · [עברית](instructions.he.md)*
+
+# The instructions and the catalog
+
+- **The instructions** say which items may enter the catalog, and every field of them. To read them all: **[the rulebook](rulebook.md)**.
+- **The catalog** is what of them is on this computer. A script makes it, and nobody writes it.
+
+The binding rules, and what may be declared at all: **[the principles](principles.md)**.
+
+## Environment, area, item
+
+- An **environment** is where the files are. There are three: projects, tools, system. It follows from the path.
+- An **area** is a tool or a subject, such as pip or the simulators. It is a name that groups items, not a folder.
+- An **item** is a file or a folder at one exact path. Only an item has a size, and only an item can be deleted.
+
+## The format
+
+An instruction is one item. There is one format, and all six fields are needed:
+
+```json
+{
+  "path": "~/.ollama/models",
+  "area": "Ollama",
+  "name": {"en": "Models", "he": "מודלים"},
+  "tool": "Ollama",
+  "if_deleted": "downloaded",
+  "why": {"en": "Each model can be downloaded again", "he": "כל מודל אפשר להוריד שוב"}
+}
+```
+
+| Field | What it says |
+|---|---|
+| `path` | one exact path. It is also what the instruction is known by |
+| `area` | the tool or subject it belongs to, written the same in every instruction |
+| `name` | what it is |
+| `tool` | who made it, written the same in every instruction. When the path does not tell: only what is certain, or `unknown` |
+| `if_deleted` | what happens if you delete it: an `id` from `0-if-deleted.json`. Information only; no tool acts on it |
+| `why` | why it enters: why it may be deleted, or why it grows |
+
+The values of `if_deleted`:
+
+| Value | What happens |
+|---|---|
+| `rebuilt` | the tool makes it again by itself |
+| `downloaded` | comes back from the internet |
+| `partly` | some of it comes back and some does not |
+| `lost` | exists only here |
+| `unknown` | depends on the project or the app; look inside first |
+
+And in general:
+
+- A text is plain, or given in English and Hebrew: `{"en": "…", "he": "…"}`.
+- A path starts with `~/`, `/` or `{project}/`, without `*`. `{project}` is any folder inside a project, at any depth. `{uid}` is your
+  user number, and `{user_cache}` the folder macOS gives each user for caches. Links are skipped.
+- `{project}` is projects; a path inside one of the `shared_folders` of `0-environments.json` is system; anything else is tools.
+- A mistake is shown on the page with the name of the file, and nothing is measured until it is fixed.
+
+## How the catalog is made
+
+With every measurement, and with every change to the instructions, the script:
+
+1. goes over the instructions, the public ones and yours;
+2. checks whether the path is on this computer, and passes over the ones that are not, or that you turned off;
+3. copies the fields of the others, as they are, into `~/DevRuns/catalog.json`, grouped by environment and area.
+
+What has no instruction is not in the catalog, and is not shown on the page. An item that was deleted from the computer leaves the
+catalog the next time it is made. Its instruction stays, so if the item is made again, it comes back.
+
+## Adding and taking out
+
+```bash
+diskwatch add ~/.my-tool/cache --area "My tool" --name Cache --tool "My tool" --if-deleted rebuilt --why "The tool fills it again"
+diskwatch add "{project}/renders" --area Videos --name Renders --tool unknown --if-deleted rebuilt --why "Rendered again from the project"
+diskwatch drop ~/.my-tool/cache   # take an instruction out
+diskwatch off ~/.npm/_logs        # leave one item out of the catalog
+diskwatch off "Claude Code"       # leave out a whole area
+diskwatch on "Claude Code"        # put it back
+```
+
+A name inside `{project}` catches every folder with that name, in all your projects. Choose one that only builds use.
+
+`add` refuses an instruction with a missing field and says which, a path that has an instruction already, one inside another, and what is
+under `never`. Nothing is filled in for you. `add` and `drop` work on your instructions, and with `--public` on the public ones.
+None of these commands deletes anything from the disk.
+
+**Editing by hand is not recommended.** Every command, and the page, save through one function that checks all the rules in all the
+files together. A file that was edited in another way is refused, and nothing is measured, until you run:
+
+```bash
+diskwatch accept                  # check the edited files, and say exactly what is wrong in them
+```
+
+What was accepted is kept in `0-accepted.json`, and for yours in `my-instructions.accepted.json`. The tool writes both.
+
+## Looking for what has no instruction
+
+```bash
+diskwatch find                    # offers, and asks what to add; --least 100 shows folders from 100 MB
+diskwatch share ~/.my-tool/cache  # print an instruction of yours, for the public ones
+```
+
+`find` looks once, in Terminal only: in the hidden folders of the home folder, app data, temporary files, and what git ignores in your
+projects. It adds nothing by itself. `yours` marks a folder that carries a name of yours or is in one project only, and
+`check` the others. It cannot tell whether a folder belongs to development or may be deleted: look inside first.
+
+## Public and yours
+
+| | Public | Yours |
+|---|---|---|
+| Where | `instructions/1-instructions.json`, in the project | `~/.config/devrun/my-instructions.json`, on your computer only |
+| What belongs there | a tool others have too, that writes to the same path on every Mac | your apps, outputs of one project, a folder that exists only here |
+| Names in it | of tools only, never of a person or a project | anything |
+| How it changes | `git pull`, or a pull request made with `--public` | Settings on the page, or the commands above |
+
+Yours are **added to** the public ones, so updates keep arriving. When an update adds an instruction for a path that yours already has,
+nothing is measured until you take yours out with `diskwatch drop`. `my-instructions.json` has two lists: `instructions`, in the
+format above, and `off`, the paths left out of the catalog. See [the example](../my-instructions.example.json).
+
+## The files
+
+| File | What is in it |
+|---|---|
+| [`0-environments.json`](../instructions/0-environments.json) | the three environments, and where projects are looked for |
+| [`0-if-deleted.json`](../instructions/0-if-deleted.json) | what can happen after deleting |
+| [`0-not-measured.json`](../instructions/0-not-measured.json) | what is not measured, as the page shows it |
+| [`1-instructions.json`](../instructions/1-instructions.json) | the public instructions, and under `never` what no instruction may name |
+| [`2-devrun.json`](../instructions/2-devrun.json) | what `devrun clean` may remove, and the caches it only reports |
+| [`3-find.json`](../instructions/3-find.json) | where `diskwatch find` looks |
+
+**Take care with `2-devrun.json`**: `devrun clean` deletes what a run created in the items under `removable`, and
+the build folders it created that git ignores. It declares nothing: each entry is the `path` of an instruction, and under `removable`
+also `keep` (names in it that are never removed) or `remove_with` (the command that removes them). An item under `removable` must be
+inside `~/Library` or a hidden folder.
