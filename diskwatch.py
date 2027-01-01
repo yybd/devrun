@@ -8,11 +8,19 @@ leaves on the disk and may be deleted, and shows on one page what holds the disk
   diskwatch measure     measure now, without the server
   diskwatch serve       run the server in this terminal
 
-It only measures; it never removes anything. The page is served to this computer only.
-What it looks for is written in the files in places/. Settings, all optional:
-~/.config/devrun/config.json (see config.example.json).
+What is measured is written in the catalog: the public part in catalog/, and yours in
+~/.config/devrun/my-catalog.json, which stays on this computer.
+
+  diskwatch find        look once for large folders that no catalog declares, and offer them
+  diskwatch add PATH    declare a file or a folder in your catalog (--name, --description, --kind, --if-deleted)
+  diskwatch drop PATH   take an item out of your catalog
+  diskwatch off PATH    do not measure an item, or a whole area given by its name; on PATH measures it again
+  diskwatch share PATH  print an item of yours as it should be written in the public catalog
+
+It only measures; it never removes anything from the disk. The page is served to this computer only.
+Other settings, all optional: ~/.config/devrun/config.json (see config.example.json).
 """
-import json, os, plistlib, re, subprocess, sys, threading, time
+import argparse, getpass, json, os, plistlib, re, subprocess, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta
 from fnmatch import fnmatchcase
@@ -26,15 +34,16 @@ HISTORY = STORE / "disk-history.jsonl"
 CONFIG = HOME / ".config/devrun/config.json"
 LIB = HOME / "Library"
 LABEL = "local.diskwatch"
-SMALL = 10_000_000  # places below this are not stored
-PART = 100_000_000  # nor parts of a place below this
+SMALL = 10_000_000  # items below this are not stored
+PART = 100_000_000  # nor parts of an item below this
 HERE = Path(__file__).resolve().parent
 LISTS = {"if_deleted": "0-if-deleted.json", "kinds": "0-kinds.json", "not_measured": "0-not-measured.json",
-         "projects": "1-projects.json", "tools": "2-tools.json", "system": "3-system.json", "devrun": "4-devrun.json"}
-ALL = ("projects", "tools", "system")  # the environments, each a list of places
-PLACES = ALL[1:]  # the ones with a fixed path on the disk; those of a project are looked for in every project
+         "projects": "1-projects.json", "tools": "2-tools.json", "system": "3-system.json", "devrun": "4-devrun.json",
+         "find": "5-find.json"}
+ALL = ("projects", "tools", "system")  # the environments, each a list of areas
+ON_DISK = ALL[1:]  # the ones with a fixed path on the disk; those of a project are looked for in every project
 IN = "{project}/"
-OWN = CONFIG.parent / "places"  # a file with the same name here is read instead
+MINE = CONFIG.parent / "my-catalog.json"  # the catalog of this computer: added to the public one, never part of it
 
 
 def full(p):
@@ -44,8 +53,7 @@ def full(p):
 
 
 def list_file(which):
-    own = OWN / LISTS[which]
-    return own if own.exists() else HERE / "places" / LISTS[which]
+    return MINE if which == "mine" else HERE / "catalog" / LISTS[which]
 
 
 def read_list(which):
@@ -60,39 +68,61 @@ def read_list(which):
         raise ValueError(f"{short(p)}: {e}") from None
 
 
-def lists():
-    """Everything diskwatch looks for, from the files in places/. This is the only place it is written; the
-    files are read again every time, so an edit needs no restart."""
-    l = {which: read_list(which) for which in LISTS if which != "devrun"}
+def read_mine():
+    return read_list("mine") if MINE.exists() else {"areas": [], "off": []}
+
+
+def lists(mine=None):
+    """Everything diskwatch looks for: the public catalog in catalog/, and the one of this computer added to
+    it. This is the only place it is written; the files are read again every time, so an edit needs no restart."""
+    l = {which: read_list(which) for which in LISTS if which not in ("devrun", "find")}
+    mine = read_mine() if mine is None else mine
     kinds, after = ({v["id"] for v in l[k]["values"]} for k in ("kinds", "if_deleted"))
-    seen = set()
-    for which in ALL:
-        for x in flat(l[which]["places"]):
+
+    def check(which, rows, seen):
+        for x in rows:
             p = x["path"]
             bad = (f"needs a kind from {LISTS['kinds']}" if x.get("kind") not in kinds else
                    f"needs an if_deleted from {LISTS['if_deleted']}" if x.get("if_deleted") not in after else
                    "is declared twice" if p in seen else
-                   f"belongs in {LISTS[environment(l, p)]}" if environment(l, p) != which else "")
+                   f"belongs in {LISTS[environment(l, p)]}" if which != "mine" and environment(l, p) != which else "")
             if bad:
                 raise ValueError(f"{short(list_file(which))}: {p} {bad}")
             seen.add(p)
-    return l
+    seen, own = set(), set()
+    for which in ALL:
+        check(which, flat(l[which]["areas"]), seen)
+    check("mine", flat(mine["areas"]), own)
+    for c in ALL:  # when both declare a path, yours is the one that counts
+        l[c]["areas"] = pick(l[c]["areas"], lambda p: p not in own) + [
+            {**x, "mine": True} for x in pick(mine["areas"], lambda p: environment(l, p) == c)]
+    return {**l, "off": mine["off"]}
+
+
+def pick(rows, keep):
+    """The areas, each with only the items that keep() accepts; an area left with none is dropped."""
+    out = [{**x, "items": [y for y in x["items"] if keep(joined(x, y))]} for x in rows]
+    return [x for x in out if x["items"]]
+
+
+def joined(x, y):
+    return x["path"] if y["path"] == "." else x["path"].rstrip("/") + "/" + y["path"]
 
 
 def flat(rows):
-    """The paths of a list of places, one by one, each in full and with the number of its place."""
-    return [{**y, "place": i, "whole": y["path"] == ".", "path": x["path"] if y["path"] == "." else x["path"].rstrip("/") + "/" + y["path"]}
-            for i, x in enumerate(rows) for y in x["paths"]]
+    """The items of a list of areas, one by one, each in full and with the number of its area."""
+    return [{**y, "area": i, "whole": y["path"] == ".", "path": joined(x, y), **({"mine": True} if x.get("mine") else {})}
+            for i, x in enumerate(rows) for y in x["items"]]
 
 
 def declared(l):
     """Every declared path outside the projects, with its environment."""
-    return [{**x, "category": c} for c in PLACES for x in flat(l[c]["places"])]
+    return [{**x, "category": c} for c in ON_DISK for x in flat(l[c]["areas"])]
 
 
 def in_projects(l):
     """The folders looked for inside projects: "folder" is a name, or the end of a path (gen/apple/Externals)."""
-    return [{**x, "folder": x["path"][len(IN):]} for x in flat(l["projects"]["places"])]
+    return [{**x, "folder": x["path"][len(IN):]} for x in flat(l["projects"]["areas"])]
 
 
 def environment(l, path):
@@ -103,20 +133,20 @@ def environment(l, path):
     return "system" if any(at.startswith(f"{full(x['path'])}/") for x in l["system"]["shared_folders"]) else "tools"
 
 
-def check_places(rows, inside=False):
-    """The one format of every list. A place is a tool or a subject ("pip"), a path is a folder or a file on
-    the disk. A place has a name, the path where it is, a description, and one path or more in "paths"."""
+def check_areas(rows, inside=False):
+    """The one format of every list. An area is a tool or a subject ("pip"), an item is a file or a
+    folder of it, at a path of its own. An area has a name, a path, a description, and one item or more in "items"."""
     for x in rows:
         x["name"], x["path"], x["description"]
-        if not x.get("paths"):
-            raise ValueError(f"a place needs one path or more, in \"paths\": {x['path']}")
+        if not x.get("items"):
+            raise ValueError(f"an area needs one item or more, in \"items\": {x['path']}")
         if "if_deleted" in x or "kind" in x:
-            raise ValueError(f"kind and if_deleted belong to a path in \"paths\", not to the place: {x['path']}")
-        for y in x["paths"]:
+            raise ValueError(f"kind and if_deleted belong to an item in \"items\", not to the area: {x['path']}")
+        for y in x["items"]:
             if not all(y[k] for k in ("name", "path", "kind", "if_deleted")) or "/" in y["path"]:
-                raise ValueError(f"inside {x['path']}, a path is one name, without /: {y['path']}")
-            if y["path"] == "." and len(x["paths"]) > 1:
-                raise ValueError(f"\".\" is the whole folder and must be the only path of {x['path']}")
+                raise ValueError(f"inside {x['path']}, the path of an item is one name, without /: {y['path']}")
+            if y["path"] == "." and len(x["items"]) > 1:
+                raise ValueError(f"\".\" is the whole folder and must be the only item of {x['path']}")
             if y.get("item_names", READERS[0]) not in READERS:
                 raise ValueError(f"item_names must be one of: {', '.join(READERS)}")
     paths = [x["path"] for x in flat(rows)]
@@ -153,7 +183,7 @@ def check_projects(c):
     check_paths(c["look_in"])
     if any("*" in p for p in c["look_in"]):
         raise ValueError("look_in holds folders, without *")
-    check_places(c["places"], inside=True)
+    check_areas(c["areas"], inside=True)
     check_names(c["do_not_enter"])
     if not isinstance(c["worktrees"], list) or not all(isinstance(x, str) and x.strip("/") for x in c["worktrees"]):
         raise ValueError("worktrees must be a list of paths inside a project")
@@ -161,7 +191,7 @@ def check_projects(c):
 
 def check_list(c):
     check_category(c)
-    check_places(c["places"])
+    check_areas(c["areas"])
 
 
 def check_system(c):
@@ -172,11 +202,11 @@ def check_system(c):
 
 
 def check_devrun(c):
-    check_places(c["more_build_folders"], inside=True)
+    check_areas(c["more_build_folders"], inside=True)
     check_names([x["path"][len(IN):] for x in flat(c["more_build_folders"])])
     check_names(c["never_remove"])
-    check_places(c["shared"])
-    check_places(c["removable"])
+    check_areas(c["shared"])
+    check_areas(c["removable"])
     for x in flat(c["removable"]):  # devrun deletes in these, so never a folder that may hold your own files
         if not re.match(r"~/(Library/[^/]+/|\.[^/]+)", x["path"]) or "*" in x["path"]:
             raise ValueError(f"removable must be inside ~/Library or a hidden folder: {x['path']}")
@@ -195,12 +225,32 @@ def check_not_measured(c):
     check_paths([x["path"] for x in c["values"] if x["name"] and "path" in x])
 
 
-CHECK = {"if_deleted": check_values, "kinds": check_values, "not_measured": check_not_measured, "projects": check_projects,
+def check_mine(c):
+    """Your catalog: the same format, and what not to measure. An area may be in any environment."""
+    for inside in (True, False):
+        check_areas([x for x in c["areas"] if (x["path"] + "/").startswith(IN) == inside], inside)
+    if not isinstance(c["off"], list):
+        raise ValueError("off is a list of paths")
+    check_paths([p for p in c["off"] if not str(p).startswith(IN)])
+
+
+def check_find(c):
+    for x in c["look_in"] + c["leave_out"]:
+        if not x["path"].startswith(("~/", "/", "{user_cache}/")) or "*" in x["path"].rpartition("/")[0]:
+            raise ValueError(f"a path must start with ~/ or /, with * only in the last part: {x['path']}")
+
+
+CHECK = {"mine": check_mine, "find": check_find, "if_deleted": check_values, "kinds": check_values, "not_measured": check_not_measured, "projects": check_projects,
          "tools": check_list, "system": check_system, "devrun": check_devrun}
 
 
 def build_names(l):
-    return {x["folder"] for x in in_projects(l)}
+    """The build folders that are measured: all but the ones turned off."""
+    return {x["folder"] for x in in_projects(l)} - off_folders(l)
+
+
+def off_folders(l):
+    return {p[len(IN):] for p in l.get("off", []) if p.startswith(IN)}
 
 
 def build_name(path, names):
@@ -220,15 +270,7 @@ def config():
             if p.is_dir() and (p.stat().st_dev, p.stat().st_ino) not in seen:  # src and Src are one folder
                 seen.add((p.stat().st_dev, p.stat().st_ino))
                 roots.append(p)
-    return {"projects": roots, "exclude": {os.path.realpath(full(p)) for p in c.get("exclude", [])},
-            "add": [{**x, "path": full(x["path"])} for x in map(by_hand, c.get("add_places", []))], "remove": [full(p) for p in c.get("remove_places", [])],
-            "at": c.get("at", "03:30")}
-
-
-def by_hand(x):
-    """A path added in Settings: the path alone, or with its kind."""
-    x = {"path": x} if isinstance(x, str) else x
-    return {"path": x["path"], "kind": x.get("kind")}
+    return {"projects": roots, "exclude": {os.path.realpath(full(p)) for p in c.get("exclude", [])}, "at": c.get("at", "03:30")}
 
 
 def port():  # apart from config(), so that a mistake in a list does not stop the server
@@ -265,39 +307,222 @@ def save_config(new):
     projects = clean_folders(new["projects"])
     if not projects:
         raise ValueError("choose at least one projects folder")
-    kept = {k: new[k] for k in ("add", "remove") if k in new}
-    if not all(isinstance(v, list) and all(isinstance(x, str) or k == "add" and isinstance(x, dict) and isinstance(x.get("path"), str) for x in v)
-               for k, v in kept.items()):
-        raise ValueError("bad settings")
-    if "add" in kept:
-        l, rows = lists(), {}
-        usual, kinds = find(l), {v["id"] for v in l["kinds"]["values"]}
-        for x in map(by_hand, kept["add"]):
-            if x["kind"] not in {None, *kinds}:
-                raise ValueError("bad settings")
-            for p in clean_folders([x["path"]]):
-                if any(p == q or q in p.parents for q in usual):
-                    raise ValueError(f"already measured: {short(p)}")
-                if any(p == q or q in p.parents or p in q.parents for q in projects):
-                    raise ValueError(f"overlaps a projects folder: {short(p)}")
-                rows[short(p)] = {**x, "path": short(p)}
-        kept["add"] = list(rows.values())
-    if "remove" in kept:  # a place that is gone from the disk may stay in this list
-        kept["remove"] = [short(Path(HOME / x[2:] if x.startswith("~/") else x)) for x in dict.fromkeys(kept["remove"])]
-        for p in map(full, kept["remove"]):
-            if not p.is_absolute() or ".." in p.parts or p == HOME or p in HOME.parents:
-                raise ValueError(f"no such folder: {p}")
+    mine = changed(new, projects)
     try:
         c = json.loads(CONFIG.read_text())
     except FileNotFoundError:
         c = {}
     c.update(projects=[short(p) for p in projects], exclude=[short(p) for p in clean_folders(new["exclude"])], at=new["at"])
-    c.update({f"{k}_places": v for k, v in kept.items()})
-    CONFIG.parent.mkdir(parents=True, exist_ok=True)
-    tmp = CONFIG.with_suffix(".tmp")
-    tmp.write_text(json.dumps(c, ensure_ascii=False, indent=2) + "\n")
+    write(CONFIG, c)
+    if mine != read_mine():
+        write(MINE, mine)
+
+
+def write(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n")
     tmp.chmod(0o600)
-    tmp.replace(CONFIG)
+    tmp.replace(path)
+
+
+# ---- the catalog of this computer
+
+def changed(new, projects):
+    """Your catalog after the page's changes: "keep" the paths still in it, "new" rows to add, "off" what not to measure."""
+    mine = read_mine()
+    if "keep" in new:
+        if not isinstance(new["keep"], list):
+            raise ValueError("bad settings")
+        mine = {**mine, "areas": pick(mine["areas"], lambda p: p in new["keep"])}
+    for x in new.get("new", []):
+        if not isinstance(x, dict):
+            raise ValueError("bad settings")
+        mine = with_area(mine, projects, **{k: x.get(k) for k in ("path", "name", "description", "kind", "if_deleted")})
+    if "off" in new:
+        if not isinstance(new["off"], list) or not all(isinstance(p, str) for p in new["off"]):
+            raise ValueError("bad settings")
+        mine = {**mine, "off": list(dict.fromkeys(p.rstrip("/") for p in new["off"]))}
+    check_mine(mine)
+    lists(mine)
+    return mine
+
+
+def with_area(mine, projects, path, name=None, description=None, kind=None, if_deleted=None):
+    """Your catalog with one more item, written like every other: an area, and its items."""
+    path = str(path or "").strip().rstrip("/")
+    l = lists(mine)
+    if path.startswith(IN):
+        if path in {x["path"] for x in flat(l["projects"]["areas"])}:
+            raise ValueError(f"already measured: {path}")
+        at, _, last = path.rpartition("/")
+    else:
+        p = next(iter(clean_folders([path])), None)
+        if not p:
+            raise ValueError("no such folder: ")
+        path, at, last = short(p), short(p), "."
+        if any(p == q or q in p.parents for q in find(l)):
+            raise ValueError(f"already measured: {path}")
+        if any(p == q or q in p.parents or p in q.parents for q in projects):
+            raise ValueError(f"overlaps a projects folder: {path}")
+    name = name or path.rpartition("/")[2]
+    row = {"name": name, "path": last, "kind": kind or "general", "if_deleted": if_deleted or "unknown"}
+    out = {**mine, "areas": mine["areas"] + [{"name": name, "path": at, "description": description or name, "items": [row]}]}
+    check_mine(out)
+    lists(out)
+    return out
+
+
+def off_paths(l, what):
+    """The paths of the items meant: all those of an area given by its name, or one path."""
+    rows = [x for c in ALL for x in l[c]["areas"]]
+    named = [joined(x, y) for x in rows for y in x["items"] if what in ([x["name"]] if isinstance(x["name"], str) else x["name"].values())]
+    return named or [what.rstrip("/") if what.startswith(("{", "~")) else short(Path(what).absolute())]
+
+
+def migrate():
+    """Folders added or removed by an earlier version are in the settings file; they belong in your catalog."""
+    try:
+        c = json.loads(CONFIG.read_text())
+    except (FileNotFoundError, ValueError):
+        return
+    if not {"add_places", "remove_places"} & set(c):
+        return
+    mine = read_mine()
+    known = {x["path"] for k in ALL for x in flat(lists()[k]["areas"])}
+    for x in c.pop("add_places", []):
+        x = {"path": x} if isinstance(x, str) else x
+        p = x["path"].rstrip("/")
+        if p not in known:
+            name = p.rpartition("/")[2]
+            mine["areas"].append({"name": name, "path": p, "description": name, "items": [
+                {"name": name, "path": ".", "kind": x.get("kind") or "general", "if_deleted": "unknown"}]})
+    mine["off"] = list(dict.fromkeys(mine["off"] + c.pop("remove_places", [])))
+    lists(mine)
+    write(MINE, mine)
+    write(CONFIG, c)
+
+
+def missing(least):
+    """Large folders that development may have left and no catalog declares: [(bytes, path, seen in, is it only yours, holds a repo)].
+    It looks once, when asked, where 5-find.json says; nothing it finds is measured until it is declared."""
+    conf, l, f = config(), lists(), read_list("find")
+    here = lambda p: "DEVRUN_HOME" not in os.environ or p.startswith("~/")
+    spread = lambda rows: {p for x in rows if here(x["path"]) for p in expand(x["path"])}
+    known = set(find(l)) | spread(f["leave_out"]) | {HOME / "DevRuns", *conf["projects"]}
+    hold = {q for p in known for q in p.parents}
+
+    def split(p):  # a folder that holds something declared is not offered whole, only the rest of it
+        if p in known or any(q in known for q in p.parents) or p.is_symlink() or not p.is_dir():
+            return []
+        if p not in hold:
+            return [p]
+        try:
+            return [x for c in sorted(p.iterdir()) for x in split(c)]
+        except OSError:
+            return []
+    out = list(dict.fromkeys(x for p in sorted(spread(f["look_in"])) for x in split(p)))
+    every, closed, names, seen = {x["folder"] for x in in_projects(l)}, set(l["projects"]["do_not_enter"]), set(), {}
+    repos = []
+    for root in conf["projects"]:
+        for d, dirs, files in os.walk(root):
+            if os.path.realpath(d) in conf["exclude"]:
+                dirs[:] = []
+                continue
+            if ".git" in dirs or ".git" in files:
+                repos.append(Path(d))
+            dirs[:] = [n for n in dirs if n not in closed and not build_name(f"{d}/{n}", every)]
+    names = {p.name.lower() for r in repos for p in (r, r.parent) if p not in conf["projects"]} | {getpass.getuser().lower()}
+    names |= set(subprocess.run(["git", "config", "--global", "user.name"], capture_output=True, text=True).stdout.lower().split())
+
+    def ignored(r):
+        o = subprocess.run(["git", "-C", str(r), "ls-files", "-oi", "--exclude-standard", "--directory", "-z"], capture_output=True, text=True, errors="replace").stdout
+        for x in o.split("\0"):
+            parts = x.rstrip("/").split("/")
+            if x.endswith("/") and not any(build_name("/".join(parts[:i + 1]), every) for i in range(len(parts))):
+                yield r / x.rstrip("/")
+    builds, tops = [p for _, p in build_dirs(conf)], {q for r in repos for q in (r, *r.parents)}
+    with ThreadPoolExecutor(6) as pool:
+        ign = [(r, p) for r, ps in zip(repos, pool.map(lambda r: list(ignored(r)), repos)) for p in ps
+               if p not in repos and not p.is_symlink()
+               and not any(f"/{p.relative_to(r)}".endswith(f"/{w}") for w in l["projects"]["worktrees"])]  # those are source code
+        inner = [[b for b in builds if p in b.parents] for _, p in ign]
+        size = dict(zip(todo := list({p for _, p in ign} | {b for bs in inner for b in bs} | set(out)), pool.map(lambda p: du(p)[0] or 0, todo)))
+    for (r, p), bs in zip(ign, inner):
+        n, at, git = seen.setdefault(IN + p.name, [0, set(), False])
+        seen[IN + p.name] = [n + max(size[p] - sum(size[b] for b in bs), 0), at | {r}, git or p in tops]
+    yours = lambda p: any(len(n) > 3 and n in p.lower() for n in names)
+    rows = [(size[p], short(p), 0, yours(short(p).replace("~", "")), False) for p in out]
+    rows += [(n, p, len(at), len(at) < 2 or yours(p), git) for p, (n, at, git) in seen.items()]
+    return sorted((x for x in rows if x[0] >= least), reverse=True)
+
+
+def find_command(least):
+    print("Looking for large folders that no catalog declares. This takes a minute or two.\n", flush=True)
+    rows = missing(least * 10 ** 6)
+    for i, (n, p, at, own, git) in enumerate(rows, 1):
+        print(f"{i:3}  {n / 1e9:6.1f} GB  {'yours' if own else 'check'}  {p}{f'  (in {at} projects)' if at > 1 else ''}{'  (holds a git repo)' if git else ''}")
+    if not rows:
+        return print("Nothing above that size.")
+    print("\nNothing was added. Look inside a folder before you declare it: it may hold work, settings or sign-ins."
+          "\n\"yours\" carries a name of yours or is in one project only. \"check\": you decide. Both go to your catalog;"
+          "\nif it is a tool others have too, `diskwatch share` prints it for the public one.")
+    if not sys.stdin.isatty():
+        return print("\nTo declare one: diskwatch add PATH --name NAME --kind KIND --if-deleted VALUE")
+    l = lists()
+    ids = lambda k: [v["id"] for v in l[k]["values"]]
+
+    def ask(what, allowed=None, usual=""):
+        while True:
+            a = input(f"  {what}{' (' + ', '.join(allowed) + ')' if allowed else ''} [{usual}]: ").strip() or usual
+            if not allowed or a in allowed:
+                return a
+    for i in re.findall(r"\d+", input("\nNumbers to add to your catalog, or Enter for none: ")):
+        if 0 < int(i) <= len(rows):
+            p = rows[int(i) - 1][1]
+            print(p)
+            try:
+                add(p, ask("name", usual=p.rpartition("/")[2]), ask("description"), ask("kind", ids("kinds"), "general"), ask("if deleted", ids("if_deleted"), "unknown"))
+            except ValueError as e:
+                print(f"  not added: {e}")
+
+
+def add(path, name=None, description=None, kind=None, if_deleted=None):
+    if not path.startswith(("{", "~")):
+        path = str(Path(path).absolute())
+    write(MINE, with_area(read_mine(), config()["projects"], path, name, description, kind, if_deleted))
+    print(f"Added to {short(MINE)}. It is counted from the next measurement.")
+
+
+def drop(path):
+    mine = read_mine()
+    left = {**mine, "areas": pick(mine["areas"], lambda p: p != path.rstrip("/"))}
+    if left == mine:
+        raise ValueError(f"not in your catalog: {path}")
+    write(MINE, left)
+    print("Taken out of your catalog. Nothing was deleted from the disk.")
+
+
+def turn(what, off):
+    mine, l = read_mine(), lists()
+    paths = off_paths(l, what)
+    known = {x["path"] for c in ALL for x in flat(l[c]["areas"])} | {short(p) for p in find(l)}
+    if not (set(paths) <= known if off else set(paths) & set(mine["off"])):
+        raise ValueError(f"not in the catalog: {what}" if off else f"it is not turned off: {what}")
+    mine["off"] = list(dict.fromkeys(mine["off"] + paths)) if off else [p for p in mine["off"] if p not in paths]
+    check_mine(mine)
+    write(MINE, mine)
+    print("\n".join(paths) + ("\nNot measured any more." if off else "\nMeasured again, from the next measurement."))
+
+
+def share(path):
+    l = lists()
+    path = path.rstrip("/")
+    x = next(iter(pick(read_mine()["areas"], lambda p: p == path)), None)
+    if not x:
+        raise ValueError(f"not in your catalog: {path}")
+    print(f"For catalog/{LISTS[environment(l, path)]}, in a pull request:\n\n{json.dumps(x, ensure_ascii=False, indent=2)}\n\n"
+          "Share it only if others have this tool, and it writes to the same path on every Mac.\nCheck that no name in it is yours: a project, an app, a person.")
 
 
 def choose_folder():
@@ -311,7 +536,7 @@ def choose_folder():
 # ---- measuring
 
 def expand(pattern):
-    """The places one line of a list stands for: the path, or what matches its last part."""
+    """The folders one line of a list stands for: the path, or what matches its last part."""
     p = full(pattern.rstrip("/"))
     if "*" not in p.name:
         return [p]
@@ -322,27 +547,29 @@ def expand(pattern):
         return []
 
 
-def find(l, add=()):
-    """{path: what the list says of it}, for every declared path that is on the disk now, and the added ones.
+def find(l):
+    """{path: what the catalog says of it}, for every declared path that is on the disk now, also if turned off.
     A path may be inside another; it is then counted by itself, and not in the outer one."""
     rows = [x for x in declared(l) if "DEVRUN_HOME" not in os.environ or x["path"].startswith("~/")]  # the tests stay in their own home
     out = {}
     for x in sorted(rows, key=lambda x: "*" not in x["path"]):  # a path written in full wins over one with *
         out.update({p: x for p in expand(x["path"]) if p.exists() and not p.is_symlink()})
-    for x in add:
-        if x["path"].is_dir() and x["path"] not in out:
-            out[x["path"]] = {**x, "path": short(x["path"]), "category": environment(l, short(x["path"])), "added": True, "whole": True}
     return out
 
 
-def places(conf, found):
-    """What is measured: the paths found, without the removed ones and what is in them."""
-    return [p for p in sorted(found) if not any(p == q or q in p.parents for q in conf["remove"])]
+def measured(l, found):
+    """What is measured: the paths found, without the ones turned off and what is in them."""
+    off = off_items(l)
+    return [p for p in sorted(found) if p not in off and not off & set(p.parents)]
+
+
+def off_items(l):
+    return {p for x in l["off"] if not x.startswith(IN) for p in expand(x)}
 
 
 def build_dirs(conf):
     l = lists()
-    names, closed = build_names(l), set(l["projects"]["do_not_enter"])
+    names, closed, off = build_names(l), set(l["projects"]["do_not_enter"]), off_folders(l)
     for root in conf["projects"]:
         for d, dirs, _ in os.walk(root):
             if conf["exclude"] and os.path.realpath(d) in conf["exclude"]:
@@ -351,7 +578,7 @@ def build_dirs(conf):
             for n in dirs:
                 if build_name(f"{d}/{n}", names) and not os.path.islink(os.path.join(d, n)):
                     yield root, Path(d) / n
-            dirs[:] = [n for n in dirs if n not in closed and not build_name(f"{d}/{n}", names)]
+            dirs[:] = [n for n in dirs if n not in closed and not build_name(f"{d}/{n}", names | off)]
 
 
 def project(root, p, worktrees):
@@ -420,8 +647,8 @@ def label(reader, place, name, projects):
 
 def sample():
     conf, l = config(), lists()
-    found, bs = find(l, conf["add"]), list(build_dirs(conf))
-    ps = places(conf, found)
+    found, bs = find(l), list(build_dirs(conf))
+    ps = measured(l, found)
     alone = [p for p in found if p not in ps and any(q in p.parents for q in ps)]  # removed, inside one that is measured
     with ThreadPoolExecutor(6) as pool:
         sizes = list(pool.map(du, ps + [b for _, b in bs] + alone))
@@ -460,14 +687,14 @@ def sample():
             "places": {short(p): n for p, (n, _) in zip(ps, sizes) if n and n >= SMALL}, "parts": parts, "labels": labels,
             "projects": {k: v for k, v in projects.items() if v["bytes"] >= SMALL}, "build": by_name, "unmeasured": missed,
             "roots": sorted(short(p) for p in conf["projects"]), "left_out": sorted(short(p) for p in conf["exclude"]),
-            "lists": marks(l), "added": sorted(short(p) for p in found if found[p].get("added")), "removed": sorted(short(p) for p in conf["remove"])}
+            "lists": marks(l)}
 
 
 def marks(l):
     """A mark for each list, so the page knows when two measurements did not look for the same things."""
     mark = lambda x: crc32(json.dumps(x).encode())
     return {"projects": mark([sorted(build_names(l)), l["projects"]["do_not_enter"]]),
-            "places": mark(sorted(x["path"] for x in declared(l)))}
+            "places": mark([sorted(x["path"] for x in declared(l)), sorted(p for p in l["off"] if not p.startswith(IN))])}
 
 
 def history():
@@ -484,7 +711,7 @@ def measure():
     tmp = HISTORY.with_suffix(f".{os.getpid()}.tmp")
     tmp.write_text("".join(json.dumps(h, ensure_ascii=False) + "\n" for h in hist))
     tmp.replace(HISTORY)
-    print(f"{now['date']} {now['time']} places {len(now['places'])} projects {len(now['projects'])} "
+    print(f"{now['date']} {now['time']} items {len(now['places'])} projects {len(now['projects'])} "
           f"free {now['free'] / 1e9:.1f} GB unmeasured {len(now['unmeasured'])}", flush=True)
 
 
@@ -499,7 +726,7 @@ def totals(s, l, where):
     for c, k, n in rows:
         of = kinds.setdefault(k or "", {})
         of[c] = of.get(c, 0) + n
-    return {"projects": sum(v["bytes"] for v in s["projects"].values()), **{c: sum(n for e, _, n in rows if e == c) for c in PLACES}}, kinds
+    return {"projects": sum(v["bytes"] for v in s["projects"].values()), **{c: sum(n for e, _, n in rows if e == c) for c in ON_DISK}}, kinds
 
 
 def runs(limit=30):
@@ -517,14 +744,14 @@ def runs(limit=30):
 
 def covers(conf, l):
     """What is looked at, for the page: the lists, and every declared path that is on the disk now."""
-    found = find(l, conf["add"])
-    says = lambda x: {k: v for k, v in x.items() if k in ("name", "description", "kind", "if_deleted", "category", "place", "whole", "added")}
+    found, rows = find(l), [x for c in ALL for x in flat(l[c]["areas"])]
+    says = lambda x: {k: v for k, v in x.items() if k in ("name", "description", "kind", "if_deleted", "category", "area", "whole", "mine")}
     return {"projects": [short(p) for p in conf["projects"]], "exclude": [short(p) for p in sorted(conf["exclude"])],
-            "add": [{**x, "path": short(x["path"])} for x in conf["add"]], "remove": [short(p) for p in conf["remove"]],
-            "category": {c: {"name": l[c]["name"], "about": l[c]["about"]} for c in ("projects", *PLACES)},
-            "build": in_projects(l), "places": {c: l[c]["places"] for c in ALL}, "shared": l["system"]["shared_folders"],
-            **{k: l[k]["values"] for k in ("kinds", "if_deleted", "not_measured")}, "files": {k: short(list_file(k)) for k in LISTS},
-            "found": [{"path": short(p), "dir": p.is_dir(), **says(found[p])} for p in places(conf, found)]}
+            "mine": [{"path": x["path"], **says(x)} for x in rows if x.get("mine")], "off": l["off"],
+            "category": {c: {"name": l[c]["name"], "about": l[c]["about"]} for c in ("projects", *ON_DISK)},
+            "build": in_projects(l), "areas": {c: l[c]["areas"] for c in ALL}, "shared": l["system"]["shared_folders"],
+            **{k: l[k]["values"] for k in ("kinds", "if_deleted", "not_measured")}, "files": {k: short(list_file(k)) for k in [*LISTS, "mine"]},
+            "found": [{"path": short(p), "dir": p.is_dir(), **says(found[p])} for p in measured(l, found)]}
 
 
 def data(state):
@@ -532,9 +759,11 @@ def data(state):
     out = {"measuring": state["measuring"], "error": state["error"], "at": conf["at"], "runs": runs(),
            "series": [{"date": h["date"], "free": h["free"]} for h in hist], "now": None, "past": {}, "covers": covers(conf, l),
            "about": {"url": f"http://127.0.0.1:{port()}/", "folder": short(Path(__file__).resolve().parent),
-                     "lists": short(HERE / "places"), "data": short(STORE), "config": short(CONFIG)}}
+                     "lists": short(HERE / "catalog"), "mine": short(MINE), "data": short(STORE), "config": short(CONFIG)}}
     if hist:
-        where = lookup(declared(l) + [{**x, "path": short(x["path"])} for x in conf["add"]])
+        off = lookup([{"path": p} for p in l["off"] if not p.startswith(IN)])
+        near = lookup(declared(l))
+        where = lambda p: None if off(p) else near(p)
         whole = lambda s: dict(s, **dict(zip(("totals", "kinds"), totals(s, l, where))))
         now, today = whole(hist[-1]), date.fromisoformat(hist[-1]["date"])
         kept = {p: n for p, n in now["places"].items() if where(p)}  # not what a list no longer declares
@@ -649,10 +878,10 @@ def handler(watch, port):
                     size = int(self.headers.get("Content-Length") or 0)
                     if not 0 < size < 100_000:
                         raise ValueError("bad settings")
-                    before = config()
+                    before = config(), read_mine()
                     save_config(json.loads(self.rfile.read(size)))
-                    after = config()
-                    if any(before[k] != after[k] for k in ("projects", "exclude", "add", "remove")):
+                    after = config(), read_mine()
+                    if before[1] != after[1] or any(before[0][k] != after[0][k] for k in ("projects", "exclude")):
                         watch.start(again=True)
                     self.reply(200, b"{}")
                 except (OSError, ValueError) as e:
@@ -704,8 +933,32 @@ def open_():
     subprocess.run(["open", f"http://127.0.0.1:{port()}/"])
 
 
-if __name__ == "__main__":
-    todo = {"install": install, "uninstall": uninstall, "open": open_, "measure": measure, "serve": serve}
-    if len(sys.argv) != 2 or sys.argv[1] not in todo:
+def main():
+    todo = {"install": install, "uninstall": uninstall, "open": open_, "measure": measure, "serve": serve, "find": find_command,
+            "add": add, "drop": drop, "off": lambda path: turn(path, True), "on": lambda path: turn(path, False), "share": share}
+    if len(sys.argv) < 2 or sys.argv[1] not in todo:
         sys.exit(__doc__)
-    todo[sys.argv[1]]()
+    a = argparse.ArgumentParser(prog=f"diskwatch {sys.argv[1]}")
+    if sys.argv[1] in ("add", "drop", "off", "on", "share"):
+        a.add_argument("path")
+    if sys.argv[1] == "add":
+        for k in ("--name", "--description", "--kind", "--if-deleted"):
+            a.add_argument(k)
+    if sys.argv[1] == "find":
+        a.add_argument("--least", type=int, default=300, metavar="MB", help="the smallest folder to show (300)")
+    given = vars(a.parse_args(sys.argv[2:]))
+    try:
+        try:
+            migrate()
+        except ValueError:  # a mistake in a file is shown on the page, so the server must start
+            if sys.argv[1] != "serve":
+                raise
+        todo[sys.argv[1]](**given)
+    except ValueError as e:
+        if sys.argv[1] in ("measure", "serve", "install"):
+            raise
+        sys.exit(f"diskwatch: {e}")
+
+
+if __name__ == "__main__":
+    main()

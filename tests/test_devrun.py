@@ -1,4 +1,4 @@
-import json, os, subprocess, sys, tempfile, time, unittest
+import json, os, shutil, subprocess, sys, tempfile, time, unittest
 from pathlib import Path
 
 TOOL = Path(__file__).resolve().parents[1] / "devrun.py"
@@ -6,7 +6,7 @@ TOOL = Path(__file__).resolve().parents[1] / "devrun.py"
 
 class T(unittest.TestCase):
     def setUp(self):
-        self.t = tempfile.TemporaryDirectory()
+        self.t, self.tool = tempfile.TemporaryDirectory(), TOOL
         self.home = Path(self.t.name).resolve() / "home"
         self.repo = Path(self.t.name).resolve() / "app"
         self.dd = self.home / "Library/Developer/Xcode/DerivedData"
@@ -22,7 +22,7 @@ class T(unittest.TestCase):
         subprocess.run(c, shell=True, check=True, cwd=self.repo)
 
     def dr(self, *a):
-        return subprocess.run([sys.executable, TOOL, *a], cwd=self.repo, capture_output=True, text=True,
+        return subprocess.run([sys.executable, self.tool, *a], cwd=self.repo, capture_output=True, text=True,
                               env={**os.environ, "DEVRUN_HOME": str(self.home), "DEVRUN_WAIT": "1"})
 
     def run_(self, script):
@@ -31,10 +31,11 @@ class T(unittest.TestCase):
         return r, json.loads(f.read_text())
 
     def test_the_lists_are_read_from_the_files(self):
-        own = self.home / ".config/devrun/places"
-        own.mkdir(parents=True)
-        l = json.loads((TOOL.parent / "places/4-devrun.json").read_text())
-        l["removable"] = [{"name": "Mine", "path": "~/.mine", "description": "x", "paths": [
+        self.tool = self.home / "copy/devrun.py"  # a copy whose catalog can be changed
+        shutil.copytree(TOOL.parent, self.tool.parent, ignore=shutil.ignore_patterns(".git", "__pycache__"))
+        own = self.tool.parent / "catalog"
+        l = json.loads((TOOL.parent / "catalog/4-devrun.json").read_text())
+        l["removable"] = [{"name": "Mine", "path": "~/.mine", "description": "x", "items": [
             {"name": "x", "path": ".", "kind": "general", "if_deleted": "rebuilt", "keep": ["stay*"]}]}]
         (self.home / ".mine").mkdir()
         (own / "4-devrun.json").write_text(json.dumps(l))

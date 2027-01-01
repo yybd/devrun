@@ -1,5 +1,5 @@
 {
-  "about": "The kinds a path can have: the field it belongs to.",
+  "about": "The kinds an item can have: the tools that use it.",
 
   "values": [
     {"id": "claude", "name": "Claude"},

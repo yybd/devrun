@@ -4,6 +4,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+os.environ["DEVRUN_HOME"] = tempfile.mkdtemp()  # the tests never read the catalog of this computer
 TOOL = ROOT / "diskwatch.py"
 PORT = 17321
 
@@ -25,6 +26,7 @@ class T(unittest.TestCase):
         c = self.home / ".config/devrun/config.json"
         c.parent.mkdir(parents=True)
         c.write_text(json.dumps({"projects": ["~/work"], "exclude": ["~/work/keys"], "port": PORT}))
+        self.mine = self.home / ".config/devrun/my-catalog.json"
         self.hist = self.home / "DevRuns/disk-history.jsonl"
 
     def tearDown(self):
@@ -34,6 +36,11 @@ class T(unittest.TestCase):
         p = self.home / rel
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_bytes(os.urandom(mb * 1000000))
+
+    def tool(self, *a, ok=True):
+        r = subprocess.run([sys.executable, TOOL, *a], capture_output=True, text=True, env=self.env, stdin=subprocess.DEVNULL)
+        self.assertEqual(r.returncode == 0, ok, r.stdout + r.stderr)
+        return r.stdout + r.stderr
 
     def go(self):
         subprocess.run([sys.executable, TOOL, "measure"], check=True, capture_output=True, env=self.env)
@@ -49,27 +56,68 @@ class T(unittest.TestCase):
         self.assertEqual(set(s["projects"]["~/work/app"]["parts"]), {"target", ".claude/worktrees/w/target"})
         self.assertNotIn(str(self.home), json.dumps(s))
 
-    def test_places_added_and_removed_by_hand(self):
+    def test_your_catalog_is_added_to_the_public_one(self):
         import diskwatch as d
         app = "~/Library/Application Support/Claude/"
         self.put("Library/Application Support/Tool/x", 12)
         self.put("Library/Application Support/Claude/scratch-workspaces/x", 11)
         self.put("Library/Application Support/Claude/simulator-builds/x", 13)
-        c = self.home / ".config/devrun/config.json"
-        base = json.loads(c.read_text())
-        c.write_text(json.dumps({**base, "add_places": [{"path": "~/Library/Application Support", "kind": "rust"}, "~/.cache", "~/gone"],
-                                 "remove_places": [app + "simulator-builds", "~/.claude"]}))
+        self.put("work/app/renders/x", 15)
+        self.tool("add", "~/Library/Application Support", "--name", "All apps", "--kind", "rust", "--if-deleted", "lost")
+        self.tool("add", "{project}/renders", "--description", "Videos")
+        self.assertEqual(json.loads(self.mine.read_text())["areas"], [
+            {"name": "All apps", "path": "~/Library/Application Support", "description": "All apps",
+             "items": [{"name": "All apps", "path": ".", "kind": "rust", "if_deleted": "lost"}]},
+            {"name": "renders", "path": "{project}", "description": "Videos",
+             "items": [{"name": "renders", "path": "renders", "kind": "general", "if_deleted": "unknown"}]}])
+        for bad in (["~/.cache"], ["~/missing"], ["~"], ["~/work/app"], ["{project}/dist"], ["{project}/../x"], ["~/.undeclared", "--kind", "z"], ["~/.undeclared", "--if-deleted", "z"]):
+            self.assertIn("diskwatch: ", self.tool("add", *bad, ok=False), bad)
+        for x in (app + "simulator-builds", "Claude Code", "~/.cache", "{project}/target"):  # one path, or an area by its name
+            self.tool("off", x)
+        self.tool("on", "~/.cache")
+        self.tool("off", "~/nothing", ok=False)
         s = self.go()[-1]
-        self.assertEqual(s["added"], ["~/Library/Application Support"])  # .cache is declared already
         self.assertEqual(set(s["places"]), {"~/.cache", "~/Library/Application Support", app + "scratch-workspaces"})
         self.assertAlmostEqual(s["places"]["~/Library/Application Support"] / 1e6, 12, delta=.5)  # nothing counted twice
-        l = d.lists()
-        cats, kinds = d.totals(s, l, d.lookup(d.declared(l) + [{"path": "~/Library/Application Support", "kind": "rust"}]))
+        self.assertEqual(set(s["projects"]["~/work/app"]["parts"]), {"renders"})  # target is turned off
+        l = d.lists(json.loads(self.mine.read_text()))
+        cats, kinds = d.totals(s, l, d.lookup(d.declared(l)))
         self.assertAlmostEqual(cats["tools"] / 1e6, 23, delta=1)
         self.assertAlmostEqual(cats["system"] / 1e6, 11, delta=.5)  # .cache is a folder all tools share
         self.assertAlmostEqual(kinds["claude"]["tools"] / 1e6, 11, delta=.5)
         self.assertAlmostEqual(kinds["rust"]["tools"] / 1e6, 12, delta=.5)
-        self.assertAlmostEqual(kinds["rust"]["projects"] / 1e6, 26, delta=.5)  # target, in the projects
+        self.assertAlmostEqual(kinds["general"]["projects"] / 1e6, 15, delta=.5)
+        self.assertIn("catalog/1-projects.json", self.tool("share", "{project}/renders"))
+        self.tool("drop", "{project}/renders")
+        self.assertEqual(len(json.loads(self.mine.read_text())["areas"]), 1)
+
+    def test_yours_counts_when_both_declare_a_path(self):
+        import diskwatch as d
+        mine = {"areas": [{"name": "x", "path": "~/.cache", "description": "x", "items": [{"name": "x", "path": ".", "kind": "rust", "if_deleted": "lost"}]}], "off": []}
+        self.assertEqual([x["kind"] for x in d.declared(d.lists(mine)) if x["path"] == "~/.cache"], ["rust"])
+
+    def test_settings_of_an_earlier_version_move_to_your_catalog(self):
+        c = self.home / ".config/devrun/config.json"
+        c.write_text(json.dumps({**json.loads(c.read_text()), "add_places": ["~/.undeclared", {"path": "~/old", "kind": "js"}, "~/.cache"], "remove_places": ["~/.claude"]}))
+        self.assertEqual(set(self.go()[-1]["places"]), {"~/.cache", "~/.undeclared"})
+        m = json.loads(self.mine.read_text())
+        self.assertEqual(([x["path"] for x in m["areas"]], m["off"]), (["~/.undeclared", "~/old"], ["~/.claude"]))
+        self.assertEqual(set(json.loads(c.read_text())), {"projects", "exclude", "port"})
+
+    def test_find_offers_and_adds_nothing(self):
+        subprocess.run(["git", "init", "-q", self.home / "work/site"], check=True)
+        (self.home / "work/site/.gitignore").write_text("renders/\nnode_modules/\nios/\n")
+        for rel, mb in (("work/site/renders/x", 11), ("work/site/node_modules/x", 11), ("work/site/ios/build/x", 11), ("work/site/ios/other", 12),
+                        (".gemini/tmp/x", 11), (".gemini/new/x", 13), (".ssh/x", 11)):
+            self.put(rel, mb)
+        self.put("work/app/.claude/worktrees/w/big", 20)  # source code, and not offered
+        (self.home / "work/app/.git/HEAD").write_text("ref: refs/heads/main")
+        out = self.tool("find", "--least", "10")
+        self.assertEqual(set(re.findall(r"(?:yours|check)  (\S+)", out)), {"~/.undeclared", "~/.gemini/new", "{project}/renders", "{project}/ios"})
+        self.assertRegex(out, r"yours  \{project\}/renders")
+        self.assertRegex(out, r"check  ~/.gemini/new")
+        self.assertRegex(out, r"0\.0 GB .*ios")  # without the build folder in it
+        self.assertFalse(self.mine.exists())
 
     def test_a_path_inside_a_declared_one_is_counted_once(self):
         self.put("Library/Caches/Some App/x", 12)
@@ -154,13 +202,15 @@ class T(unittest.TestCase):
 
             self.put("tools/x", 11)
             ok = dict(projects=["~/work"])
-            for bad in ({"add": ["~/.cache"]}, {"add": [{"path": "~/tools", "kind": "no such kind"}]}, {"add": [{"kind": "js"}]}, {"add": ["~/.claude/projects/a"]}, {"add": ["~/work/app"]}, {"add": ["~/missing"]}, {"add": ["~"]},
-                        {"add": "x"}, {"remove": [3]}, {"remove": ["~/../x"]}, {"remove": ["/"]}, {"remove": ["relative"]}):
+            new = lambda path, **k: {"new": [{"path": path, "name": "Tools", "kind": "js", "if_deleted": "lost", **k}]}
+            for bad in (new("~/.cache"), new("~/tools", kind="no such kind"), new("~/tools", if_deleted="z"), new(None), new("~/.claude/projects/a"), new("~/work/app"), new("~/missing"), new("~"),
+                        {"new": ["~/tools"]}, {"keep": "x"}, {"off": [3]}, {"off": ["~/../x"]}, {"off": ["/"]}, {"off": ["relative"]}):
                 self.assertEqual(send(**ok, **bad), 400, bad)
-            self.assertEqual(send(**ok, add=[{"path": "~/tools", "kind": "js"}], remove=["~/.cache", "~/.deleted-later"]), 200)
+            self.assertFalse(self.mine.exists())
+            self.assertEqual(send(**ok, **new("~/tools"), off=["~/.cache", "~/.deleted-later", "{project}/target"]), 200)
             self.assertEqual(send(**ok), 200)  # a page that does not send them leaves them as they are
-            c = json.loads((self.home / ".config/devrun/config.json").read_text())
-            self.assertEqual((c["add_places"], c["remove_places"]), ([{"path": "~/tools", "kind": "js"}], ["~/.cache", "~/.deleted-later"]))
+            m = json.loads(self.mine.read_text())
+            self.assertEqual(([x["path"] for x in m["areas"]], m["off"]), (["~/tools"], ["~/.cache", "~/.deleted-later", "{project}/target"]))
             for _ in range(50):
                 d = json.loads(ask("/data")[1])
                 if not d["measuring"]:
@@ -173,28 +223,40 @@ class T(unittest.TestCase):
             p.wait()
             p.stdout.close()
 
-    def test_both_readmes_name_every_place(self):
+    def test_the_docs_name_every_file_word_and_command(self):
+        """The docs explain the catalog and do not repeat it: what is declared is read in the files and on the page."""
         import diskwatch as d
+        l = d.lists()
+        fields = {"name", "path", "description", "items", "kind", "if_deleted", "item_names", "keep", "remove_with", "off"}
+        for name in ("docs/catalog.md", "docs/catalog.he.md"):
+            text = (ROOT / name).read_text()
+            for w in [*d.LISTS.values(), "my-catalog.json", *(v["id"] for v in l["if_deleted"]["values"]), *fields]:
+                self.assertTrue(re.search(r"(?<![\w.])" + re.escape(w) + r"\b", text), f"{w} is missing from {name}")
+            for c in ("find", "add", "drop", "off", "on", "share"):
+                self.assertIn(f"diskwatch {c}", text, name)
         for name in ("README.md", "README.he.md"):
             text = (ROOT / name).read_text()
-            l = d.lists()
-            for n in d.build_names(l):
-                self.assertTrue(f"`{n}`" in text, f"{n} is missing from {name}")
-            for x in d.declared(l):
-                self.assertTrue(x["path"].replace("{uid}", "").replace("{user_cache}/", "").rstrip("*").split("/")[-1].strip() in text
-                                or l[x["category"]]["places"][x["place"]]["path"] in text, f"{x['path']} is missing from {name}")
+            for c in ("install", "uninstall", "open", "find"):
+                self.assertIn(f"diskwatch {c}", text, name)
+            self.assertIn("docs/catalog", text)
+        for f in ROOT.glob("**/*.md"):  # no link to a file that is not there
+            for link in re.findall(r"\]\((?!http|#)([^)#]+)", f.read_text()):
+                self.assertTrue((f.parent / link).exists(), f"{link} in {f.name}")
 
     def test_the_lists_are_read_from_the_files(self):
         import diskwatch as d
-        own = self.home / ".config/devrun/places"
-        own.mkdir()
-        projects = json.loads((ROOT / "places/1-projects.json").read_text())
+        import shutil
+        tool = self.home / "copy"
+        shutil.copytree(ROOT, tool, ignore=shutil.ignore_patterns(".git", "__pycache__"))
+        own = tool / "catalog"
+        go = lambda: subprocess.run([sys.executable, tool / "diskwatch.py", "measure"], capture_output=True, text=True, env=self.env)
+        projects = json.loads((ROOT / "catalog/1-projects.json").read_text())
 
         def put(name, value):
             (own / name).write_text(value if isinstance(value, str) else json.dumps(value))
 
-        def one(*paths, **place):
-            return {"name": "Tools", "about": "x", "places": [{"name": "x", "path": "~/.tool", "description": "x", "paths": list(paths), **place}]}
+        def one(*items, **area):
+            return {"name": "Tools", "about": "x", "areas": [{"name": "x", "path": "~/.tool", "description": "x", "items": list(items), **area}]}
         y = {"name": "y", "path": "b", "kind": "js", "if_deleted": "rebuilt"}
         self.put("work/app/my-output/x", 15)
         self.put("work/app/deep/my/output/x", 16)
@@ -202,50 +264,56 @@ class T(unittest.TestCase):
         self.put(".tool/data-a/x", 11)
         self.put(".tool/data-b/x", 12)
         self.put(".tool/unlisted/x", 11)
-        a = self.go()[-1]
+        go()
+        a = json.loads(self.hist.read_text())
         self.assertFalse([p for p in a["places"] if "tool" in p])
         mine = {"name": "x", "path": "my-output", "kind": "js", "if_deleted": "rebuilt"}
-        inside = lambda at="{project}", **k: {**projects, "places": [{"name": "Me", "path": at, "description": "x", "paths": [{**mine, **k}]}]}
+        inside = lambda at="{project}", **k: {**projects, "areas": [{"name": "Me", "path": at, "description": "x", "items": [{**mine, **k}]}]}
         for bad in (inside("~/x"), inside("{project}", path="a*"), inside("{project}/.."), inside(kind="z"), inside(if_deleted=None)):
             put("1-projects.json", bad)
-            self.assertRaises(ValueError, self.lists_of_home)
-        put("1-projects.json", {**projects, "places": inside()["places"] + inside("{project}/my", path="output")["places"]})
+            self.assertIn("ValueError: ", go().stderr, bad)
+        put("1-projects.json", {**projects, "areas": inside()["areas"] + inside("{project}/my", path="output")["areas"]})
         good = one({**y, "path": "data-*"}, {**y, "path": "data-b", "kind": "rust"})
         put("2-tools.json", good)
-        s = self.go()[-1]
+        go()
+        s = json.loads(self.hist.read_text())
         self.assertEqual(set(s["places"]), {"~/.tool/data-a", "~/.tool/data-b", "~/.cache"})  # .cache is in the list of the system
         self.assertEqual(set(s["projects"]["~/work/app"]["parts"]), {"my-output", "deep/my/output"})
-        self.assertEqual(d.lookup(d.declared({"tools": good, "system": {"places": []}}))("~/.tool/data-b/x")["kind"], "rust")  # a full name wins over one with *
+        self.assertEqual(d.lookup(d.declared({"tools": good, "system": {"areas": []}}))("~/.tool/data-b/x")["kind"], "rust")  # a full name wins over one with *
         self.assertTrue(s["lists"]["projects"] != a["lists"]["projects"] and s["lists"]["places"] != a["lists"]["places"])
         whole = {**y, "path": "."}
         for bad in ("{", "{}", one(whole, path="~/*"), one(whole, path="~/.*/"), one(whole, path="~/a/*/b"), one(whole, path="Library"), one(),
-                    one(whole, name=None, paths=None), one({**y, "name": ""}), one(whole, path="{project}"), one({**y, "path": "b/c"}), one(whole, y), one(y, y),
+                    one(whole, name=None, items=None), one({**y, "name": ""}), one(whole, path="{project}"), one({**y, "path": "b/c"}), one(whole, y), one(y, y),
                     one(whole, if_deleted="lost"), one({**y, "item_names": "z"}), one({**y, "kind": None}), one({k: v for k, v in y.items() if k != "if_deleted"}), one({**y, "kind": "z"}),
                     one({**y, "if_deleted": "z"}), one(whole, path="~/Library/Caches/x")):
             put("2-tools.json", bad)
-            r = subprocess.run([sys.executable, TOOL, "measure"], capture_output=True, text=True, env=self.env)
-            self.assertIn("ValueError: ~/.config/devrun/places/2-tools.json: ", r.stderr.splitlines()[-1], bad)
+            r = go()
+            self.assertIn("ValueError: ~/copy/catalog/2-tools.json: ", r.stderr.splitlines()[-1], bad)
         self.assertEqual(json.loads(self.hist.read_text().splitlines()[-1])["places"], s["places"])  # the last good one stays
 
-    def lists_of_home(self):
-        r = subprocess.run([sys.executable, "-c", "import diskwatch; diskwatch.lists()"], cwd=ROOT, capture_output=True, text=True, env=self.env)
-        if r.returncode:
-            raise ValueError(r.stderr.splitlines()[-1])
+    def test_a_mistake_in_your_catalog_names_the_file(self):
+        y = {"name": "x", "path": ".", "kind": "js", "if_deleted": "lost"}
+        one = lambda x=y, path="~/a", **k: json.dumps({"areas": [{"name": "x", "path": path, "description": "x", "items": [x]}], "off": [], **k})
+        for bad in ("{", "{}", one({**y, "kind": "z"}), one({**y, "if_deleted": ""}), one(path="~/*"), one(off="x"), one(off=["x"]), one(path="{project}")):
+            self.mine.write_text(bad)
+            self.assertIn("ValueError: ~/.config/devrun/my-catalog.json: ", self.tool("measure", ok=False), bad)
 
     def test_every_list_has_one_format(self):
-        """A place and its paths are written with the same fields in every file."""
+        """An area and its items are written with the same fields in every file."""
         import diskwatch as d
         l, own = d.lists(), d.read_list("devrun")
-        for rows in [l[c]["places"] for c in d.ALL] + [own[k] for k in ("more_build_folders", "removable", "shared")]:
+        example = json.loads((ROOT / "my-catalog.example.json").read_text())
+        d.check_mine(example)
+        for rows in [example["areas"]] + [l[c]["areas"] for c in d.ALL] + [own[k] for k in ("more_build_folders", "removable", "shared")]:
             for x in rows:
-                self.assertEqual(list(x), ["name", "path", "description", "paths"])
-                for y in x["paths"]:
+                self.assertEqual(list(x), ["name", "path", "description", "items"])
+                for y in x["items"]:
                     self.assertTrue({"name", "path", "kind", "if_deleted"} <= set(y) <= {"name", "path", "description", "kind", "if_deleted", "item_names", "keep", "remove_with"}, y)
                     self.assertIn(y["kind"], [v["id"] for v in l["kinds"]["values"]])
                     self.assertIn(y["if_deleted"], [v["id"] for v in l["if_deleted"]["values"]])
 
-    def test_the_code_names_no_place(self):
-        """What is looked for is written only in places/."""
+    def test_the_code_names_nothing_it_looks_for(self):
+        """What is looked for is written only in catalog/."""
         import diskwatch as d
         l = d.lists()
         own = d.read_list("devrun")

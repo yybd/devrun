@@ -22,7 +22,7 @@
     {
       "name": {"en": "Other apps’ data", "he": "נתונים של אפליקציות אחרות"},
       "path": "~/Library/Application Support",
-      "description": {"en": "Only the declared paths are measured there", "he": "נמדדים שם רק הנתיבים שמוצהרים"}
+      "description": {"en": "Only the declared items are measured there", "he": "נמדדים שם רק הפריטים שמוצהרים"}
     },
     {
       "name": {"en": "Protected folders", "he": "תיקיות מוגנות"},

@@ -35,6 +35,7 @@ it starts the diskwatch server. Keep the folder you cloned, because the commands
 | Open the page | `diskwatch open` |
 | Keep the page in the Dock | in Safari, **File › Add to Dock**; in Chrome, **⋮ › Cast, save, and share › Install page as app** |
 | Measure now | the button on the page |
+| Look for folders no catalog declares | `diskwatch find` |
 | Update | `git pull && ./install.sh` |
 | Stop it and remove it from login | `diskwatch uninstall` |
 | Install it again | `diskwatch install` |
@@ -45,209 +46,73 @@ The same commands are on the page, under **Settings**, with the place where it i
 The server is a macOS LaunchAgent: it starts at every login and comes back if it stops. No window or
 terminal has to stay open.
 
-## What diskwatch looks at
+## The principles
 
-Only what development leaves behind and **may be deleted**, in three environments,
-by where the file is. All of it is declared in files you
-can read and change: see [The lists](#the-lists). What is declared is measured with everything inside it;
-what is not declared is not measured.
+1. **Only what may be deleted is measured.** Caches, builds, sessions, versions, models and virtual machines
+   that development leaves behind. Programs, settings, sign-ins and source code are not.
+2. **Only what is declared is measured**, with everything inside it. Nothing is guessed during a measurement.
+3. **The declarations are JSON files**, called the catalog. The code names no folder; the page shows the
+   catalog as it is.
+4. **One format in every file**: an area, and in it items.
+5. **The catalog has two parts.** The public one comes with the project and suits everyone. Yours is
+   on your computer only, is added to the public one, and can turn off items of it.
+6. **diskwatch only measures.** Only `devrun clean --yes` deletes, and only what a recorded run created.
 
-### 1. Projects: what was created inside them
-
-`~/Developer`, `~/Projects`, `~/code` and similar, or the folders you choose under **Settings** on the
-page. Inside them, at any depth, it looks for folders that builds create:
-
-| Place | Folders | Kind |
-|---|---|---|
-| npm, pnpm, Yarn, Bun | `node_modules` | JavaScript |
-| Next.js | `.next` | JavaScript |
-| Turborepo | `.turbo` | JavaScript |
-| Rust, Maven | `target` | Rust |
-| Swift | `.build` | Apple |
-| Xcode | `DerivedData`, `build-device`, `build-sim` | Apple |
-| CocoaPods | `Pods` | Apple |
-| Gradle | `.gradle` | Android |
-| Python | `.venv`, `venv` | Python |
-| Many tools | `build`, `dist`, `out`, `dist-web` | General |
-| Release scripts | `release`, `releases` | General |
-| Packaging scripts, Ruby Bundler | `.bundle` | General |
-| Tauri | `gen/apple/Externals` | Apple |
-| Dart, Flutter | `.dart_tool` | Dart |
-| Cloudflare Wrangler | `.wrangler` | JavaScript |
-
-Each one is counted under its project: the outermost folder above it that has `.git`. Without git,
-the first two folder levels are used. Claude Code worktrees count under their project and are also
-shown separately. A folder with one of these names that holds your own source is counted too.
-
-### 2. Tools: what each tool keeps in a folder of its own
-
-| Kind | Place |
-|---|---|
-| Claude | Claude Code (`~/.claude`), Claude desktop app (`~/Library/Application Support/Claude`) |
-| Other AI tools | OpenCode app (`~/Library/Application Support/ai.opencode.desktop`), Codex app (`~/Library/Application Support/Codex`), Codex (`~/.codex`), Gemini CLI (`~/.gemini`), Antigravity conversations (`~/.gemini/antigravity`), Antigravity IDE conversations (`~/.gemini/antigravity-ide`), Antigravity CLI conversations (`~/.gemini/antigravity-cli`), Antigravity backup (`~/.gemini/antigravity-backup`), LM Studio (`~/.lmstudio`), Ollama (`~/.ollama`) |
-| Code editors | Visual Studio Code (`~/Library/Application Support/Code`), Cursor (`~/Library/Application Support/Cursor`), Antigravity (`~/Library/Application Support/Antigravity`), Antigravity IDE (`~/Library/Application Support/Antigravity IDE`) |
-| Apple | Xcode (`~/Library/Developer/Xcode`), Simulators (`~/Library/Developer/CoreSimulator`), Simulator systems (`/System/Library/AssetsV2`), Other Apple tools (`~/Library/Developer`), Simulator system caches (`/Library/Developer/CoreSimulator`) |
-| Android | Android SDK (`~/Library/Android/sdk`), Android emulators (`~/.android`), Gradle (`~/.gradle`) |
-| JavaScript | npm (`~/.npm`), pnpm (`~/Library/pnpm`), pkg (`~/.pkg-cache`), Yarn (`~/.yarn/berry`), Bun (`~/.bun/install`), Expo (`~/.expo`) |
-| Rust | Cargo (`~/.cargo`) |
-| Java | Maven (`~/.m2`) |
-| Go | Go packages (`~/go`) |
-| Dart | Dart analysis (`~/.dartServer`), pub (`~/.pub-cache`) |
-| Containers | Colima (`~/.colima`), OrbStack (`~/.orbstack`), Lima (`~/.lima`) |
-| General | NuGet (`~/.nuget`), PlatformIO (`~/.platformio`) |
-
-### 3. System: what was left in the folders all apps share
-
-- `~/Library/Caches`: Caches of all apps
-- `~/Library/Logs`: Logs of all apps
-- `~/.cache`: Caches of command-line tools
-- `/private/tmp`: Temporary files
-- `{user_cache}`: Caches macOS makes for each user
-
-| Kind | Place |
-|---|---|
-| Claude | Claude logs (`~/Library/Logs/Claude`), Claude Code cache (`~/Library/Caches/claude-cli-nodejs`), Claude app caches (`~/Library/Caches/com.anthropic.*`), Claude Code temporary files (`/private/tmp/claude-<user id>`) |
-| Other AI tools | Codex cache (`~/Library/Caches/Codex`), Antigravity cache (`~/Library/Caches/com.google.antigravity`), Antigravity updates (`~/Library/Caches/antigravity-updater`), OpenCode updates (`~/Library/Caches/@opencode*`) |
-| Apple | CocoaPods (`~/Library/Caches/CocoaPods`), Swift Package Manager (`~/Library/Caches/org.swift.swiftpm`), Clang compiler (`{user_cache}`), Sparkle (`~/Library/Caches/Sparkle_generate_appcast`) |
-| JavaScript | Playwright (`~/Library/Caches/ms-playwright`), pnpm cache (`~/Library/Caches/pnpm`), Yarn cache (`~/Library/Caches/Yarn`), node-gyp (`~/Library/Caches/node-gyp`), Electron (`~/Library/Caches/electron`), TypeScript (`~/Library/Caches/typescript`) |
-| Rust | cargo-xwin (`~/Library/Caches/cargo-xwin`) |
-| Python | pip (`~/Library/Caches/pip`) |
-| Go | Go build cache (`~/Library/Caches/go-build`), Playwright for Go (`~/Library/Caches/ms-playwright-go`) |
-| Homebrew | Homebrew downloads (`~/Library/Caches/Homebrew`) |
-| Containers | Colima cache (`~/Library/Caches/colima`), Lima cache (`~/Library/Caches/lima`) |
-| General | Shared cache of tools (`~/.cache`), Other caches (`~/Library/Caches`) |
-
-Some of these hold work of yours: conversations, archives, simulators, virtual machines. The page says
-of every path what happens if it is deleted.
-
-### What it does not measure
-
-- **Development tools** you installed: Xcode, Homebrew, languages such as Node and Rust, editor extensions. They are not meant to be deleted.
-- Settings, sign-ins, documents, photos, and your source code with its git history.
-- `~/Library/Containers`, where sandboxed apps (Docker Desktop too) keep their data.
-- A new tool that is in no list. Add its folder under **Settings**, or declare it in the file.
-- Folders you left out under **Settings**, and folders macOS protects. The page says how many could not be read.
-
-## The lists
-
-The program holds no list of its own: both tools look for what these files say, and the page shows them
-as they are, under "What is measured here".
-
-| File | What is in it |
-|---|---|
-| [`places/0-if-deleted.json`](places/0-if-deleted.json) | the values `if_deleted` can have, and what each means |
-| [`places/0-kinds.json`](places/0-kinds.json) | the kinds a path can have |
-| [`places/0-not-measured.json`](places/0-not-measured.json) | what is not measured, as the page shows it |
-| [`places/1-projects.json`](places/1-projects.json) | where projects are looked for, and the build folders measured inside them |
-| [`places/2-tools.json`](places/2-tools.json) | the tools: their places and paths |
-| [`places/3-system.json`](places/3-system.json) | the system: the shared folders, and the places and paths in them |
-| [`places/4-devrun.json`](places/4-devrun.json) | for devrun: what it can remove, and the caches it only reports |
-
-### Environment, place, path and kind
+## The catalog
 
 | Word | What it is | For example |
 |---|---|---|
-| **Environment** | where the file is: in a project, in a folder of a tool, or in a folder all apps share. Each one is a file | system |
-| **Place** | a tool or a subject. It is a name, not a folder | pip |
-| **Path** | a folder or a file on the disk. It has a size, and it can be deleted | `~/Library/Caches/pip` |
-| **Kind** | the field a path belongs to | Python |
+| **Environment** | where the files are: inside projects, in a tool's own folder, or in folders all apps share | system |
+| **Area** | a tool or a subject; a name, not a folder | npm |
+| **Item** | a file or a folder of the area, at a path of its own. It has a size and can be deleted | `~/.npm/_cacache` |
 
-Every place has one path or more. The kind, and what happens after deleting, are said of a path and never
-of a place.
+The three environments are the three tabs of the page:
 
-```json
-{
-  "name": "npm",
-  "path": "~/.npm",
-  "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
-  "paths": [
-    {"name": {"en": "Packages", "he": "חבילות"}, "path": "_cacache", "kind": "js", "if_deleted": "downloaded"},
-    {"name": {"en": "Logs", "he": "יומנים"}, "path": "_logs", "kind": "js", "if_deleted": "lost"}
-  ]
-},
-{
-  "name": "pip",
-  "path": "~/Library/Caches/pip",
-  "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
-  "paths": [
-    {"name": {"en": "Downloaded packages", "he": "חבילות שהורדו"}, "path": ".", "kind": "python", "if_deleted": "downloaded"}
-  ]
-},
-{
-  "name": "Next.js",
-  "path": "{project}",
-  "description": {"en": "Build output and cache", "he": "תוצרי בנייה ומטמון"},
-  "paths": [
-    {"name": {"en": "Build output and cache", "he": "תוצרי בנייה ומטמון"}, "path": ".next", "kind": "js", "if_deleted": "rebuilt"}
-  ]
-}
+| Environment | What is in it | File |
+|---|---|---|
+| **1. Projects** | folders that builds create, such as `node_modules` and `target`, at any depth | [`1-projects.json`](catalog/1-projects.json) |
+| **2. Tools** | what each tool keeps in a folder of its own, such as `~/.claude` and the simulators | [`2-tools.json`](catalog/2-tools.json) |
+| **3. System** | what tools leave in shared folders, such as `~/Library/Caches` | [`3-system.json`](catalog/3-system.json) |
+
+To fit it to your computer:
+
+```bash
+diskwatch find                       # look for large folders that no catalog declares
+diskwatch add ~/.my-tool/cache       # add one to your catalog
+diskwatch off "Claude Code"          # do not measure an area, or one path
 ```
 
-This is the only format, in every file. Of a **place**:
+Everything about the catalog, its format and how it is built: **[docs/catalog.md](docs/catalog.md)**.
 
-- `name`: how it is called.
-- `path`: where its paths are. `{project}` stands for any folder inside a project, at any depth.
-- `description`: what it holds.
-- `paths`: the list of its paths, at least one.
+Not measured: `~/Library/Containers`, where sandboxed apps (Docker Desktop too) keep their data, folders you
+left out, and folders macOS protects. The page says how many could not be read.
 
-Of a **path**, in `paths`:
+Some items hold work of yours: conversations, archives, simulators, virtual machines. The page says of
+every item what happens if it is deleted.
 
-- `path`: one name, under the `path` of the place. `.` means that folder itself, and is then the only one.
-- `name`: what it is. `description` is optional, when the name does not say enough.
-- `kind`: an `id` from `0-kinds.json`.
-- `if_deleted`: what happens if you delete it yourself: `rebuilt`, `downloaded`, `reinstall`, `partly`, `lost`
-  or `unknown`. It is information only: diskwatch deletes nothing, and devrun does not use it.
-- `item_names`: optional, shows readable names for what it holds: `xcode-projects`,
-  `simulators`, `simulator-systems` or `claude-projects`.
+## The page
 
-And in general:
+An overview, and a tab for each environment with its size. At the top of a tab, "What is measured here"
+shows its part of the catalog.
 
-- A text can be plain, or given in English and Hebrew as above.
-- In `4-devrun.json` a path may also have `keep`, names that are never removed, and `remove_with`.
-- Declare only what may be deleted: the caches, sessions, versions, models and machines of a tool, and not the program or its settings.
-- A path is measured with everything inside it. If a path inside it is declared too, that one is counted by
-  itself, and not twice.
-- The environment follows from the path: inside one of the `shared_folders` of `3-system.json` it is the
-  system, anywhere else it is a tool's. A path in the wrong file is an error.
-- `*` may stand only in the last part of a path. `{uid}` is your user number, and `{user_cache}` is the
-  folder macOS gives each user for caches. Links are skipped.
-
-**To change them**, copy the file to `~/.config/devrun/places/` and edit the copy. It is read instead of
-the original, so `git pull` does not touch it, and it does not receive later additions to the original.
-Changes show on the page at the next refresh and are counted from the next measurement. A mistake in a
-file is shown on the page with the name of the file, and nothing is measured until it is fixed.
-
-**Take care with `4-devrun.json`**: `devrun clean` deletes what a run created in the places under
-`removable`, and the build folders it created that git ignores. A place under `removable` must be inside
-`~/Library` or a hidden folder.
-
-`release` and `releases` are listed there under `never_remove`: they are measured, and devrun never removes them.
-
-To add or remove a single path, Settings is enough.
-
-## Reading the page
-
-The page has four tabs: an overview, and one for each environment, with its size in the title. The overview
-also sums each kind, from all of them together. At the top of an environment's tab, "What is measured here"
-shows its declarations.
-
-- It reads sizes, not your files. The only files it opens are the two small ones in which Xcode writes
-  a project's path and a simulator's name.
-- The list shows places: name, path and description. Click a place to see its paths, in the same form, and
-  there also its kind and what happens if it is deleted. A project opens the same way, to its build folders.
-- Some paths open too, for example DerivedData to its projects and the simulators to their devices.
-- What is smaller than 100 MB is gathered in one row at the end. Under 10 MB, only the name is shown.
-- "What grew" appears after the second daily measurement.
+- A row is an area, or a project. Click it to see its items: name, path, description, kind, and what
+  happens if each is deleted.
+- An area with one item opens straight to what is in it, for example other caches. An item that holds
+  several things, such as the simulators, opens too.
+- What is smaller than 100 MB is gathered in one row at the end. Under 10 MB, the size is not shown.
+- "What grew" appears after the second daily measurement. "—" means there is nothing to compare with, for
+  example because the catalog changed.
+- A project is the outermost folder above a build folder that has `.git`. Claude Code worktrees count under
+  their project and are also shown separately. A folder of your own source with the name of a build folder is counted too.
+- It reads sizes, not your files. The only files it opens are small ones of Xcode, for the names of
+  projects, simulators and simulator systems.
 - Files shared between folders (hard links, APFS clones) can be counted twice, so sums are estimates.
 
-## Settings
+**Settings**, on the page:
 
-Open **Settings** on the page to choose:
-
-- **Projects**: the projects folders, as many as you like, and folders inside them to leave out.
-- **Tools and system**: folders to add, each with its kind, and paths to remove from the measurement.
-  Removing a path deletes nothing from the disk. What is already declared inside an added folder is
-  counted by itself and not twice.
+- **Projects**: the projects folders, and folders inside them to leave out. Until you choose, `~/Developer`,
+  `~/Projects`, `~/code` and similar.
+- **The catalog**: your own items, and items not to measure. Nothing is deleted from the disk.
 - **Daily measurement**: the hour, 03:30 unless you change it. If the computer slept through it, it
   measures on waking.
 
@@ -273,6 +138,9 @@ devrun clean 20260102-101500 --yes   # remove it
 | **Kept unless you add `--used`** | A folder something used after the run |
 | **Only reported** | What was written to caches all projects share: npm, pnpm, Gradle, Cargo and others |
 
+What it may remove outside the project, and the caches it reports, are declared in
+[`4-devrun.json`](catalog/4-devrun.json).
+
 It does not see Docker images or emulator disks. What another program wrote to a shared cache during
 the run is counted too, and a file there that grew in place is not seen.
 
@@ -297,7 +165,7 @@ computer. `~/DevRuns` can be read only by you, because recorded commands may hol
 | File | What is in it |
 |---|---|
 | `~/.config/devrun/config.json` | your settings |
-| `~/.config/devrun/places` | your own copies of the lists, if you made any |
+| `~/.config/devrun/my-catalog.json` | your catalog: what you added, and what you turned off |
 | `~/DevRuns/disk-history.jsonl` | the daily measurements |
 | `~/DevRuns/runs`, `~/DevRuns/ledger.md` | the recorded runs, and a table of them |
 | `~/Library/Logs/diskwatch.log` | the server's log |

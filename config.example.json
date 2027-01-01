@@ -1,8 +1,11 @@
 {
-  "projects": ["~/Developer", "~/work"],
-  "exclude": ["~/Developer/private"],
-  "add_places": [{"path": "~/Library/Application Support/SomeTool", "kind": "general"}],
-  "remove_places": ["~/.cache"],
+  "projects": [
+    "~/Developer",
+    "~/work"
+  ],
+  "exclude": [
+    "~/Developer/private"
+  ],
   "port": 7321,
   "at": "03:30"
 }

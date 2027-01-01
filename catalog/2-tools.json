@@ -4,19 +4,19 @@
 
   "how_to_read": [
     "Everything that belongs to development and may be deleted is declared: caches, sessions, and versions, models and machines that were downloaded. Programs, settings and sign-ins are not.",
-    "A place is a tool or a subject, for example pip. It is a name, not a folder.",
-    "A path is a folder or a file on the disk. Every place has one path or more, in \"paths\", and each path has a kind.",
-    "The \"path\" of a place is where its paths are; \".\" in \"paths\" means that folder itself.",
-    "Everything inside a declared path is measured with it. What is not declared is not measured.",
-    "When a path inside it is declared too, that one is counted by itself and not twice."
+    "An area is a tool or a subject, for example pip. It is a name, not a folder.",
+    "An item is a file or a folder of that area, at a path of its own. Every area has one item or more, in \"items\", and each item has a kind.",
+    "The \"path\" of an area is where its items are; an item with the path \".\" is that folder itself.",
+    "Everything inside an item is measured with it. What is not declared is not measured.",
+    "When something inside an item is an item too, it is counted by itself and not twice."
   ],
 
-  "places": [
+  "areas": [
     {
       "name": "Claude Code",
       "path": "~/.claude",
       "description": {"en": "Conversations, file history and logs", "he": "שיחות, היסטוריית קבצים ויומנים"},
-      "paths": [
+      "items": [
         {"name": {"en": "Conversations", "he": "שיחות"}, "path": "projects",
          "description": {"en": "Conversation history of every project", "he": "היסטוריית השיחות של כל פרויקט"},
          "kind": "claude", "if_deleted": "lost", "item_names": "claude-projects"},
@@ -33,7 +33,7 @@
       "name": {"en": "Claude desktop app", "he": "אפליקציית Claude"},
       "path": "~/Library/Application Support/Claude",
       "description": {"en": "Sessions, builds and caches", "he": "שיחות, בניות ומטמונים"},
-      "paths": [
+      "items": [
         {"name": {"en": "Sessions without a folder", "he": "שיחות בלי תיקייה"}, "path": "scratch-workspaces",
          "description": {"en": "Files made in sessions that have no project folder", "he": "קבצים שנוצרו בשיחות בלי תיקיית פרויקט"},
          "kind": "claude", "if_deleted": "lost"},
@@ -57,7 +57,7 @@
       "name": {"en": "OpenCode app", "he": "אפליקציית OpenCode"},
       "path": "~/Library/Application Support/ai.opencode.desktop",
       "description": {"en": "Caches and logs", "he": "מטמונים ויומנים"},
-      "paths": [
+      "items": [
         {"name": {"en": "Caches", "he": "מטמונים"}, "path": "Cache*",
          "kind": "ai", "if_deleted": "rebuilt"},
         {"name": {"en": "Code cache", "he": "מטמון קוד"}, "path": "Code Cache",
@@ -71,7 +71,7 @@
       "name": {"en": "Codex app", "he": "אפליקציית Codex"},
       "path": "~/Library/Application Support/Codex",
       "description": {"en": "Caches and logs", "he": "מטמונים ויומנים"},
-      "paths": [
+      "items": [
         {"name": {"en": "Caches", "he": "מטמונים"}, "path": "Cache*",
          "kind": "ai", "if_deleted": "rebuilt"},
         {"name": {"en": "Code cache", "he": "מטמון קוד"}, "path": "Code Cache",
@@ -85,7 +85,7 @@
       "name": "Codex",
       "path": "~/.codex",
       "description": {"en": "Conversations and caches", "he": "שיחות ומטמונים"},
-      "paths": [
+      "items": [
         {"name": {"en": "Conversations", "he": "שיחות"}, "path": "sessions",
          "kind": "ai", "if_deleted": "lost"},
         {"name": {"en": "Cache", "he": "מטמון"}, "path": "cache",
@@ -99,7 +99,7 @@
       "name": "Gemini CLI",
       "path": "~/.gemini",
       "description": {"en": "Conversations and temporary files", "he": "שיחות וקבצים זמניים"},
-      "paths": [
+      "items": [
         {"name": {"en": "Conversations", "he": "שיחות"}, "path": "tmp",
          "description": {"en": "Conversation history and temporary files", "he": "היסטוריית שיחות וקבצים זמניים"},
          "kind": "ai", "if_deleted": "lost"}
@@ -110,7 +110,7 @@
       "name": {"en": "Antigravity conversations", "he": "שיחות של Antigravity"},
       "path": "~/.gemini/antigravity",
       "description": {"en": "Conversations and what was made in them", "he": "שיחות ומה שנוצר בהן"},
-      "paths": [
+      "items": [
         {"name": {"en": "Conversations", "he": "שיחות"}, "path": "conversations",
          "kind": "ai", "if_deleted": "lost"},
         {"name": {"en": "Work files", "he": "קובצי עבודה"}, "path": "brain",
@@ -124,7 +124,7 @@
       "name": {"en": "Antigravity IDE conversations", "he": "שיחות של Antigravity IDE"},
       "path": "~/.gemini/antigravity-ide",
       "description": {"en": "Conversations and what was made in them", "he": "שיחות ומה שנוצר בהן"},
-      "paths": [
+      "items": [
         {"name": {"en": "Conversations", "he": "שיחות"}, "path": "conversations",
          "kind": "ai", "if_deleted": "lost"},
         {"name": {"en": "Work files", "he": "קובצי עבודה"}, "path": "brain",
@@ -138,7 +138,7 @@
       "name": {"en": "Antigravity CLI conversations", "he": "שיחות של Antigravity CLI"},
       "path": "~/.gemini/antigravity-cli",
       "description": {"en": "Conversations and what was made in them", "he": "שיחות ומה שנוצר בהן"},
-      "paths": [
+      "items": [
         {"name": {"en": "Conversations", "he": "שיחות"}, "path": "conversations",
          "kind": "ai", "if_deleted": "lost"},
         {"name": {"en": "Work files", "he": "קובצי עבודה"}, "path": "brain",
@@ -152,7 +152,7 @@
       "name": {"en": "Antigravity backup", "he": "הגיבוי של Antigravity"},
       "path": "~/.gemini/antigravity-backup",
       "description": {"en": "A copy of conversations and what was made in them", "he": "עותק של שיחות ומה שנוצר בהן"},
-      "paths": [
+      "items": [
         {"name": {"en": "Conversations", "he": "שיחות"}, "path": "conversations",
          "kind": "ai", "if_deleted": "lost"},
         {"name": {"en": "Work files", "he": "קובצי עבודה"}, "path": "brain",
@@ -166,7 +166,7 @@
       "name": "LM Studio",
       "path": "~/.lmstudio",
       "description": {"en": "Models and engines", "he": "מודלים ומנועים"},
-      "paths": [
+      "items": [
         {"name": {"en": "Models", "he": "מודלים"}, "path": "models",
          "kind": "ai", "if_deleted": "downloaded"},
         {"name": {"en": "Engines and plugins", "he": "מנועים ותוספים"}, "path": "extensions",
@@ -179,7 +179,7 @@
       "name": "Ollama",
       "path": "~/.ollama",
       "description": {"en": "Models", "he": "מודלים"},
-      "paths": [
+      "items": [
         {"name": {"en": "Models", "he": "מודלים"}, "path": "models",
          "kind": "ai", "if_deleted": "downloaded"}
       ]
@@ -189,7 +189,7 @@
       "name": "Visual Studio Code",
       "path": "~/Library/Application Support/Code",
       "description": {"en": "Caches and logs", "he": "מטמונים ויומנים"},
-      "paths": [
+      "items": [
         {"name": {"en": "Caches", "he": "מטמונים"}, "path": "Cache*",
          "kind": "editors", "if_deleted": "rebuilt"},
         {"name": {"en": "Code cache", "he": "מטמון קוד"}, "path": "Code Cache",
@@ -203,7 +203,7 @@
       "name": "Cursor",
       "path": "~/Library/Application Support/Cursor",
       "description": {"en": "Caches and logs", "he": "מטמונים ויומנים"},
-      "paths": [
+      "items": [
         {"name": {"en": "Caches", "he": "מטמונים"}, "path": "Cache*",
          "kind": "editors", "if_deleted": "rebuilt"},
         {"name": {"en": "Code cache", "he": "מטמון קוד"}, "path": "Code Cache",
@@ -217,7 +217,7 @@
       "name": "Antigravity",
       "path": "~/Library/Application Support/Antigravity",
       "description": {"en": "Caches and logs", "he": "מטמונים ויומנים"},
-      "paths": [
+      "items": [
         {"name": {"en": "Caches", "he": "מטמונים"}, "path": "Cache*",
          "kind": "editors", "if_deleted": "rebuilt"},
         {"name": {"en": "Code cache", "he": "מטמון קוד"}, "path": "Code Cache",
@@ -231,7 +231,7 @@
       "name": "Antigravity IDE",
       "path": "~/Library/Application Support/Antigravity IDE",
       "description": {"en": "Caches and logs", "he": "מטמונים ויומנים"},
-      "paths": [
+      "items": [
         {"name": {"en": "Caches", "he": "מטמונים"}, "path": "Cache*",
          "kind": "editors", "if_deleted": "rebuilt"},
         {"name": {"en": "Code cache", "he": "מטמון קוד"}, "path": "Code Cache",
@@ -245,7 +245,7 @@
       "name": "Xcode",
       "path": "~/Library/Developer/Xcode",
       "description": {"en": "DerivedData, archives, device support", "he": "DerivedData, ארכיונים, קובצי תמיכה במכשירים"},
-      "paths": [
+      "items": [
         {"name": "DerivedData", "path": "DerivedData",
          "description": {"en": "Compiled code and indexes, by project", "he": "קוד מהודר ואינדקסים, לפי פרויקט"},
          "kind": "apple", "if_deleted": "rebuilt", "item_names": "xcode-projects"},
@@ -265,7 +265,7 @@
       "name": {"en": "Simulators", "he": "סימולטורים"},
       "path": "~/Library/Developer/CoreSimulator",
       "description": {"en": "Simulated devices and their caches", "he": "מכשירים מדומים והמטמונים שלהם"},
-      "paths": [
+      "items": [
         {"name": {"en": "Devices", "he": "מכשירים"}, "path": "Devices",
          "description": {"en": "Each simulated device with its apps", "he": "כל מכשיר מדומה והאפליקציות שבו"},
          "kind": "apple", "if_deleted": "lost", "item_names": "simulators"},
@@ -279,7 +279,7 @@
       "name": {"en": "Other Apple tools", "he": "כלים אחרים של Apple"},
       "path": "~/Library/Developer",
       "description": {"en": "What else Xcode keeps there", "he": "מה עוד ש-Xcode שומר שם"},
-      "paths": [
+      "items": [
         {"name": {"en": "Test devices", "he": "מכשירי בדיקה"}, "path": "XCTestDevices",
          "description": {"en": "Simulators made for parallel tests", "he": "סימולטורים שנוצרו לבדיקות מקבילות"},
          "kind": "apple", "if_deleted": "rebuilt"},
@@ -293,7 +293,7 @@
       "name": {"en": "Simulator system caches", "he": "מטמוני המערכת של הסימולטורים"},
       "path": "/Library/Developer/CoreSimulator",
       "description": {"en": "Made for each installed iOS version", "he": "נוצרים לכל גרסת iOS מותקנת"},
-      "paths": [
+      "items": [
         {"name": {"en": "Caches", "he": "מטמונים"}, "path": "Caches",
          "kind": "apple", "if_deleted": "rebuilt"}
       ]
@@ -303,7 +303,7 @@
       "name": {"en": "Simulator systems", "he": "מערכות לסימולטור"},
       "path": "/System/Library/AssetsV2",
       "description": {"en": "Versions of iOS and other systems, downloaded for the simulators", "he": "גרסאות של iOS ומערכות אחרות שהורדו לסימולטורים"},
-      "paths": [
+      "items": [
         {"name": {"en": "Versions", "he": "גרסאות"}, "path": "com_apple_MobileAsset_*SimulatorRuntime",
          "description": {"en": "Deleted with: xcrun simctl runtime delete", "he": "מוחקים עם: xcrun simctl runtime delete"},
          "kind": "apple", "if_deleted": "downloaded", "item_names": "simulator-systems"}
@@ -314,7 +314,7 @@
       "name": "Android SDK",
       "path": "~/Library/Android/sdk",
       "description": {"en": "Downloaded versions. The rest of the SDK is not measured", "he": "גרסאות שהורדו. שאר ה-SDK לא נמדד"},
-      "paths": [
+      "items": [
         {"name": {"en": "Emulator systems", "he": "מערכות לאמולטור"}, "path": "system-images",
          "description": {"en": "Versions of Android for the emulators", "he": "גרסאות Android לאמולטורים"},
          "kind": "android", "if_deleted": "downloaded"},
@@ -337,7 +337,7 @@
       "name": {"en": "Android emulators", "he": "אמולטורים של Android"},
       "path": "~/.android",
       "description": {"en": "Emulator disks and settings", "he": "דיסקים של אמולטורים והגדרות"},
-      "paths": [
+      "items": [
         {"name": {"en": "Emulators", "he": "אמולטורים"}, "path": "avd",
          "description": {"en": "Each emulator’s disk", "he": "הדיסק של כל אמולטור"},
          "kind": "android", "if_deleted": "lost"},
@@ -351,7 +351,7 @@
       "name": "Gradle",
       "path": "~/.gradle",
       "description": {"en": "Downloaded packages and build cache", "he": "חבילות שהורדו ומטמון בנייה"},
-      "paths": [
+      "items": [
         {"name": {"en": "Caches", "he": "מטמונים"}, "path": "caches",
          "description": {"en": "Downloaded packages and build cache", "he": "חבילות שהורדו ומטמון בנייה"},
          "kind": "android", "if_deleted": "downloaded"},
@@ -368,7 +368,7 @@
       "name": "npm",
       "path": "~/.npm",
       "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
-      "paths": [
+      "items": [
         {"name": {"en": "Packages", "he": "חבילות"}, "path": "_cacache",
          "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
          "kind": "js", "if_deleted": "downloaded"},
@@ -385,7 +385,7 @@
       "name": "pnpm",
       "path": "~/Library/pnpm",
       "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
-      "paths": [
+      "items": [
         {"name": {"en": "Packages", "he": "חבילות"}, "path": "store",
          "description": {"en": "Packages shared by all projects", "he": "חבילות שמשותפות לכל הפרויקטים"},
          "kind": "js", "if_deleted": "downloaded"}
@@ -396,7 +396,7 @@
       "name": "pkg",
       "path": "~/.pkg-cache",
       "description": {"en": "Node versions for packaging", "he": "גרסאות Node לאריזה"},
-      "paths": [
+      "items": [
         {"name": {"en": "Node versions for packaging", "he": "גרסאות Node לאריזה"}, "path": ".", "kind": "js", "if_deleted": "downloaded"}
       ]
     },
@@ -405,7 +405,7 @@
       "name": "Yarn",
       "path": "~/.yarn/berry",
       "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
-      "paths": [
+      "items": [
         {"name": {"en": "Packages", "he": "חבילות"}, "path": "cache",
          "kind": "js", "if_deleted": "downloaded"}
       ]
@@ -415,7 +415,7 @@
       "name": "Bun",
       "path": "~/.bun/install",
       "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
-      "paths": [
+      "items": [
         {"name": {"en": "Packages", "he": "חבילות"}, "path": "cache",
          "kind": "js", "if_deleted": "downloaded"}
       ]
@@ -425,7 +425,7 @@
       "name": "Expo",
       "path": "~/.expo",
       "description": {"en": "Downloaded apps and caches", "he": "אפליקציות שהורדו ומטמונים"},
-      "paths": [
+      "items": [
         {"name": {"en": "App for simulators", "he": "האפליקציה לסימולטורים"}, "path": "ios-simulator-app-cache",
          "kind": "js", "if_deleted": "downloaded"},
         {"name": "Expo Go", "path": "expo-go",
@@ -439,7 +439,7 @@
       "name": "Cargo",
       "path": "~/.cargo",
       "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
-      "paths": [
+      "items": [
         {"name": {"en": "Packages", "he": "חבילות"}, "path": "registry",
          "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
          "kind": "rust", "if_deleted": "downloaded"},
@@ -453,7 +453,7 @@
       "name": "Maven",
       "path": "~/.m2",
       "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
-      "paths": [
+      "items": [
         {"name": {"en": "Packages", "he": "חבילות"}, "path": "repository",
          "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
          "kind": "java", "if_deleted": "downloaded"}
@@ -464,7 +464,7 @@
       "name": {"en": "Go packages", "he": "חבילות Go"},
       "path": "~/go",
       "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
-      "paths": [
+      "items": [
         {"name": {"en": "Packages", "he": "חבילות"}, "path": "pkg",
          "kind": "go", "if_deleted": "downloaded"}
       ]
@@ -474,7 +474,7 @@
       "name": {"en": "Dart analysis", "he": "הניתוח של Dart"},
       "path": "~/.dartServer",
       "description": {"en": "Analysis cache", "he": "מטמון ניתוח"},
-      "paths": [
+      "items": [
         {"name": {"en": "Analysis cache", "he": "מטמון ניתוח"}, "path": ".", "kind": "dart", "if_deleted": "rebuilt"}
       ]
     },
@@ -483,7 +483,7 @@
       "name": "pub",
       "path": "~/.pub-cache",
       "description": {"en": "Dart and Flutter packages", "he": "חבילות Dart ו-Flutter"},
-      "paths": [
+      "items": [
         {"name": {"en": "Packages", "he": "חבילות"}, "path": "hosted",
          "kind": "dart", "if_deleted": "downloaded"}
       ]
@@ -493,7 +493,7 @@
       "name": "Colima",
       "path": "~/.colima",
       "description": {"en": "Virtual machine disks and images", "he": "דיסקים של מכונות וירטואליות ותמונות"},
-      "paths": [
+      "items": [
         {"name": {"en": "Virtual machines", "he": "מכונות וירטואליות"}, "path": "_lima",
          "description": {"en": "Their disks, with the images and containers", "he": "הדיסקים שלהן, עם התמונות והקונטיינרים"},
          "kind": "containers", "if_deleted": "lost"}
@@ -504,7 +504,7 @@
       "name": "OrbStack",
       "path": "~/.orbstack",
       "description": {"en": "Settings and data", "he": "הגדרות ונתונים"},
-      "paths": [
+      "items": [
         {"name": {"en": "Settings and data", "he": "הגדרות ונתונים"}, "path": ".", "kind": "containers", "if_deleted": "lost"}
       ]
     },
@@ -513,7 +513,7 @@
       "name": "Lima",
       "path": "~/.lima",
       "description": {"en": "Virtual machine disks", "he": "דיסקים של מכונות וירטואליות"},
-      "paths": [
+      "items": [
         {"name": {"en": "Virtual machine disks", "he": "דיסקים של מכונות וירטואליות"}, "path": ".", "kind": "containers", "if_deleted": "lost"}
       ]
     },
@@ -522,7 +522,7 @@
       "name": "NuGet",
       "path": "~/.nuget",
       "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
-      "paths": [
+      "items": [
         {"name": {"en": "Packages", "he": "חבילות"}, "path": "packages",
          "kind": "general", "if_deleted": "downloaded"}
       ]
@@ -532,7 +532,7 @@
       "name": "PlatformIO",
       "path": "~/.platformio",
       "description": {"en": "Downloads", "he": "הורדות"},
-      "paths": [
+      "items": [
         {"name": {"en": "Packages", "he": "חבילות"}, "path": "packages",
          "description": {"en": "Compilers and frameworks for the boards", "he": "מהדרים וספריות ללוחות"},
          "kind": "general", "if_deleted": "downloaded"},

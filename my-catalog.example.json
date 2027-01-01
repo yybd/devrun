@@ -1,0 +1,34 @@
+{
+  "areas": [
+    {
+      "name": "My app",
+      "path": "~/Library/Application Support/com.example.my-app",
+      "description": "What my app saves when I test it",
+      "items": [
+        {
+          "name": "Downloaded models",
+          "path": "models",
+          "kind": "ai",
+          "if_deleted": "downloaded"
+        }
+      ]
+    },
+    {
+      "name": "Video projects",
+      "path": "{project}",
+      "description": "Rendered videos",
+      "items": [
+        {
+          "name": "Rendered videos",
+          "path": "renders",
+          "kind": "general",
+          "if_deleted": "rebuilt"
+        }
+      ]
+    }
+  ],
+  "off": [
+    "~/.cache",
+    "{project}/dist"
+  ]
+}

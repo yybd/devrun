@@ -21,7 +21,7 @@ STORE = HOME / "DevRuns"
 
 
 def lists():
-    """(folders where a new item can be removed, shared caches, names of build folders), from the files in places/."""
+    """(folders where a new item can be removed, shared caches, names of build folders), from the files in catalog/."""
     try:
         own, projects = diskwatch.read_list("devrun"), diskwatch.read_list("projects")
     except ValueError as e:

@@ -1,0 +1,41 @@
+{
+  "about": "Where `diskwatch find` looks, when you run it, for large folders that no catalog declares. In projects it looks at what git ignores. It measures nothing and adds nothing by itself.",
+
+  "look_in": [
+    {"path": "~/.*", "description": {"en": "Hidden folders of tools", "he": "תיקיות נסתרות של כלים"}},
+    {"path": "~/.local/share/*", "description": {"en": "Data of command-line tools", "he": "נתונים של כלי שורת הפקודה"}},
+    {"path": "~/Library/Application Support/*", "description": {"en": "Data of apps", "he": "נתונים של אפליקציות"}},
+    {"path": "~/Library/Developer/*", "description": {"en": "Apple’s development tools", "he": "כלי הפיתוח של Apple"}},
+    {"path": "/private/tmp/*", "description": {"en": "Temporary files", "he": "קבצים זמניים"}},
+    {"path": "{user_cache}/*", "description": {"en": "Caches macOS makes for each user", "he": "מטמונים ש-macOS יוצר לכל משתמש"}}
+  ],
+
+  "leave_out_note": "Not offered, and nothing inside them.",
+  "leave_out": [
+    {"path": "~/.Trash", "description": {"en": "Not of development", "he": "לא שייך לפיתוח"}},
+    {"path": "~/Library/Application Support/CloudDocs", "description": {"en": "Not of development", "he": "לא שייך לפיתוח"}},
+    {"path": "~/Library/Application Support/FileProvider", "description": {"en": "Not of development", "he": "לא שייך לפיתוח"}},
+    {"path": "~/Library/Application Support/MobileSync", "description": {"en": "Not of development", "he": "לא שייך לפיתוח"}},
+    {"path": "~/Library/Application Support/Google", "description": {"en": "Not of development", "he": "לא שייך לפיתוח"}},
+    {"path": "~/Library/Application Support/AddressBook", "description": {"en": "Not of development", "he": "לא שייך לפיתוח"}},
+    {"path": "{user_cache}/com.apple.*", "description": {"en": "Not of development", "he": "לא שייך לפיתוח"}},
+    {"path": "~/.ssh", "description": {"en": "Keys and sign-ins", "he": "מפתחות וכניסות לחשבון"}},
+    {"path": "~/.gnupg", "description": {"en": "Keys and sign-ins", "he": "מפתחות וכניסות לחשבון"}},
+    {"path": "~/.gemini/antigravity-browser-profile", "description": {"en": "Keys and sign-ins", "he": "מפתחות וכניסות לחשבון"}},
+    {"path": "~/.rustup", "description": {"en": "Programs, not meant to be deleted", "he": "תוכנות, לא מיועדות למחיקה"}},
+    {"path": "~/.nvm", "description": {"en": "Programs, not meant to be deleted", "he": "תוכנות, לא מיועדות למחיקה"}},
+    {"path": "~/.pyenv", "description": {"en": "Programs, not meant to be deleted", "he": "תוכנות, לא מיועדות למחיקה"}},
+    {"path": "~/.local/share/claude", "description": {"en": "Programs, not meant to be deleted", "he": "תוכנות, לא מיועדות למחיקה"}},
+    {"path": "~/.local/share/uv", "description": {"en": "Programs, not meant to be deleted", "he": "תוכנות, לא מיועדות למחיקה"}},
+    {"path": "~/.vscode", "description": {"en": "Programs, not meant to be deleted", "he": "תוכנות, לא מיועדות למחיקה"}},
+    {"path": "~/.cursor", "description": {"en": "Programs, not meant to be deleted", "he": "תוכנות, לא מיועדות למחיקה"}},
+    {"path": "~/.antigravity", "description": {"en": "Programs, not meant to be deleted", "he": "תוכנות, לא מיועדות למחיקה"}},
+    {"path": "~/.antigravity-ide", "description": {"en": "Programs, not meant to be deleted", "he": "תוכנות, לא מיועדות למחיקה"}},
+    {"path": "~/Library/Application Support/pipx", "description": {"en": "Programs, not meant to be deleted", "he": "תוכנות, לא מיועדות למחיקה"}},
+    {"path": "~/Library/Application Support/Claude/claude-code*", "description": {"en": "Programs, not meant to be deleted", "he": "תוכנות, לא מיועדות למחיקה"}},
+    {"path": "~/.local/bin", "description": {"en": "Programs, not meant to be deleted", "he": "תוכנות, לא מיועדות למחיקה"}},
+    {"path": "~/.gemini/bin", "description": {"en": "Programs, not meant to be deleted", "he": "תוכנות, לא מיועדות למחיקה"}},
+    {"path": "~/Library/Application Support/Claude/Partitions", "description": {"en": "Keys and sign-ins", "he": "מפתחות וכניסות לחשבון"}},
+    {"path": "~/Library/Application Support/Antigravity/Partitions", "description": {"en": "Keys and sign-ins", "he": "מפתחות וכניסות לחשבון"}}
+  ]
+}
