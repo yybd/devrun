@@ -149,7 +149,7 @@ devrun clean 20260102-101500 --yes   # remove it
 
 שני הכלים עובדים גם בלי git, עם הבדל אחד.
 
-- **diskwatch** מודד אותם כרגיל, כי הוא מוצא תיקיות בנייה לפי השם. git רק אומר לו לאיזה פרויקט התיקייה שייכת. בלעדיו, הפרויקט הוא שתי רמות התיקיות הראשונות.
+- **diskwatch** מודד אותם כרגיל, כי הוא מוצא תיקיות בנייה לפי השם, בפרויקטים שברשימה שלך. סריקה מזהה פרויקט בלי git לפי תיקיית בנייה שיש בו.
 - **devrun** מריץ ורושם כרגיל, ויכול להסיר מה שנוצר מחוץ לפרויקט, כמו DerivedData או סימולטור. מה שנוצר בתוך הפרויקט לא נרשם ולא מוסר: בלי git אין דרך בטוחה להבדיל בין תיקיית בנייה לתיקייה שלך עם אותו שם.
 
 כדי ש-devrun יטפל בפרויקט כזה במלואו, מריצים בו <span dir="ltr">`git init`</span> ורושמים את תיקיות הבנייה שלו ב-<span dir="ltr">`.gitignore`</span>. אין צורך ב-GitHub.
@@ -162,6 +162,7 @@ devrun clean 20260102-101500 --yes   # remove it
 |---|---|
 | <span dir="ltr">`~/.config/devrun/config.json`</span> | ההגדרות |
 | <span dir="ltr">`~/.config/devrun/my-instructions.json`</span> | ההוראות שלך: מה הוספת ומה כיבית |
+| <span dir="ltr">`~/.config/devrun/my-areas.json`</span>, <span dir="ltr">`my-tools.json`</span> | התחומים והכלים שהוספת |
 | <span dir="ltr">`~/DevRuns/catalog.json`</span> | הקטלוג, שהסקריפט יוצר |
 | <span dir="ltr">`~/DevRuns/disk-history.jsonl`</span> | המדידות היומיות |
 | <span dir="ltr">`~/DevRuns/runs`</span>, <span dir="ltr">`~/DevRuns/ledger.md`</span> | ההרצות שנרשמו, וטבלה שלהן |

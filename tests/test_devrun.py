@@ -83,6 +83,12 @@ class T(unittest.TestCase):
         self.assertEqual([Path(x["path"]).name for x in run["items"]], ["renders"])
         self.assertEqual({Path(x["path"]).name for x in run["other"]}, {"release", "releases", "unknown"})
 
+    def test_what_something_else_removed_is_not_counted_as_left(self):
+        _, run = self.run_("mkdir build && head -c 3000000 /dev/urandom > build/o")
+        self.assertIn("3 MB", self.dr("list").stdout)
+        shutil.rmtree(self.repo / "build")
+        self.assertIn(" 0 B ", self.dr("list").stdout)
+
     def test_keeps_what_was_replaced(self):
         _, run = self.run_("mkdir build && echo 1 > build/o")
         self.sh("mv build moved && mkdir build && echo mine > build/mine")

@@ -100,9 +100,9 @@ class T(unittest.TestCase):
         cats, by_tool = d.totals(s, l, d.lookup(d.declared(l)))
         self.assertAlmostEqual(cats["tools"] / 1e6, 23, delta=1)
         self.assertAlmostEqual(cats["system"] / 1e6, 11, delta=.5)  # .cache is a folder all tools share
-        self.assertAlmostEqual(by_tool['"Claude desktop app"']["tools"] / 1e6, 11, delta=.5)
-        self.assertAlmostEqual(by_tool['"Rust"']["tools"] / 1e6, 12, delta=.5)
-        self.assertAlmostEqual(by_tool['"unknown"']["projects"] / 1e6, 15, delta=.5)
+        self.assertAlmostEqual(by_tool['Claude desktop app']["tools"] / 1e6, 11, delta=.5)
+        self.assertAlmostEqual(by_tool['Rust']["tools"] / 1e6, 12, delta=.5)
+        self.assertAlmostEqual(by_tool['unknown']["projects"] / 1e6, 15, delta=.5)
         self.assertIn("1-instructions.json", self.tool("share", "{project}/renders"))
         self.tool("drop", "{project}/renders")
         self.assertEqual(len(json.loads(self.mine.read_text())["instructions"]), 1)
@@ -296,16 +296,6 @@ class T(unittest.TestCase):
         for lang, p in d.BOOK_PAGES.items():
             self.assertEqual(d.book_page(d.lists(mine=mine(row("~/.x/y"))), lang), p.read_text())  # only the public ones are in it
 
-    def test_old_measurements_are_read_in_todays_words(self):
-        s = self.go()[-1]
-        old = dict(s, date="2026-01-01", places=s["items"], projects={k: {**v, "parts": v["items"]} for k, v in s["projects"].items()}, lists={"projects": 1, "places": 2})
-        del old["items"]
-        for v in old["projects"].values():
-            del v["items"]
-        self.hist.write_text(json.dumps(old) + "\n")
-        was = self.go()[0]
-        self.assertEqual((was["items"], was["projects"], was["lists"]), (s["items"], s["projects"], {"projects": 1, "items": 2}))
-
     def test_find_offers_and_adds_nothing(self):
         subprocess.run(["git", "init", "-q", self.home / "work/site"], check=True)
         (self.home / "work/site/.gitignore").write_text("renders/\nnode_modules/\nios/\n")
@@ -373,7 +363,7 @@ class T(unittest.TestCase):
     def test_an_item_is_never_inside_another(self):
         import diskwatch as d
         rows = [x["path"] for x in d.lists(mine=mine())["rows"]]
-        self.assertEqual([(p, q) for p in rows for q in rows if d.holds(p, q)], [])
+        self.assertEqual([(p, q) for p in rows for q in rows if q.startswith(p + "/")], [])
 
     def test_devrun_points_to_instructions(self):
         import diskwatch as d

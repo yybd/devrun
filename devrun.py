@@ -15,9 +15,7 @@ from fnmatch import fnmatchcase
 from pathlib import Path
 
 import diskwatch
-
-HOME = Path(os.environ.get("DEVRUN_HOME") or Path.home())
-STORE = HOME / "DevRuns"
+from diskwatch import HOME, STORE, left
 
 
 def lists():
@@ -129,10 +127,6 @@ def load(i):
     return json.loads(p.read_text())
 
 
-def left(run):
-    return sum(x["bytes"] for x in run["items"] if not x.get("removed"))
-
-
 def ledger():
     rows = ["# Development runs: what each one wrote to the disk", "",
             "Written by `devrun`. To remove what a run left: `devrun clean <id>`.", "",
@@ -233,9 +227,8 @@ def cmd_show(a):
         print("\nShared caches are still being measured.")
 
 
-def why_not(x, run, used):
+def why_not(x, run, used, removable, build):
     """The reason an item must stay, or None."""
-    removable, _, build = lists()
     p = Path(x["path"])
     try:
         st = os.lstat(p)
@@ -260,12 +253,12 @@ def why_not(x, run, used):
 
 
 def cmd_clean(a):
-    r = load(a.id)
+    r, (removable, _, build) = load(a.id), lists()
     freed = 0
     for x in r["items"]:
         if x.get("removed"):
             continue
-        no = why_not(x, r, a.used)
+        no = why_not(x, r, a.used, removable, build)
         if no:
             print(f"  keep    {x['path']}: {no}")
             if no == "already gone":

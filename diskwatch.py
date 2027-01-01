@@ -92,10 +92,6 @@ def read_list(which):
         raise ValueError(f"{short(p)}: {e}") from None
 
 
-def read_mine():
-    return read_list("mine")
-
-
 def lists(*, accepting=False, **new):
     """Everything in the files: the public instructions, and the ones of this computer added to them, as "rows". This is
     the only place it is written; the files are read again every time, so an edit needs no restart. All the rules are
@@ -176,10 +172,6 @@ def apart(conf, l):
                 raise ValueError(f"{short(list_file('mine' if x.get('mine') else 'book'))}: {x['path']} overlaps a projects folder: {short(root)}")
 
 
-def holds(p, q):
-    return q.startswith(p + "/")
-
-
 def declared(l):
     """Every instruction for a path outside the projects."""
     return [x for x in l["rows"] if x["environment"] in ON_DISK]
@@ -202,8 +194,12 @@ def check_text(k, v, source=False):
     """One text. In the public files it is in English, the source that every translation follows; yours are in any language."""
     if not isinstance(v, str) or not v.strip():
         raise ValueError(f"{k} is a text: {v}")
-    if source and any(c.isalpha() and not unicodedata.name(c, "").startswith("LATIN") for c in v):
+    if source and not in_english(v):
         raise ValueError(f"{k} is written in English here: {v}")
+
+
+def in_english(v):
+    return all(unicodedata.name(c, "").startswith("LATIN") for c in v if c.isalpha())
 
 
 def check_words(k, v):
@@ -270,6 +266,7 @@ def check_environments(c):
     if not isinstance(c["projects"]["worktrees"], list) or not all(isinstance(x, str) and x.strip("/") for x in c["projects"]["worktrees"]):
         raise ValueError("worktrees must be a list of paths inside a project")
     for x in c["system"]["shared_folders"]:
+        check_words("description", x["description"])
         if "*" in x["path"] or not x["path"].startswith(("~/", "/", "{user_cache}")) or not x["path"].strip("~/"):
             raise ValueError(f"shared_folders holds folders, without *: {x['path']}")
 
@@ -304,7 +301,10 @@ def check_devrun(c):
 
 
 def check_values(c):
-    ids = [v["id"] for v in c["values"] if v["name"]]
+    for v in c["values"]:
+        check_words("name", v["name"])
+        check_words("description", v["description"])
+    ids = [v["id"] for v in c["values"]]
     if len(set(ids)) < len(ids):
         raise ValueError("every value needs an id of its own")
     if c["default"] not in ids:
@@ -344,7 +344,10 @@ def check_hebrew(c):
 
 
 def check_not_measured(c):
-    check_paths([x["path"] for x in c["values"] if x["name"] and "path" in x])
+    for x in c["values"]:
+        check_words("name", x["name"])
+        check_words("description", x["description"])
+    check_paths([x["path"] for x in c["values"] if "path" in x])
 
 
 def check_mine(c):
@@ -374,7 +377,7 @@ def build_names(l):
 
 
 def off_folders(l):
-    return {p[len(IN):] for p in l.get("off", []) if p.startswith(IN)}
+    return {p[len(IN):] for p in l["off"] if p.startswith(IN)}
 
 
 def build_name(path, names):
@@ -613,9 +616,9 @@ def by_area(rows):
 def make_catalog(conf, l, builds=None):
     """The items that have an instruction, are on this computer, and are not turned off. An instruction whose path is not
     here is passed over, so what was deleted from the disk leaves the catalog the next time it is made."""
-    names = build_names(l)
-    builds = list(build_dirs(conf)) if builds is None else builds
-    here = {IN + build_name(p, names) for _, p in builds} | {x["path"] for p, x in find(l).items() if p in set(measured(l, find(l)))}
+    names, found = build_names(l), find(l)
+    builds = build_dirs(conf) if builds is None else builds
+    here = {IN + build_name(p, names) for _, p in builds} | {found[p]["path"] for p in measured(l, found)}
     out = {"about": "Made by diskwatch from the instructions and the disk. Nobody writes it: it is made again with every measurement and every change.",
            "made": time.strftime("%Y-%m-%d %H:%M")}
     for e in ALL:
@@ -647,7 +650,7 @@ def change_mine(new):
     or {"drop": path}, {"off": path}, {"on": path}. The same rules, and the same way in, as the commands."""
     if not isinstance(new, dict) or len(set(new) & {"add", "drop", "off", "on"}) != 1 or not set(new) <= {"add", "instead", "drop", "off", "on"}:
         raise ValueError("bad request")
-    mine, old = read_mine(), new.get("instead", new.get("drop"))
+    mine, old = read_list("mine"), new.get("instead", new.get("drop"))
     if "add" in new and not isinstance(new["add"], dict) or "add" not in new and not isinstance(next(iter(new.values())), str):
         raise ValueError("bad request")
     if old is not None:
@@ -739,7 +742,7 @@ def missing(least):
     conf, l, f = config(), lists(), read_list("find")
     here = lambda p: "DEVRUN_HOME" not in os.environ or p.startswith("~/")
     spread = lambda rows: {p for x in rows if here(x["path"]) for p in expand(x["path"])}
-    known = set(find(l)) | spread(f["leave_out"]) | {full(x["path"]) for x in l["book"]["never"] if here(x["path"])} | {HOME / "DevRuns", *conf["projects"]}
+    known = set(find(l)) | spread(f["leave_out"]) | {full(x["path"]) for x in l["book"]["never"] if here(x["path"])} | {STORE, *conf["projects"]}
     hold = {q for p in known | spread(f["look_in"]) for q in p.parents}
 
     def split(p):  # a folder that holds something declared is not offered whole, only the rest of it
@@ -830,7 +833,7 @@ def add(path, area=None, name=None, tool=None, if_deleted=None, why=None, public
     if not path.startswith(("{", "~")):
         path = str(Path(path).absolute())
     which = "book" if public else "mine"
-    c = with_instruction(which, read_list("book") if public else read_mine(), config()["projects"], path=path, area=area, name=name, tool=tool, if_deleted=if_deleted, why=why)
+    c = with_instruction(which, read_list("book") if public else read_list("mine"), config()["projects"], path=path, area=area, name=name, tool=tool, if_deleted=if_deleted, why=why)
     save(which, c)
     cat, x = make_catalog(config(), lists()), c["instructions"][-1]["path"]
     print(f"Added to {short(list_file(which))}. " + ("It is in the catalog, and is counted from the next measurement." if any(x == y["path"] for e in ALL for a in cat[e] for y in a["items"])
@@ -839,7 +842,7 @@ def add(path, area=None, name=None, tool=None, if_deleted=None, why=None, public
 
 def drop(path, public=False):
     which = "book" if public else "mine"
-    c, path = read_list("book") if public else read_mine(), path.rstrip("/")
+    c, path = read_list("book") if public else read_list("mine"), path.rstrip("/")
     left = {**c, "instructions": [x for x in c["instructions"] if x["path"] != path]}
     if left == c:
         raise ValueError(f"not in {short(list_file(which))}: {path}")
@@ -851,7 +854,7 @@ def drop(path, public=False):
 
 
 def turn(what, off):
-    mine, l = read_mine(), lists()
+    mine, l = read_list("mine"), lists()
     paths = off_paths(l, what)
     if not (set(paths) <= {x["path"] for x in l["rows"]} if off else set(paths) & set(mine["off"])):
         raise ValueError(f"no instruction for: {what}" if off else f"it is not turned off: {what}")
@@ -863,11 +866,11 @@ def turn(what, off):
 
 def share(path):
     path = path.rstrip("/")
-    x = next((x for x in read_mine()["instructions"] if x["path"] == path), None)
+    x = next((x for x in read_list("mine")["instructions"] if x["path"] == path), None)
     if not x:
         raise ValueError(f"not in {short(MINE)}: {path}")
     own = [f"{x[k]} is in your list of {NAMED[k]} only: it goes into {LISTS[f'{k}_names']} too.\n" for k in NAMED if x[k].casefold() not in names_of(lists(), k)["book"]]
-    own += ["The public ones are in English: translate name and why.\n"] if not (x["name"] + x["why"]).isascii() else []
+    own += ["The public ones are in English: translate name and why.\n"] if not in_english(x["name"] + x["why"]) else []
     print(f"For instructions/{LISTS['book']}, in a pull request:\n\n{json.dumps(x, ensure_ascii=False, indent=2)}\n\n{''.join(own)}"
           "Share it only if others have this tool, and it writes to the same path on every Mac.\nCheck that no name in it is yours: a project, an app, a person.")
 
@@ -904,7 +907,7 @@ def scan(parent):
 def projects_command(parents):
     """Look for projects once, show them, and save only what the user approves."""
     conf = config()
-    parents = clean_folders(parents) if parents else [p for p in clean_folders(x for x in lists()["projects"]["look_in"] if full(x).is_dir())]
+    parents = clean_folders(parents) if parents else clean_folders(x for x in lists()["projects"]["look_in"] if full(x).is_dir())
     rows = [p for q in parents for p in scan(q) if p not in conf["projects"]]
     print(f"In the list now: {len(conf['projects'])}. Found and not in it: {len(rows)}.\n")
     for i, p in enumerate(rows, 1):
@@ -1000,18 +1003,17 @@ def sample():
         sizes = list(pool.map(du, ps + [b for _, b in bs]))
     worktrees = [Path(w).parts for w in l["projects"]["worktrees"]]
     names, by_name = build_names(l), {}
-    projects, folders = {}, set()
+    projects = {}
     missed = [short(p) for p, n in zip(ps + [b for _, b in bs], sizes) if n is None]
     for (root, p), n in zip(bs, sizes[len(ps):]):
-        name, wt = root, in_worktree(root, p, worktrees)
-        folders.add(name)
-        row = projects.setdefault(short(name), {"bytes": 0, "worktrees": 0, "count": 0, "items": {}})
+        row = projects.setdefault(short(root), {"bytes": 0, "worktrees": 0, "count": 0, "items": {}})
         row["bytes"] += n or 0
-        by_name[build_name(p, names)] = by_name.get(build_name(p, names), 0) + (n or 0)
+        k = build_name(p, names)
+        by_name[k] = by_name.get(k, 0) + (n or 0)
         row["count"] += 1
-        row["worktrees"] += (n or 0) if wt else 0
+        row["worktrees"] += (n or 0) if in_worktree(root, p, worktrees) else 0
         if n and n >= SMALL:
-            row["items"][str(p.relative_to(name))] = n
+            row["items"][str(p.relative_to(root))] = n
     st = os.statvfs(HOME)
     return {"date": date.today().isoformat(), "time": time.strftime("%H:%M"),
             "free": st.f_bavail * st.f_frsize, "disk": st.f_blocks * st.f_frsize,
@@ -1030,20 +1032,9 @@ def marks(l):
 
 def history():
     try:
-        return [in_todays_words(json.loads(x)) for x in HISTORY.read_text().splitlines() if x.strip()]
+        return [json.loads(x) for x in HISTORY.read_text().splitlines() if x.strip()]
     except FileNotFoundError:
         return []
-
-
-def in_todays_words(h):
-    """Measurements cannot be made again, so old ones are kept: in them items were called "places" and "parts"."""
-    if "places" in h:
-        h["items"] = h.pop("places")
-        for v in h["projects"].values():
-            v["items"] = v.pop("parts", {})
-        if "places" in h.get("lists", {}):
-            h["lists"]["items"] = h["lists"].pop("places")
-    return h
 
 
 def measure():
@@ -1063,12 +1054,17 @@ def totals(s, l, where):
     """({environment: bytes}, {tool: {environment: bytes}}). What has no instruction any more is in neither."""
     made = {x["folder"]: x["tool"] for x in in_projects(l)}
     rows = [("projects", made.get(k, UNKNOWN), n) for k, n in s.get("build", {}).items()]
-    rows += [(environment(l, p), x["tool"], n) for p, n in s["items"].items() for x in [where(p)] if x]
+    rows += [(x["environment"], x["tool"], n) for p, n in s["items"].items() for x in [where(p)] if x]
     by_tool = {}
     for c, k, n in rows:
-        of = by_tool.setdefault(json.dumps(k, ensure_ascii=False), {})
-        of[c] = of.get(c, 0) + n
+        at = by_tool.setdefault(k, {})
+        at[c] = at.get(c, 0) + n
     return {"projects": sum(v["bytes"] for v in s["projects"].values()), **{c: sum(n for e, _, n in rows if e == c) for c in ON_DISK}}, by_tool
+
+
+def left(run):
+    """Bytes a run left that are still on the disk: what something else removed since is not counted."""
+    return sum(x["bytes"] for x in run["items"] if not x.get("removed") and os.path.lexists(x["path"]))
 
 
 def runs(limit=30):
@@ -1077,7 +1073,7 @@ def runs(limit=30):
         try:
             r = json.loads(p.read_text())
             out.append({"id": r["id"], "project": Path(r["cwd"]).name, "command": " ".join(r["command"])[:120],
-                        "exit": r["exit"], "left": sum(x["bytes"] for x in r["items"] if not x.get("removed")),
+                        "exit": r["exit"], "left": left(r),
                         "removed": sum(x["bytes"] for x in r["items"] if x.get("removed"))})
         except (OSError, ValueError, KeyError):
             continue
@@ -1089,11 +1085,14 @@ def covers(conf, l, cat):
     def both(x):  # the public texts in the two languages of the page; yours as you wrote them
         t = x if x.get("mine") else text(l, "instructions", x["path"], x)
         return {**x, **{k: {"en": x[k], "he": t[k]} for k in ("name", "why") if t[k] != x[k]}}
+    names = {k: names_of(l, k) for k in NAMED}
     area = lambda n: {"en": n, "he": text(l, "areas", n, n)} if n in l["hebrew"]["areas"] else n
     cat = {e: [{**a, "name": area(a["name"]), "items": [both(x) for x in a["items"]]} for a in cat[e]] for e in ALL}
     return {"projects": [short(p) for p in conf["projects"]], "exclude": [short(p) for p in sorted(conf["exclude"])],
             "gone": [short(p) for p in conf["projects"] if not p.is_dir()],
-            "mine": [{k: x[k] for k in FIELDS} for x in l["rows"] if "mine" in x], "names": {k: [{"name": area(v) if k == "area" else v, "mine": n not in names_of(l, k)["book"]} for n, v in names_of(l, k)["mine"].items()] for k in NAMED}, "public": len(l["book"]["instructions"]), "off": l["off"], "areas": {e: cat[e] for e in ALL}, "shared": l["system"]["shared_folders"],
+            "mine": l["mine"]["instructions"], "public": len(l["book"]["instructions"]), "off": l["off"], "areas": cat,
+            "names": {k: [{"name": area(v) if k == "area" else v, "mine": n not in names[k]["book"]} for n, v in names[k]["mine"].items()] for k in NAMED},
+            "shared": l["system"]["shared_folders"],
             "environment": {e: {k: l[e][k] for k in ("name", "about")} for e in ALL}, "default": l["if_deleted"]["default"],
             "build": [{**x, "folder": x["path"][len(IN):]} for a in cat["projects"] for x in a["items"]],
             "found": [{**x, "path": short(full(x["path"])), "environment": e, "area": i} for e in ON_DISK for i, a in enumerate(cat[e]) for x in a["items"]],
@@ -1105,7 +1104,7 @@ def data(state):
     apart(conf, l)
     out = {"measuring": state["measuring"], "error": state["error"], "at": conf["at"], "runs": runs(),
            "series": [{"date": h["date"], "free": h["free"]} for h in hist], "now": None, "past": {},
-           "about": {"url": f"http://127.0.0.1:{port()}/", "folder": short(Path(__file__).resolve().parent),
+           "about": {"url": f"http://127.0.0.1:{port()}/", "folder": short(HERE),
                      "book": short(list_file("book")), "mine": short(MINE), "catalog": short(CATALOG), "data": short(STORE), "config": short(CONFIG)}}
     cat = read_catalog(conf, l)
     if hist:
@@ -1195,12 +1194,18 @@ def handler(watch, port):
             self.reply(403)
             return False
 
+        def body(self):
+            size = int(self.headers.get("Content-Length") or 0)
+            if not 0 < size < 100_000:
+                raise ValueError("bad request")
+            return json.loads(self.rfile.read(size))
+
         def do_GET(self):
             if not self.ok_host():
                 return
             if self.path in FILES:
                 name, kind = FILES[self.path]
-                self.reply(200, Path(__file__).resolve().with_name(name).read_bytes(), kind)
+                self.reply(200, (HERE / name).read_bytes(), kind)
             elif self.path == "/data":
                 try:
                     self.reply(200, json.dumps(data(watch.state), ensure_ascii=False).encode())
@@ -1223,19 +1228,13 @@ def handler(watch, port):
                     self.reply(500)
             elif self.path == "/scan":  # an offer for the settings form; only /config saves
                 try:
-                    size = int(self.headers.get("Content-Length") or 0)
-                    if not 0 < size < 100_000:
-                        raise ValueError("bad settings")
-                    parent, = clean_folders([json.loads(self.rfile.read(size))["path"]])
+                    parent, = clean_folders([self.body()["path"]])
                     self.reply(200, json.dumps({"projects": [short(p) for p in scan(parent)]}, ensure_ascii=False).encode())
                 except (OSError, ValueError, KeyError, TypeError) as e:
                     self.reply(400, json.dumps({"error": str(e)}, ensure_ascii=False).encode())
             elif self.path == "/instructions":
                 try:
-                    size = int(self.headers.get("Content-Length") or 0)
-                    if not 0 < size < 100_000:
-                        raise ValueError("bad request")
-                    new = json.loads(self.rfile.read(size))
+                    new = self.body()
                     k = next((k for k in NAMED if isinstance(new, dict) and set(new) == {k}), None)
                     if k:  # a name in a list changes no size
                         if not isinstance(new[k], dict) or set(new[k]) - {"add", "drop"}:
@@ -1249,11 +1248,8 @@ def handler(watch, port):
                     self.reply(400, json.dumps({"error": str(e)}, ensure_ascii=False).encode())
             elif self.path == "/config":
                 try:
-                    size = int(self.headers.get("Content-Length") or 0)
-                    if not 0 < size < 100_000:
-                        raise ValueError("bad settings")
                     before = config()
-                    save_config(json.loads(self.rfile.read(size)))
+                    save_config(self.body())
                     after = config()
                     if any(before[k] != after[k] for k in ("projects", "exclude")):
                         watch.start(again=True)

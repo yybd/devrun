@@ -155,8 +155,8 @@ the run is counted too, and a file there that grew in place is not seen.
 
 Both tools work without git, with one difference.
 
-- **diskwatch** measures them all the same, because it finds build folders by name. Git only tells it
-  which project a folder belongs to; without it, the first two folder levels are used.
+- **diskwatch** measures them all the same, because it finds build folders by name, in the projects of your list.
+  A scan finds a project without git by a build folder in it.
 - **devrun** runs and records as usual, and can remove what was made outside the project, such as
   DerivedData or a simulator. What was made inside the project is not recorded and not removed:
   without git there is no safe way to tell a build folder from one of yours that has the same name.
@@ -173,6 +173,7 @@ computer. `~/DevRuns` can be read only by you, because recorded commands may hol
 |---|---|
 | `~/.config/devrun/config.json` | your settings |
 | `~/.config/devrun/my-instructions.json` | your instructions: what you added, and what you turned off |
+| `~/.config/devrun/my-areas.json`, `my-tools.json` | the areas and tools you added |
 | `~/DevRuns/catalog.json` | the catalog, made by the script |
 | `~/DevRuns/disk-history.jsonl` | the daily measurements |
 | `~/DevRuns/runs`, `~/DevRuns/ledger.md` | the recorded runs, and a table of them |
