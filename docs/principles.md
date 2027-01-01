@@ -14,12 +14,14 @@ them is not made. If a principle itself has to change, it is changed here first,
 
 ## How it is declared
 
-3. **JSON files are the only source.** They are called the catalog. The code names no folder, and the page shows the catalog as it is.
+3. **The catalog is the only source.** The catalog is the JSON files with the lists of items that may be deleted: the public ones
+   and yours. What is not in it does not exist for the tools. The code names no folder, and the page shows the catalog as it is.
 4. **One format in every file**, with no exceptions: an area, and in it items.
 5. **An area (תחום) is one tool or subject.** It is a name, not a folder. Its path only says where its items are and is never
    measured. Its name appears once in a file.
 6. **An item (פריט) is one thing at one exact path.** It is measured whole, and deleting it deletes everything in it.
-   Only an item has a size, a kind, and what happens if it is deleted.
+   Only an item has a size, a tool, and what happens if it is deleted. Its tool is who made it, by exact name, written the
+   same way everywhere. When the path does not tell which tool it was, that is what is written: nothing is guessed.
 7. **A file or folder is declared in one place only**, in all the files together, yours included. A second declaration is an
    error that names both places, also when the same path is written another way.
    An item is never inside another item either: parts of a folder that stand alone are separate items of the area.

@@ -44,7 +44,7 @@ class T(unittest.TestCase):
         mine = self.home / ".config/devrun/my-catalog.json"
         mine.parent.mkdir(parents=True)
         mine.write_text(json.dumps({"areas": [{"name": "Mine", "path": "~", "description": "x", "items": [
-            {"name": "x", "path": ".mine", "kind": "general", "if_deleted": "rebuilt"}]}], "off": []}))
+            {"name": "x", "path": ".mine", "tool": "unknown", "if_deleted": "rebuilt"}]}], "off": []}))
         self.assertIn("not accepted yet", self.dr("run", "--", "touch", "ran").stderr)
         accept()
         _, run = self.run_(f"mkdir '{self.home}/.mine/new' '{self.home}/.mine/stay1' '{self.dd}/New-xyz'")
@@ -77,7 +77,7 @@ class T(unittest.TestCase):
         mine = self.home / ".config/devrun/my-catalog.json"
         mine.parent.mkdir(parents=True)
         mine.write_text(json.dumps({"areas": [{"name": "x", "path": "{project}", "description": "x", "items": [
-            {"name": n, "path": n, "kind": "general", "if_deleted": "rebuilt"} for n in ("renders", "releases")]}], "off": []}))
+            {"name": n, "path": n, "tool": "unknown", "if_deleted": "rebuilt"} for n in ("renders", "releases")]}], "off": []}))
         subprocess.run([sys.executable, TOOL.parent / "diskwatch.py", "accept"], check=True, capture_output=True, env={**os.environ, "DEVRUN_HOME": str(self.home)})
         self.sh("printf 'renders/\\nrelease/\\nreleases/\\nunknown/\\n' >> .gitignore")
         _, run = self.run_("for d in renders release releases unknown; do mkdir $d; echo x > $d/f; done")

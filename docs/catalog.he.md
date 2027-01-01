@@ -4,10 +4,11 @@
 
 # הקטלוג
 
-הקטלוג קובע מה diskwatch מודד ובמה devrun רשאי לגעת. שני הכלים מחפשים רק את מה שכתוב בו, והדף מציג אותו כמו שהוא.
+הקטלוג הוא קובצי ה-JSON עם הרשימות של הפריטים שמועמדים למחיקה. הוא קובע מה diskwatch מודד ובמה devrun רשאי לגעת. שני הכלים מחפשים רק את מה שכתוב בו, והדף מציג אותו כמו שהוא.
 
-## סביבה, תחום, פריט
+## קטלוג, סביבה, תחום, פריט
 
+- **קטלוג** הוא כל הרשימות יחד: הציבורי, שמגיע עם הפרויקט, ושלך, שנמצא רק במחשב שלך.
 - **סביבה** היא איפה הקבצים נמצאים. יש שלוש, וכל אחת בקובץ משלה: פרויקטים, כלים, מערכת.
 - **תחום** הוא כלי או נושא, כמו pip או הסימולטורים. זה שם, לא תיקייה. הנתיב שלו רק אומר איפה הפריטים שלו, והוא עצמו לא נמדד.
 - **פריט** הוא קובץ או תיקייה של התחום, בנתיב מסוים. רק לפריט יש גודל, ורק פריט אפשר למחוק. בכל תחום יש פריט אחד או יותר.
@@ -26,8 +27,8 @@
   "path": "~/.npm",
   "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
   "items": [
-    {"name": {"en": "Packages", "he": "חבילות"}, "path": "_cacache", "kind": "js", "if_deleted": "downloaded"},
-    {"name": {"en": "Logs", "he": "יומנים"}, "path": "_logs", "kind": "js", "if_deleted": "lost"}
+    {"name": {"en": "Packages", "he": "חבילות"}, "path": "_cacache", "tool": "npm", "if_deleted": "downloaded"},
+    {"name": {"en": "Logs", "he": "יומנים"}, "path": "_logs", "tool": "npm", "if_deleted": "lost"}
   ]
 },
 {
@@ -35,7 +36,7 @@
   "path": "~/Library/Caches",
   "description": "Downloaded packages",
   "items": [
-    {"name": "Downloaded packages", "path": "pip", "kind": "python", "if_deleted": "downloaded"}
+    {"name": "Downloaded packages", "path": "pip", "tool": "pip", "if_deleted": "downloaded"}
   ]
 },
 {
@@ -43,7 +44,7 @@
   "path": "{project}",
   "description": "Build output and cache",
   "items": [
-    {"name": "Build output and cache", "path": ".next", "kind": "js", "if_deleted": "rebuilt"}
+    {"name": "Build output and cache", "path": ".next", "tool": "Next.js", "if_deleted": "rebuilt"}
   ]
 }
 ```
@@ -65,7 +66,7 @@
 |---|---|
 | <span dir="ltr">`name`</span> | מה זה |
 | <span dir="ltr">`path`</span> | השם המדויק של קובץ או תיקייה אחת, שמצטרף ל-<span dir="ltr">`path`</span> של התחום |
-| <span dir="ltr">`kind`</span> | אילו כלים משתמשים בו: <span dir="ltr">`id`</span> מתוך <span dir="ltr">`0-kinds.json`</span> |
+| <span dir="ltr">`tool`</span> | מי יצר אותו, בשם מדויק וזהה בכל הקבצים. <span dir="ltr">`unknown`</span> כשהנתיב לא אומר מי |
 | <span dir="ltr">`if_deleted`</span> | מה קורה אם מוחקים: <span dir="ltr">`id`</span> מתוך <span dir="ltr">`0-if-deleted.json`</span>. מידע בלבד, אף כלי לא פועל לפיו |
 | <span dir="ltr">`description`</span> | לא חובה, כשהשם לא מספיק |
 
@@ -90,7 +91,6 @@
 
 | קובץ | מה יש בו |
 |---|---|
-| <span dir="ltr">[`0-kinds.json`](../catalog/0-kinds.json)</span> | הסוגים |
 | <span dir="ltr">[`0-if-deleted.json`](../catalog/0-if-deleted.json)</span> | מה יכול לקרות אחרי מחיקה |
 | <span dir="ltr">[`0-not-measured.json`](../catalog/0-not-measured.json)</span> | מה לא נמדד, כפי שהדף מציג |
 | <span dir="ltr">[`1-projects.json`](../catalog/1-projects.json)</span> | תיקיות בנייה בתוך פרויקטים, ואיפה מחפשים פרויקטים |
@@ -127,9 +127,9 @@
 
 ```bash
 diskwatch find                    # offers, and asks what to add; --least 100 shows folders from 100 MB
-diskwatch add ~/.my-tool/cache --area "My tool" --name Cache --kind general --if-deleted rebuilt
+diskwatch add ~/.my-tool/cache --area "My tool" --name Cache --tool "My tool" --if-deleted rebuilt
 diskwatch add "{project}/renders" # a folder with this name, inside any project
-diskwatch add ~/.my-tool/logs --area "My tool" --name Logs --kind general --if-deleted lost   # one more item in that area
+diskwatch add ~/.my-tool/logs --area "My tool" --name Logs --tool "My tool" --if-deleted lost   # one more item in that area
 diskwatch drop ~/.my-tool/cache   # take it out of your catalog
 diskwatch off ~/.npm/_logs        # do not measure one item
 diskwatch off "Claude Code"       # do not measure a whole area

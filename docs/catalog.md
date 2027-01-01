@@ -2,11 +2,12 @@
 
 # The catalog
 
-The catalog says what diskwatch measures and what devrun may touch. Both tools look only for what is
+The catalog is the JSON files with the lists of items that may be deleted. It says what diskwatch measures and what devrun may touch. Both tools look only for what is
 written in it, and the page shows it as it is.
 
-## Environment, area, item
+## Catalog, environment, area, item
 
+- The **catalog** is all the lists together: the public one, which comes with the project, and yours, on your computer only.
 - An **environment** is where the files are. There are three, each in a file of its own: projects, tools, system.
 - An **area** is a tool or a subject, such as pip or the simulators. It is a name, not a folder. Its path only says
   where its items are; it is not measured.
@@ -26,8 +27,8 @@ There is one format, in every file:
   "path": "~/.npm",
   "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
   "items": [
-    {"name": {"en": "Packages", "he": "חבילות"}, "path": "_cacache", "kind": "js", "if_deleted": "downloaded"},
-    {"name": {"en": "Logs", "he": "יומנים"}, "path": "_logs", "kind": "js", "if_deleted": "lost"}
+    {"name": {"en": "Packages", "he": "חבילות"}, "path": "_cacache", "tool": "npm", "if_deleted": "downloaded"},
+    {"name": {"en": "Logs", "he": "יומנים"}, "path": "_logs", "tool": "npm", "if_deleted": "lost"}
   ]
 },
 {
@@ -35,7 +36,7 @@ There is one format, in every file:
   "path": "~/Library/Caches",
   "description": "Downloaded packages",
   "items": [
-    {"name": "Downloaded packages", "path": "pip", "kind": "python", "if_deleted": "downloaded"}
+    {"name": "Downloaded packages", "path": "pip", "tool": "pip", "if_deleted": "downloaded"}
   ]
 },
 {
@@ -43,7 +44,7 @@ There is one format, in every file:
   "path": "{project}",
   "description": "Build output and cache",
   "items": [
-    {"name": "Build output and cache", "path": ".next", "kind": "js", "if_deleted": "rebuilt"}
+    {"name": "Build output and cache", "path": ".next", "tool": "Next.js", "if_deleted": "rebuilt"}
   ]
 }
 ```
@@ -63,7 +64,7 @@ Of an **item**:
 |---|---|
 | `name` | what it is |
 | `path` | the exact name of one file or folder, added to the `path` of the area |
-| `kind` | which tools use it: an `id` from `0-kinds.json` |
+| `tool` | who made it, by exact name, the same in every file. `unknown` when the path does not tell |
 | `if_deleted` | what happens if you delete it: an `id` from `0-if-deleted.json`. Information only; no tool acts on it |
 | `description` | optional, when the name does not say enough |
 
@@ -90,7 +91,6 @@ And in general:
 
 | File | What is in it |
 |---|---|
-| [`0-kinds.json`](../catalog/0-kinds.json) | the kinds |
 | [`0-if-deleted.json`](../catalog/0-if-deleted.json) | what can happen after deleting |
 | [`0-not-measured.json`](../catalog/0-not-measured.json) | what is not measured, as the page shows it |
 | [`1-projects.json`](../catalog/1-projects.json) | build folders inside projects, and where projects are looked for |
@@ -132,9 +132,9 @@ An area that is not on your computer is not shown, so the public catalog can hol
 
 ```bash
 diskwatch find                    # offers, and asks what to add; --least 100 shows folders from 100 MB
-diskwatch add ~/.my-tool/cache --area "My tool" --name Cache --kind general --if-deleted rebuilt
+diskwatch add ~/.my-tool/cache --area "My tool" --name Cache --tool "My tool" --if-deleted rebuilt
 diskwatch add "{project}/renders" # a folder with this name, inside any project
-diskwatch add ~/.my-tool/logs --area "My tool" --name Logs --kind general --if-deleted lost   # one more item in that area
+diskwatch add ~/.my-tool/logs --area "My tool" --name Logs --tool "My tool" --if-deleted lost   # one more item in that area
 diskwatch drop ~/.my-tool/cache   # take it out of your catalog
 diskwatch off ~/.npm/_logs        # do not measure one item
 diskwatch off "Claude Code"       # do not measure a whole area

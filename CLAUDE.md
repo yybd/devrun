@@ -5,7 +5,7 @@ the docs and the tests. Do not add a field, a word, a level on the page or an ex
 seems to need one, say which principle it breaks and ask before writing it.
 
 - The format of the catalog is in [docs/catalog.md](docs/catalog.md).
-- Add an item with `diskwatch add PATH --area … --name … --kind … --if-deleted …`, and `--public` for the public catalog. After
+- Add an item with `diskwatch add PATH --area … --name … --tool … --if-deleted …`, and `--public` for the public catalog. After
   editing a file by hand, run `diskwatch accept`, and commit `catalog/0-accepted.json` with it. Never write that file yourself.
 - This repo is public. No name of a person, a project or an app of the owner goes into a file, a test or a commit message.
   What only one computer has goes to `~/.config/devrun/my-catalog.json`.

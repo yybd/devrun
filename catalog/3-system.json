@@ -22,7 +22,7 @@
       "description": {"en": "Logs", "he": "יומנים"},
       "items": [
         {"name": {"en": "Logs", "he": "יומנים"}, "path": "Claude",
-         "kind": "claude", "if_deleted": "lost"}
+         "tool": {"en": "Claude desktop app", "he": "אפליקציית Claude"}, "if_deleted": "lost"}
       ]
     },
     {
@@ -31,7 +31,7 @@
       "description": {"en": "Cache and logs", "he": "מטמון ויומנים"},
       "items": [
         {"name": {"en": "Cache and logs", "he": "מטמון ויומנים"}, "path": "claude-cli-nodejs",
-         "kind": "claude", "if_deleted": "partly"}
+         "tool": "Claude Code", "if_deleted": "partly"}
       ]
     },
     {
@@ -40,9 +40,9 @@
       "description": {"en": "Cache and updates", "he": "מטמון ועדכונים"},
       "items": [
         {"name": {"en": "Cache", "he": "מטמון"}, "path": "com.anthropic.claudefordesktop",
-         "kind": "claude", "if_deleted": "rebuilt"},
+         "tool": {"en": "Claude desktop app", "he": "אפליקציית Claude"}, "if_deleted": "rebuilt"},
         {"name": {"en": "Downloaded updates", "he": "עדכונים שהורדו"}, "path": "com.anthropic.claudefordesktop.ShipIt",
-         "kind": "claude", "if_deleted": "downloaded"}
+         "tool": {"en": "Claude desktop app", "he": "אפליקציית Claude"}, "if_deleted": "downloaded"}
       ]
     },
     {
@@ -51,7 +51,7 @@
       "description": {"en": "Temporary files of sessions", "he": "קבצים זמניים של שיחות"},
       "items": [
         {"name": {"en": "Temporary files of sessions", "he": "קבצים זמניים של שיחות"}, "path": "claude-{uid}",
-         "kind": "claude", "if_deleted": "lost"}
+         "tool": "Claude Code", "if_deleted": "lost"}
       ]
     },
     {
@@ -60,7 +60,7 @@
       "description": {"en": "Cache", "he": "מטמון"},
       "items": [
         {"name": {"en": "Cache", "he": "מטמון"}, "path": "Codex",
-         "kind": "ai", "if_deleted": "rebuilt"}
+         "tool": {"en": "Codex app", "he": "אפליקציית Codex"}, "if_deleted": "rebuilt"}
       ]
     },
     {
@@ -69,9 +69,9 @@
       "description": {"en": "Cache and updates", "he": "מטמון ועדכונים"},
       "items": [
         {"name": {"en": "Cache", "he": "מטמון"}, "path": "com.google.antigravity",
-         "kind": "editors", "if_deleted": "rebuilt"},
+         "tool": "Antigravity", "if_deleted": "rebuilt"},
         {"name": {"en": "Downloaded updates", "he": "עדכונים שהורדו"}, "path": "antigravity-updater",
-         "kind": "editors", "if_deleted": "downloaded"}
+         "tool": "Antigravity", "if_deleted": "downloaded"}
       ]
     },
     {
@@ -80,9 +80,9 @@
       "description": {"en": "Downloaded updates", "he": "עדכונים שהורדו"},
       "items": [
         {"name": {"en": "Downloaded updates", "he": "עדכונים שהורדו"}, "path": "@opencodedesktop-updater",
-         "kind": "ai", "if_deleted": "downloaded"},
+         "tool": {"en": "OpenCode app", "he": "אפליקציית OpenCode"}, "if_deleted": "downloaded"},
         {"name": {"en": "Downloaded updates, older app", "he": "עדכונים שהורדו, אפליקציה קודמת"}, "path": "@opencode-aidesktop-updater",
-         "kind": "ai", "if_deleted": "downloaded"}
+         "tool": {"en": "OpenCode app", "he": "אפליקציית OpenCode"}, "if_deleted": "downloaded"}
       ]
     },
     {
@@ -91,7 +91,7 @@
       "description": {"en": "Downloaded programs and packages", "he": "תוכנות וחבילות שהורדו"},
       "items": [
         {"name": {"en": "Downloaded programs and packages", "he": "תוכנות וחבילות שהורדו"}, "path": "opencode",
-         "kind": "ai", "if_deleted": "downloaded"}
+         "tool": "OpenCode", "if_deleted": "downloaded"}
       ]
     },
     {
@@ -100,7 +100,7 @@
       "description": {"en": "Downloaded runtimes", "he": "סביבות הרצה שהורדו"},
       "items": [
         {"name": {"en": "Downloaded runtimes", "he": "סביבות הרצה שהורדו"}, "path": "codex-runtimes",
-         "kind": "ai", "if_deleted": "downloaded"}
+         "tool": "Codex", "if_deleted": "downloaded"}
       ]
     },
     {
@@ -109,9 +109,9 @@
       "description": {"en": "Downloaded models", "he": "מודלים שהורדו"},
       "items": [
         {"name": {"en": "Models", "he": "מודלים"}, "path": "hub",
-         "kind": "ai", "if_deleted": "downloaded"},
+         "tool": "Hugging Face", "if_deleted": "downloaded"},
         {"name": {"en": "Download cache", "he": "מטמון הורדות"}, "path": "xet",
-         "kind": "ai", "if_deleted": "downloaded"}
+         "tool": "Hugging Face", "if_deleted": "downloaded"}
       ]
     },
     {
@@ -120,7 +120,7 @@
       "description": {"en": "Downloaded models", "he": "מודלים שהורדו"},
       "items": [
         {"name": {"en": "Downloaded models", "he": "מודלים שהורדו"}, "path": "whisper",
-         "kind": "ai", "if_deleted": "downloaded"}
+         "tool": "Whisper", "if_deleted": "downloaded"}
       ]
     },
     {
@@ -129,7 +129,7 @@
       "description": {"en": "Downloaded models", "he": "מודלים שהורדו"},
       "items": [
         {"name": {"en": "Downloaded models", "he": "מודלים שהורדו"}, "path": "onnx_models",
-         "kind": "ai", "if_deleted": "downloaded"}
+         "tool": "Chroma", "if_deleted": "downloaded"}
       ]
     },
     {
@@ -138,7 +138,7 @@
       "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
       "items": [
         {"name": {"en": "Downloaded packages", "he": "חבילות שהורדו"}, "path": "CocoaPods",
-         "kind": "apple", "if_deleted": "downloaded"}
+         "tool": "CocoaPods", "if_deleted": "downloaded"}
       ]
     },
     {
@@ -147,7 +147,7 @@
       "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
       "items": [
         {"name": {"en": "Downloaded packages", "he": "חבילות שהורדו"}, "path": "org.swift.swiftpm",
-         "kind": "apple", "if_deleted": "downloaded"}
+         "tool": "Swift Package Manager", "if_deleted": "downloaded"}
       ]
     },
     {
@@ -156,7 +156,7 @@
       "description": {"en": "Compiled modules", "he": "מודולים מהודרים"},
       "items": [
         {"name": {"en": "Module cache", "he": "מטמון מודולים"}, "path": "clang",
-         "kind": "apple", "if_deleted": "rebuilt"}
+         "tool": "Clang", "if_deleted": "rebuilt"}
       ]
     },
     {
@@ -165,7 +165,7 @@
       "description": {"en": "Unpacked versions, from preparing updates", "he": "גרסאות שחולצו בהכנת עדכונים"},
       "items": [
         {"name": {"en": "Unpacked versions, from preparing updates", "he": "גרסאות שחולצו בהכנת עדכונים"}, "path": "Sparkle_generate_appcast",
-         "kind": "apple", "if_deleted": "rebuilt"}
+         "tool": "Sparkle", "if_deleted": "rebuilt"}
       ]
     },
     {
@@ -174,9 +174,9 @@
       "description": {"en": "Test browsers and driver", "he": "דפדפנים ומנהל התקן לבדיקות"},
       "items": [
         {"name": {"en": "Test browsers", "he": "דפדפני בדיקה"}, "path": "ms-playwright",
-         "kind": "js", "if_deleted": "downloaded"},
+         "tool": "Playwright", "if_deleted": "downloaded"},
         {"name": {"en": "Test driver for Go", "he": "מנהל התקן לבדיקות ב-Go"}, "path": "ms-playwright-go",
-         "kind": "go", "if_deleted": "downloaded"}
+         "tool": "Playwright", "if_deleted": "downloaded"}
       ]
     },
     {
@@ -185,7 +185,7 @@
       "description": {"en": "Test browsers", "he": "דפדפנים לבדיקות"},
       "items": [
         {"name": {"en": "Test browsers", "he": "דפדפנים לבדיקות"}, "path": "puppeteer",
-         "kind": "js", "if_deleted": "downloaded"}
+         "tool": "Puppeteer", "if_deleted": "downloaded"}
       ]
     },
     {
@@ -194,7 +194,7 @@
       "description": {"en": "Cache", "he": "מטמון"},
       "items": [
         {"name": {"en": "Cache", "he": "מטמון"}, "path": "pnpm",
-         "kind": "js", "if_deleted": "downloaded"}
+         "tool": "pnpm", "if_deleted": "downloaded"}
       ]
     },
     {
@@ -203,7 +203,7 @@
       "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
       "items": [
         {"name": {"en": "Downloaded packages", "he": "חבילות שהורדו"}, "path": "Yarn",
-         "kind": "js", "if_deleted": "downloaded"}
+         "tool": "Yarn", "if_deleted": "downloaded"}
       ]
     },
     {
@@ -212,7 +212,7 @@
       "description": {"en": "Downloaded package managers", "he": "מנהלי חבילות שהורדו"},
       "items": [
         {"name": {"en": "Downloaded package managers", "he": "מנהלי חבילות שהורדו"}, "path": "corepack",
-         "kind": "js", "if_deleted": "downloaded"}
+         "tool": "Corepack", "if_deleted": "downloaded"}
       ]
     },
     {
@@ -221,7 +221,7 @@
       "description": {"en": "Node headers for native modules", "he": "קובצי Node לבניית מודולים"},
       "items": [
         {"name": {"en": "Node headers for native modules", "he": "קובצי Node לבניית מודולים"}, "path": "node-gyp",
-         "kind": "js", "if_deleted": "downloaded"}
+         "tool": "node-gyp", "if_deleted": "downloaded"}
       ]
     },
     {
@@ -230,7 +230,7 @@
       "description": {"en": "Downloaded versions", "he": "גרסאות שהורדו"},
       "items": [
         {"name": {"en": "Downloaded versions", "he": "גרסאות שהורדו"}, "path": "electron",
-         "kind": "js", "if_deleted": "downloaded"}
+         "tool": "Electron", "if_deleted": "downloaded"}
       ]
     },
     {
@@ -239,7 +239,7 @@
       "description": {"en": "Downloaded types", "he": "הגדרות טיפוסים שהורדו"},
       "items": [
         {"name": {"en": "Downloaded types", "he": "הגדרות טיפוסים שהורדו"}, "path": "typescript",
-         "kind": "js", "if_deleted": "downloaded"}
+         "tool": "TypeScript", "if_deleted": "downloaded"}
       ]
     },
     {
@@ -248,7 +248,7 @@
       "description": {"en": "Downloaded browser", "he": "דפדפן שהורד"},
       "items": [
         {"name": {"en": "Downloaded browser", "he": "דפדפן שהורד"}, "path": ".wrangler",
-         "kind": "js", "if_deleted": "downloaded"}
+         "tool": "Cloudflare Wrangler", "if_deleted": "downloaded"}
       ]
     },
     {
@@ -257,7 +257,7 @@
       "description": {"en": "Windows SDK for cross-building", "he": "SDK של Windows לבנייה"},
       "items": [
         {"name": {"en": "Windows SDK for cross-building", "he": "SDK של Windows לבנייה"}, "path": "cargo-xwin",
-         "kind": "rust", "if_deleted": "downloaded"}
+         "tool": "cargo-xwin", "if_deleted": "downloaded"}
       ]
     },
     {
@@ -266,7 +266,7 @@
       "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
       "items": [
         {"name": {"en": "Downloaded packages", "he": "חבילות שהורדו"}, "path": "pip",
-         "kind": "python", "if_deleted": "downloaded"}
+         "tool": "pip", "if_deleted": "downloaded"}
       ]
     },
     {
@@ -275,7 +275,7 @@
       "description": {"en": "Downloaded packages and tools", "he": "חבילות וכלים שהורדו"},
       "items": [
         {"name": {"en": "Downloaded packages and tools", "he": "חבילות וכלים שהורדו"}, "path": "uv",
-         "kind": "python", "if_deleted": "downloaded"}
+         "tool": "uv", "if_deleted": "downloaded"}
       ]
     },
     {
@@ -284,7 +284,7 @@
       "description": {"en": "Downloaded checks", "he": "בדיקות שהורדו"},
       "items": [
         {"name": {"en": "Downloaded checks", "he": "בדיקות שהורדו"}, "path": "pre-commit",
-         "kind": "python", "if_deleted": "downloaded"}
+         "tool": "pre-commit", "if_deleted": "downloaded"}
       ]
     },
     {
@@ -293,7 +293,7 @@
       "description": {"en": "Compiled code", "he": "קוד מהודר"},
       "items": [
         {"name": {"en": "Compiled code", "he": "קוד מהודר"}, "path": "go-build",
-         "kind": "go", "if_deleted": "rebuilt"}
+         "tool": "Go", "if_deleted": "rebuilt"}
       ]
     },
     {
@@ -302,7 +302,7 @@
       "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
       "items": [
         {"name": {"en": "Downloaded packages", "he": "חבילות שהורדו"}, "path": "Homebrew",
-         "kind": "homebrew", "if_deleted": "downloaded"}
+         "tool": "Homebrew", "if_deleted": "downloaded"}
       ]
     },
     {
@@ -311,7 +311,7 @@
       "description": {"en": "Downloaded images", "he": "תמונות שהורדו"},
       "items": [
         {"name": {"en": "Downloaded images", "he": "תמונות שהורדו"}, "path": "colima",
-         "kind": "containers", "if_deleted": "downloaded"}
+         "tool": "Colima", "if_deleted": "downloaded"}
       ]
     },
     {
@@ -320,7 +320,7 @@
       "description": {"en": "Downloaded images", "he": "תמונות שהורדו"},
       "items": [
         {"name": {"en": "Downloaded images", "he": "תמונות שהורדו"}, "path": "lima",
-         "kind": "containers", "if_deleted": "downloaded"}
+         "tool": "Lima", "if_deleted": "downloaded"}
       ]
     },
     {
@@ -329,7 +329,7 @@
       "description": {"en": "Downloaded programs", "he": "תוכנות שהורדו"},
       "items": [
         {"name": {"en": "Downloaded programs", "he": "תוכנות שהורדו"}, "path": "dotslash",
-         "kind": "general", "if_deleted": "downloaded"}
+         "tool": "DotSlash", "if_deleted": "downloaded"}
       ]
     }
   ]

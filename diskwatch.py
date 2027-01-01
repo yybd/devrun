@@ -12,7 +12,7 @@ What is measured is written in the catalog: the public part in catalog/, and you
 ~/.config/devrun/my-catalog.json, which stays on this computer.
 
   diskwatch find        look once for large folders that no catalog declares, and offer them
-  diskwatch add PATH    declare a file or a folder in your catalog (--area, --name, --description, --kind, --if-deleted)
+  diskwatch add PATH    declare a file or a folder in your catalog (--area, --name, --description, --tool, --if-deleted)
   diskwatch drop PATH   take an item out of your catalog
   diskwatch off PATH    do not measure an item, or a whole area given by its name; on PATH measures it again
   diskwatch share PATH  print an item of yours as it should be written in the public catalog
@@ -39,12 +39,13 @@ LIB = HOME / "Library"
 LABEL = "local.diskwatch"
 SMALL = 10_000_000  # items below this are not stored
 HERE = Path(__file__).resolve().parent
-LISTS = {"if_deleted": "0-if-deleted.json", "kinds": "0-kinds.json", "not_measured": "0-not-measured.json",
+LISTS = {"if_deleted": "0-if-deleted.json", "not_measured": "0-not-measured.json",
          "projects": "1-projects.json", "tools": "2-tools.json", "system": "3-system.json", "devrun": "4-devrun.json",
          "find": "5-find.json"}
 ALL = ("projects", "tools", "system")  # the environments, each a list of areas
 ON_DISK = ALL[1:]  # the ones with a fixed path on the disk; those of a project are looked for in every project
 IN = "{project}/"
+UNKNOWN = "unknown"  # the tool of an item, when its path does not tell which one made it
 MINE = CONFIG.parent / "my-catalog.json"  # the catalog of this computer: added to the public one, never part of it
 
 
@@ -88,16 +89,17 @@ def lists(mine=None, accepting=False, **new):
     new are files as they are about to be saved."""
     l = {which: new[which] if which in new else read_list(which) for which in LISTS}
     asked = {*new, *(["mine"] if mine is not None else [])}
-    l["default"] = {k: l[k]["default"] for k in ("kinds", "if_deleted")}
     mine = read_mine() if mine is None else mine
-    kinds, after = ({v["id"] for v in l[k]["values"]} for k in ("kinds", "if_deleted"))
+    after = {v["id"] for v in l["if_deleted"]["values"]}
+    tools = {}  # each tool is written one way, so that what it made adds up
 
     seen = []  # every item of every file, with the file: one that is declared already is a mistake, wherever it is
 
     def check(which, rows):
         for x in rows:
             p, at = x["path"], real(x["path"])
-            bad = (f"needs a kind from {LISTS['kinds']}" if x["kind"] not in kinds else
+            said = tools.setdefault(tool_key(x["tool"]), x["tool"])
+            bad = (f"calls a tool {json.dumps(x['tool'], ensure_ascii=False)}, and elsewhere it is {json.dumps(said, ensure_ascii=False)}" if x["tool"] != said else
                    f"needs an if_deleted from {LISTS['if_deleted']}" if x["if_deleted"] not in after else
                    f"belongs in {LISTS[environment(l, p)]}" if which != "mine" and environment(l, p) != which else
                    next((f"is already declared in {short(list_file(w))}, as {q}" if overlap(at, r) == "same" else f"and {q} in {short(list_file(w))}: an item may not be inside another"
@@ -153,6 +155,10 @@ def apart(conf, l):
                 raise ValueError(f"{short(list_file('mine' if x.get('mine') else x['environment']))}: {x['path']} overlaps a projects folder: {short(root)}")
 
 
+def tool_key(t):
+    return (t if isinstance(t, str) else t["en"]).casefold()
+
+
 def holds(p, q):
     return q.startswith(p + "/")
 
@@ -195,7 +201,7 @@ def check_fields(x, must, may=()):
     """Only the fields of the format, all that must be there, and every text plain or in both languages."""
     if not set(must) <= set(x) <= {*must, *may}:
         raise ValueError(f"the fields are {', '.join(must)}{' and maybe ' + ', '.join(may) if may else ''}, not: {', '.join(x)}")
-    for k in ("name", "description"):
+    for k in ("name", "description", "tool"):
         v = x.get(k, "-")
         if not (isinstance(v, str) and v.strip() or isinstance(v, dict) and set(v) == {"en", "he"} and all(isinstance(t, str) and t.strip() for t in v.values())):
             raise ValueError(f'{k} is a text, or {{"en": …, "he": …}}: {v}')
@@ -210,8 +216,8 @@ def check_areas(rows, inside=False):
         if not x["items"]:
             raise ValueError(f"an area needs one item or more, in \"items\": {x['path']}")
         for y in x["items"]:
-            check_fields(y, ("name", "path", "kind", "if_deleted"), ("description",))
-            if not all(y[k] for k in ("name", "path", "kind", "if_deleted")) or "/" in y["path"] or "*" in y["path"] or y["path"] in (".", ".."):
+            check_fields(y, ("name", "path", "tool", "if_deleted"), ("description",))
+            if not all(y[k] for k in ("path", "if_deleted")) or "/" in y["path"] or "*" in y["path"] or y["path"] in (".", ".."):
                 raise ValueError(f"inside {x['path']}, the path of an item is one exact name, without / or *: {y['path']}")
     paths = [x["path"] for x in flat(rows)]
     if not inside:
@@ -309,7 +315,7 @@ def check_find(c):
             raise ValueError(f"a path must start with ~/ or /, with * only in the last part: {x['path']}")
 
 
-CHECK = {"mine": check_mine, "find": check_find, "if_deleted": check_values, "kinds": check_values, "not_measured": check_not_measured, "projects": check_projects,
+CHECK = {"mine": check_mine, "find": check_find, "if_deleted": check_values, "not_measured": check_not_measured, "projects": check_projects,
          "tools": check_list, "system": check_system, "devrun": check_devrun}
 
 
@@ -472,7 +478,7 @@ def changed(new, projects):
     for x in new.get("new", []):
         if not isinstance(x, dict):
             raise ValueError("bad settings")
-        mine = with_item("mine", mine, projects, **{k: x.get(k) for k in ("path", "name", "description", "kind", "if_deleted")})
+        mine = with_item("mine", mine, projects, **{k: x.get(k) for k in ("path", "name", "description", "tool", "if_deleted")})
     if "off" in new:
         if not isinstance(new["off"], list) or not all(isinstance(p, str) for p in new["off"]):
             raise ValueError("bad settings")
@@ -482,7 +488,7 @@ def changed(new, projects):
     return mine
 
 
-def with_item(which, c, projects, path, name=None, description=None, kind=None, if_deleted=None, area=None):
+def with_item(which, c, projects, path, name=None, description=None, tool=None, if_deleted=None, area=None):
     """A catalog file with one more item, written like every other. It joins the area of that name when there is one
     at the same path, and otherwise gets an area of its own. All the rules are checked."""
     path = str(path or "").strip().rstrip("/")
@@ -500,7 +506,9 @@ def with_item(which, c, projects, path, name=None, description=None, kind=None, 
             raise ValueError(f"already measured: {path}" if how == "same" or len(path) > len(x["path"]) else f"too wide, choose a folder inside it: {path}")
     at, _, last = path.rpartition("/")
     name = name or last
-    row = {"name": name, "path": last, "kind": kind or l["default"]["kinds"], "if_deleted": if_deleted or l["default"]["if_deleted"]}
+    tool = str(tool or "").strip() or UNKNOWN
+    tool = next((x["tool"] for e in ALL for x in flat(l[e]["areas"]) if tool.casefold() in map(str.casefold, [x["tool"]] if isinstance(x["tool"], str) else x["tool"].values())), tool)
+    row = {"name": name, "path": last, "tool": tool, "if_deleted": if_deleted or l["if_deleted"]["default"]}
     of = area or name
     there = next((x for x in c["areas"] if x["path"] == (at or "/") and area and area in ([x["name"]] if isinstance(x["name"], str) else x["name"].values())), None)
     if there:
@@ -586,9 +594,9 @@ def find_command(least):
           "\n\"yours\" carries a name of yours or is in one project only. \"check\": you decide. Both go to your catalog;"
           "\nif it is a tool others have too, `diskwatch share` prints it for the public one.")
     if not sys.stdin.isatty():
-        return print("\nTo declare one: diskwatch add PATH --name NAME --kind KIND --if-deleted VALUE")
+        return print("\nTo declare one: diskwatch add PATH --name NAME --tool TOOL --if-deleted VALUE")
     l = lists()
-    ids = lambda k: [v["id"] for v in l[k]["values"]]
+    after = [v["id"] for v in l["if_deleted"]["values"]]
 
     def ask(what, allowed=None, usual=""):
         while True:
@@ -600,17 +608,17 @@ def find_command(least):
             p = rows[int(i) - 1][1]
             print(p)
             try:
-                add(p, ask("name", usual=p.rpartition("/")[2]), ask("description"), ask("kind", ids("kinds"), l["default"]["kinds"]), ask("if deleted", ids("if_deleted"), l["default"]["if_deleted"]))
+                add(p, ask("name", usual=p.rpartition("/")[2]), ask("description"), ask("the tool that makes it", usual=UNKNOWN), ask("if deleted", after, l["if_deleted"]["default"]))
             except ValueError as e:
                 print(f"  not added: {e}")
 
 
-def add(path, name=None, description=None, kind=None, if_deleted=None, area=None, public=False):
+def add(path, name=None, description=None, tool=None, if_deleted=None, area=None, public=False):
     if not path.startswith(("{", "~")):
         path = str(Path(path).absolute())
     which = environment(lists(), path) if public else "mine"
     c = read_list(which) if public else read_mine()
-    save_catalog(which, with_item(which, c, config()["projects"], path, name, description, kind, if_deleted, area))
+    save_catalog(which, with_item(which, c, config()["projects"], path, name, description, tool, if_deleted, area))
     print(f"Added to {short(list_file(which))}. It is counted from the next measurement.")
 
 
@@ -795,15 +803,15 @@ def measure():
 # ---- the page's data
 
 def totals(s, l, where):
-    """({environment: bytes}, {kind: {environment: bytes}}). What no list declares any more is in neither."""
-    kind = {x["folder"]: x["kind"] for x in in_projects(l)}
-    rows = [("projects", kind.get(k), n) for k, n in s.get("build", {}).items()]
-    rows += [(environment(l, p), x["kind"], n) for p, n in s["items"].items() for x in [where(p)] if x]
-    kinds = {}
+    """({environment: bytes}, {tool: {environment: bytes}}). What no list declares any more is in neither."""
+    made = {x["folder"]: x["tool"] for x in in_projects(l)}
+    rows = [("projects", made.get(k, UNKNOWN), n) for k, n in s.get("build", {}).items()]
+    rows += [(environment(l, p), x["tool"], n) for p, n in s["items"].items() for x in [where(p)] if x]
+    by_tool = {}
     for c, k, n in rows:
-        of = kinds.setdefault(k or "", {})
+        of = by_tool.setdefault(json.dumps(k, ensure_ascii=False), {})
         of[c] = of.get(c, 0) + n
-    return {"projects": sum(v["bytes"] for v in s["projects"].values()), **{c: sum(n for e, _, n in rows if e == c) for c in ON_DISK}}, kinds
+    return {"projects": sum(v["bytes"] for v in s["projects"].values()), **{c: sum(n for e, _, n in rows if e == c) for c in ON_DISK}}, by_tool
 
 
 def runs(limit=30):
@@ -824,12 +832,12 @@ def covers(conf, l, seen):
     last measurement (seen)."""
     found = find(l)
     here = {**seen, **{short(p): found[p] for p in measured(l, found)}}
-    says = lambda x: {k: v for k, v in x.items() if k in ("name", "description", "kind", "if_deleted", "environment", "area", "mine")}
+    says = lambda x: {k: v for k, v in x.items() if k in ("name", "description", "tool", "if_deleted", "environment", "area", "mine")}
     return {"projects": [short(p) for p in conf["projects"]], "exclude": [short(p) for p in sorted(conf["exclude"])],
             "mine": [{"path": x["path"], **says(x)} for x in flat(read_mine()["areas"])], "off": l["off"],
-            "environment": {c: {"name": l[c]["name"], "about": l[c]["about"]} for c in ALL}, "default": l["default"],
+            "environment": {c: {"name": l[c]["name"], "about": l[c]["about"]} for c in ALL}, "default": l["if_deleted"]["default"],
             "build": in_projects(l), "areas": {c: l[c]["areas"] for c in ALL}, "shared": l["system"]["shared_folders"],
-            **{k: l[k]["values"] for k in ("kinds", "if_deleted", "not_measured")}, "files": {k: short(list_file(k)) for k in [*LISTS, "mine"]},
+            **{k: l[k]["values"] for k in ("if_deleted", "not_measured")}, "files": {k: short(list_file(k)) for k in [*LISTS, "mine"]},
             "found": [{"path": p, **says(x)} for p, x in sorted(here.items())]}
 
 
@@ -845,7 +853,7 @@ def data(state):
         off = lookup([{"path": p} for p in l["off"] if not p.startswith(IN)])
         near = lookup(declared(l))
         where = lambda p: None if off(p) else near(p)
-        whole = lambda s: dict(s, **dict(zip(("totals", "kinds"), totals(s, l, where))))
+        whole = lambda s: dict(s, **dict(zip(("totals", "by_tool"), totals(s, l, where))))
         now, today = whole(hist[-1]), date.fromisoformat(hist[-1]["date"])
         seen = {p: where(p) for p in now["items"] if where(p)}  # not what a list no longer declares
         out["now"] = dict(now, items={p: now["items"][p] for p in seen})
@@ -1024,7 +1032,7 @@ def main():
     if sys.argv[1] in ("add", "drop", "off", "on", "share"):
         a.add_argument("path")
     if sys.argv[1] == "add":
-        for k in ("--area", "--name", "--description", "--kind", "--if-deleted"):
+        for k in ("--area", "--name", "--description", "--tool", "--if-deleted"):
             a.add_argument(k)
         a.add_argument("--public", action="store_true", help="in the public catalog, not in yours")
     if sys.argv[1] == "find":

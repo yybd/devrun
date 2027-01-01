@@ -65,6 +65,7 @@ This is the short form. The full list, which binds every change: **[docs/princip
 
 | Word | What it is | For example |
 |---|---|---|
+| **Catalog** | the JSON files with the lists of items that may be deleted: the public ones, and yours | `catalog/2-tools.json` |
 | **Environment** | where the files are: inside projects, in a tool's own folder, or in folders all apps share | system |
 | **Area** | a tool or a subject; a name, not a folder | npm |
 | **Item** | a file or a folder of the area, at a path of its own. It has a size and can be deleted | `~/.npm/_cacache` |
@@ -98,7 +99,7 @@ every item what happens if it is deleted.
 An overview, and a tab for each environment with its size. At the top of a tab, "What is measured here"
 shows its part of the catalog.
 
-- There are two levels: a row is an area, or a project, and a click shows its items: name, path, description, kind, and what
+- There are two levels: a row is an area, or a project, and a click shows its items: name, path, description, tool, and what
   happens if each is deleted.
 - What is smaller than 100 MB is gathered in one row at the end. Under 10 MB, the size is not shown.
 - "What grew" appears after the second daily measurement. "—" means there is nothing to compare with, for

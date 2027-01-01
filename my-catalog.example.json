@@ -8,7 +8,7 @@
         {
           "name": "Downloaded models",
           "path": "models",
-          "kind": "ai",
+          "tool": "My app",
           "if_deleted": "downloaded"
         }
       ]
@@ -21,7 +21,7 @@
         {
           "name": "Rendered videos",
           "path": "renders",
-          "kind": "general",
+          "tool": "unknown",
           "if_deleted": "rebuilt"
         }
       ]
