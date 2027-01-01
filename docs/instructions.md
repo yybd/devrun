@@ -22,17 +22,17 @@ An instruction is one item. There is one format, and all six fields are needed:
 {
   "path": "~/.ollama/models",
   "area": "Ollama",
-  "name": {"en": "Models", "he": "מודלים"},
+  "name": "Models",
   "tool": "Ollama",
   "if_deleted": "downloaded",
-  "why": {"en": "Each model can be downloaded again", "he": "כל מודל אפשר להוריד שוב"}
+  "why": "Each model can be downloaded again"
 }
 ```
 
 | Field | What it says |
 |---|---|
 | `path` | one exact path. It is also what the instruction is known by |
-| `area` | the tool or subject it belongs to: a name from [the list of areas](#the-two-closed-lists-areas-and-tools), in English |
+| `area` | the tool or subject it belongs to: a name from [the list of areas](#the-two-closed-lists-areas-and-tools) |
 | `name` | what it is |
 | `tool` | who made it: a name from [the list of tools](#the-two-closed-lists-areas-and-tools), in English. When the path does not tell: only what is certain, or `unknown` |
 | `if_deleted` | what happens if you delete it: an `id` from `0-if-deleted.json`. Information only; no tool acts on it |
@@ -50,7 +50,8 @@ The values of `if_deleted`:
 
 And in general:
 
-- `name` and `why` are plain text, or given in English and Hebrew: `{"en": "…", "he": "…"}`.
+- Each field is one text. The public files are in English; see [the languages](#the-languages). In yours, `area`, `name` and `why` can be
+  in any language.
 - A path starts with `~/`, `/` or `{project}/`, without `*`. `{project}` is each
   [project folder](#the-project-folders) in your settings, and any folder inside it. `{uid}` is your
   user number, and `{user_cache}` the folder macOS gives each user for caches. There are no
@@ -60,8 +61,8 @@ And in general:
 
 ## The two closed lists: areas and tools
 
-An instruction can name only an area and a tool that are in the lists. Each list is a file of its own, and its `values` are names: plain,
-or in English and Hebrew. The instruction writes the English one.
+An instruction can name only an area and a tool that are in the lists. Each list is a file of its own, and its `values` are names.
+The instruction writes the name as it is in the list. The tools are in English, in yours too; your areas can be in any language.
 
 | | Public | Yours |
 |---|---|---|
@@ -70,13 +71,30 @@ or in English and Hebrew. The instruction writes the English one.
 
 ```bash
 diskwatch areas                                # the whole list, and how many instructions use each name
-diskwatch areas --add Videos --he סרטונים      # put a name in your list; again with another --he changes the Hebrew
+diskwatch areas --add Videos                   # put a name in your list
 diskwatch areas --drop Videos                  # take it out; refused while an instruction uses it
 diskwatch tools --add "My tool"                # the same, for the tools
 ```
 
 With `--public` they change the public list. A public instruction can name only what is in the public lists; yours can use both. The same
 lists are in the Instructions tab on the page.
+
+## The languages
+
+English is the source. It is in `1-instructions.json` and in the two lists, it is what is verified, and only it decides what enters the
+catalog. The Hebrew version is [`1-instructions.he.json`](../instructions/1-instructions.he.json), and holds texts only: the areas, and the
+`name` and `why` of each instruction. The button on the page chooses the language.
+
+Each translation keeps in `of` the mark of the English text it was made from. When the English changes, the page shows the English until
+it is translated again. What is taken out of the source is taken out of the translation too.
+
+```bash
+diskwatch translate                                          # what does not follow the English
+diskwatch translate ~/.ollama/models --name מודלים --why "כל מודל אפשר להוריד שוב"
+diskwatch translate Simulators --name סימולטורים              # an area
+```
+
+The tools are not translated. Your own instructions are not translated either: they are shown as you wrote them.
 
 ## The project folders
 
@@ -184,6 +202,7 @@ format above, and `off`, the paths left out of the catalog. See [the example](..
 | [`0-if-deleted.json`](../instructions/0-if-deleted.json) | what can happen after deleting |
 | [`0-not-measured.json`](../instructions/0-not-measured.json) | what is not measured, as the page shows it |
 | [`1-instructions.json`](../instructions/1-instructions.json) | the public instructions, and under `never` what no instruction may name |
+| [`1-instructions.he.json`](../instructions/1-instructions.he.json) | the Hebrew version of them: texts only, following the English |
 | [`2-devrun.json`](../instructions/2-devrun.json) | what `devrun clean` may remove, and the caches it only reports |
 | [`3-find.json`](../instructions/3-find.json) | where `diskwatch find` looks |
 

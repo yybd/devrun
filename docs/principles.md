@@ -26,7 +26,12 @@ does not fit them is not made. If a principle itself has to change, it is change
 ## The form of an instruction
 
 7. **One format, with no exceptions.** An instruction is one item, and has six fields, all required: `path`, `area`, `name`,
-   `tool`, `if_deleted`, `why`.
+   `tool`, `if_deleted`, `why`. Each field is one text, in one language.
+
+   **English is the source.** The public instructions, areas and tools are written in English, and only they decide what enters and are
+   verified. Another language is a translation in a file of its own, which holds texts only and follows the source: it can add nothing,
+   and when the English changes, the old translation is not shown until it is made again. Your own instructions and areas can be in any
+   language, and are shown as you wrote them. Three fields are in English everywhere: `path`, `tool` and `if_deleted`.
 8. **An item (פריט) is one thing at one exact path.** It is measured whole, and deleting it deletes everything in it.
    Every path has a known base: `~`, `/`, or `{project}`, which stands for each folder in the list of projects in your settings. A scan
    of a parent folder is a separate act that only offers: nothing enters the list until you approve it, and a measurement never looks for
@@ -38,8 +43,8 @@ does not fit them is not made. If a principle itself has to change, it is change
 9. **An area (תחום) is one tool or subject.** It is a name, not a folder, and it groups items. It has no size of its own.
 10. **The tool is who made the item.** Whoever writes the instruction sets it, like the name. When one exact tool cannot be known from
     the path, only what is certain is written ("Rust or Java"), or `unknown`. Nothing is guessed, and a measurement never changes it.
-11. **The areas and the tools are two closed lists, each in a file of its own.** An instruction names only what is in them, in English; the
-    Hebrew name is written once, in the list. A name that is not in the list is refused: it is added first, and then used. A name that is
+11. **The areas and the tools are two closed lists, each in a file of its own.** An instruction names only what is in them, as
+    it is written there. A name that is not in the list is refused: it is added first, and then used. A name that is
     in use is not taken out. `unknown` is always in the list of tools. What only one computer needs is in two lists of that computer.
 12. **A file or folder is declared in one place only**, in all the instructions together, yours included, also when the same path is
     written another way. An item is never inside another item.

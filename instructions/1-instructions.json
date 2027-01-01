@@ -5,18 +5,18 @@
     {
       "path": "/Library/Developer/CoreSimulator/Caches",
       "area": "Simulator system caches",
-      "name": {"en": "Caches", "he": "מטמונים"},
+      "name": "Caches",
       "tool": "Apple simulators",
       "if_deleted": "rebuilt",
-      "why": {"en": "Made again for each installed iOS version", "he": "נוצר שוב לכל גרסת iOS מותקנת"}
+      "why": "Made again for each installed iOS version"
     },
     {
       "path": "/private/tmp/claude-{uid}",
       "area": "Claude Code temporary files",
-      "name": {"en": "Temporary files of sessions", "he": "קבצים זמניים של שיחות"},
+      "name": "Temporary files of sessions",
       "tool": "Claude Code",
       "if_deleted": "lost",
-      "why": {"en": "What sessions leave behind, builds included", "he": "מה ששיחות משאירות אחריהן, כולל בניות"}
+      "why": "What sessions leave behind, builds included"
     },
     {
       "path": "/System/Library/AssetsV2/com_apple_MobileAsset_appleTVOSSimulatorRuntime",
@@ -24,7 +24,7 @@
       "name": "tvOS",
       "tool": "Apple simulators",
       "if_deleted": "downloaded",
-      "why": {"en": "Old versions stay. Deleted with: xcrun simctl runtime delete", "he": "גרסאות ישנות נשארות. מוחקים עם: xcrun simctl runtime delete"}
+      "why": "Old versions stay. Deleted with: xcrun simctl runtime delete"
     },
     {
       "path": "/System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime",
@@ -32,7 +32,7 @@
       "name": "iOS",
       "tool": "Apple simulators",
       "if_deleted": "downloaded",
-      "why": {"en": "Old versions stay. Deleted with: xcrun simctl runtime delete", "he": "גרסאות ישנות נשארות. מוחקים עם: xcrun simctl runtime delete"}
+      "why": "Old versions stay. Deleted with: xcrun simctl runtime delete"
     },
     {
       "path": "/System/Library/AssetsV2/com_apple_MobileAsset_watchOSSimulatorRuntime",
@@ -40,7 +40,7 @@
       "name": "watchOS",
       "tool": "Apple simulators",
       "if_deleted": "downloaded",
-      "why": {"en": "Old versions stay. Deleted with: xcrun simctl runtime delete", "he": "גרסאות ישנות נשארות. מוחקים עם: xcrun simctl runtime delete"}
+      "why": "Old versions stay. Deleted with: xcrun simctl runtime delete"
     },
     {
       "path": "/System/Library/AssetsV2/com_apple_MobileAsset_xrOSSimulatorRuntime",
@@ -48,343 +48,343 @@
       "name": "visionOS",
       "tool": "Apple simulators",
       "if_deleted": "downloaded",
-      "why": {"en": "Old versions stay. Deleted with: xcrun simctl runtime delete", "he": "גרסאות ישנות נשארות. מוחקים עם: xcrun simctl runtime delete"}
+      "why": "Old versions stay. Deleted with: xcrun simctl runtime delete"
     },
     {
       "path": "{project}/.build",
       "area": "Swift",
-      "name": {"en": "Compiled code and packages", "he": "קוד מהודר וחבילות"},
+      "name": "Compiled code and packages",
       "tool": "Swift Package Manager",
       "if_deleted": "rebuilt",
-      "why": {"en": "Compiled from the source code, with packages that download again", "he": "מהודר מקוד המקור, עם חבילות שיורדות שוב"}
+      "why": "Compiled from the source code, with packages that download again"
     },
     {
       "path": "{project}/.dart_tool",
       "area": "Dart and Flutter",
-      "name": {"en": "Build cache", "he": "מטמון בנייה"},
+      "name": "Build cache",
       "tool": "Dart and Flutter",
       "if_deleted": "rebuilt",
-      "why": {"en": "Made again by the next build", "he": "נוצר שוב בבנייה הבאה"}
+      "why": "Made again by the next build"
     },
     {
       "path": "{project}/.gradle",
       "area": "Gradle",
-      "name": {"en": "Build cache", "he": "מטמון בנייה"},
+      "name": "Build cache",
       "tool": "Gradle",
       "if_deleted": "rebuilt",
-      "why": {"en": "Kept only to make builds faster", "he": "נשמר רק כדי שהבניות יהיו מהירות"}
+      "why": "Kept only to make builds faster"
     },
     {
       "path": "{project}/.next",
       "area": "Next.js",
-      "name": {"en": "Build output and cache", "he": "תוצרי בנייה ומטמון"},
+      "name": "Build output and cache",
       "tool": "Next.js",
       "if_deleted": "rebuilt",
-      "why": {"en": "Made again by the next build", "he": "נוצר שוב בבנייה הבאה"}
+      "why": "Made again by the next build"
     },
     {
       "path": "{project}/.pytest_cache",
       "area": "pytest",
-      "name": {"en": "Cache", "he": "מטמון"},
+      "name": "Cache",
       "tool": "pytest",
       "if_deleted": "rebuilt",
-      "why": {"en": "Made again by the next test run", "he": "נוצר שוב בהרצה הבאה של הבדיקות"}
+      "why": "Made again by the next test run"
     },
     {
       "path": "{project}/.turbo",
       "area": "Turborepo",
-      "name": {"en": "Build cache", "he": "מטמון בנייה"},
+      "name": "Build cache",
       "tool": "Turborepo",
       "if_deleted": "rebuilt",
-      "why": {"en": "Results of past builds, kept only to save time", "he": "תוצאות של בניות קודמות, שנשמרות רק כדי לחסוך זמן"}
+      "why": "Results of past builds, kept only to save time"
     },
     {
       "path": "{project}/.venv",
       "area": "Python",
-      "name": {"en": "Virtual environment with its packages", "he": "סביבה וירטואלית והחבילות שלה"},
+      "name": "Virtual environment with its packages",
       "tool": "Python",
       "if_deleted": "downloaded",
-      "why": {"en": "Created again, and its packages install from the project's list", "he": "נוצרת שוב, והחבילות מותקנות לפי הרשימה של הפרויקט"}
+      "why": "Created again, and its packages install from the project's list"
     },
     {
       "path": "{project}/.wrangler",
       "area": "Cloudflare Wrangler",
-      "name": {"en": "Build cache and local databases", "he": "מטמון בנייה ומסדי נתונים מקומיים"},
+      "name": "Build cache and local databases",
       "tool": "Cloudflare Wrangler",
       "if_deleted": "partly",
-      "why": {"en": "The cache is made again, the local test databases are not", "he": "המטמון נוצר שוב, מסדי הנתונים המקומיים לבדיקות לא"}
+      "why": "The cache is made again, the local test databases are not"
     },
     {
       "path": "{project}/__pycache__",
       "area": "Python",
-      "name": {"en": "Compiled Python", "he": "Python מהודר"},
+      "name": "Compiled Python",
       "tool": "Python",
       "if_deleted": "rebuilt",
-      "why": {"en": "Made again the next time the code runs", "he": "נוצר שוב בהרצה הבאה של הקוד"}
+      "why": "Made again the next time the code runs"
     },
     {
       "path": "{project}/build",
       "area": "Build output",
-      "name": {"en": "Build output", "he": "תוצרי בנייה"},
+      "name": "Build output",
       "tool": "unknown",
       "if_deleted": "unknown",
-      "why": {"en": "A common name for build output. Look inside first", "he": "שם מקובל לתוצרי בנייה. כדאי לבדוק קודם מה בפנים"}
+      "why": "A common name for build output. Look inside first"
     },
     {
       "path": "{project}/coverage",
       "area": "Test tools",
-      "name": {"en": "Coverage reports", "he": "דוחות כיסוי"},
+      "name": "Coverage reports",
       "tool": "unknown",
       "if_deleted": "rebuilt",
-      "why": {"en": "Made again by the next test run", "he": "נוצר שוב בהרצה הבאה של הבדיקות"}
+      "why": "Made again by the next test run"
     },
     {
       "path": "{project}/DerivedData",
       "area": "Xcode",
-      "name": {"en": "Compiled code and indexes", "he": "קוד מהודר ואינדקסים"},
+      "name": "Compiled code and indexes",
       "tool": "Xcode",
       "if_deleted": "rebuilt",
-      "why": {"en": "Compiled from the source code", "he": "מהודר מקוד המקור"}
+      "why": "Compiled from the source code"
     },
     {
       "path": "{project}/dist",
       "area": "Build output",
-      "name": {"en": "Build output", "he": "תוצרי בנייה"},
+      "name": "Build output",
       "tool": "unknown",
       "if_deleted": "unknown",
-      "why": {"en": "A common name for build output. Look inside first", "he": "שם מקובל לתוצרי בנייה. כדאי לבדוק קודם מה בפנים"}
+      "why": "A common name for build output. Look inside first"
     },
     {
       "path": "{project}/gen/apple/Externals",
       "area": "Tauri",
-      "name": {"en": "Compiled Rust code for iOS", "he": "קוד Rust מהודר ל-iOS"},
+      "name": "Compiled Rust code for iOS",
       "tool": "Tauri",
       "if_deleted": "rebuilt",
-      "why": {"en": "Compiled from the source code for every iOS build", "he": "מהודר מקוד המקור בכל בנייה ל-iOS"}
+      "why": "Compiled from the source code for every iOS build"
     },
     {
       "path": "{project}/node_modules",
       "area": "JavaScript packages",
-      "name": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
+      "name": "Downloaded packages",
       "tool": "JavaScript package managers",
       "if_deleted": "downloaded",
-      "why": {"en": "Installed again from the project's package.json", "he": "מותקן מחדש לפי package.json של הפרויקט"}
+      "why": "Installed again from the project's package.json"
     },
     {
       "path": "{project}/out",
       "area": "Build output",
-      "name": {"en": "Build output", "he": "תוצרי בנייה"},
+      "name": "Build output",
       "tool": "unknown",
       "if_deleted": "unknown",
-      "why": {"en": "A common name for build output. Look inside first", "he": "שם מקובל לתוצרי בנייה. כדאי לבדוק קודם מה בפנים"}
+      "why": "A common name for build output. Look inside first"
     },
     {
       "path": "{project}/Pods",
       "area": "CocoaPods",
-      "name": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
+      "name": "Downloaded packages",
       "tool": "CocoaPods",
       "if_deleted": "downloaded",
-      "why": {"en": "Installed again from the Podfile", "he": "מותקן מחדש לפי Podfile"}
+      "why": "Installed again from the Podfile"
     },
     {
       "path": "{project}/target",
       "area": "Rust and Java builds",
-      "name": {"en": "Compiled code", "he": "קוד מהודר"},
+      "name": "Compiled code",
       "tool": "Rust or Java",
       "if_deleted": "rebuilt",
-      "why": {"en": "Compiled from the source code, and grows with every build", "he": "מהודר מקוד המקור, וגדל בכל בנייה"}
+      "why": "Compiled from the source code, and grows with every build"
     },
     {
       "path": "{project}/venv",
       "area": "Python",
-      "name": {"en": "Virtual environment with its packages", "he": "סביבה וירטואלית והחבילות שלה"},
+      "name": "Virtual environment with its packages",
       "tool": "Python",
       "if_deleted": "downloaded",
-      "why": {"en": "Created again, and its packages install from the project's list", "he": "נוצרת שוב, והחבילות מותקנות לפי הרשימה של הפרויקט"}
+      "why": "Created again, and its packages install from the project's list"
     },
     {
       "path": "{user_cache}/clang",
       "area": "Clang compiler",
-      "name": {"en": "Module cache", "he": "מטמון מודולים"},
+      "name": "Module cache",
       "tool": "Clang",
       "if_deleted": "rebuilt",
-      "why": {"en": "Made again by the next build", "he": "נוצר שוב בבנייה הבאה"}
+      "why": "Made again by the next build"
     },
     {
       "path": "~/.android/avd",
       "area": "Android emulators",
-      "name": {"en": "Emulators", "he": "אמולטורים"},
+      "name": "Emulators",
       "tool": "Android emulators",
       "if_deleted": "lost",
-      "why": {"en": "Each emulator keeps a whole disk, used or not", "he": "כל אמולטור שומר דיסק שלם, גם אם לא משתמשים בו"}
+      "why": "Each emulator keeps a whole disk, used or not"
     },
     {
       "path": "~/.android/cache",
       "area": "Android emulators",
-      "name": {"en": "Cache", "he": "מטמון"},
+      "name": "Cache",
       "tool": "Android emulators",
       "if_deleted": "rebuilt",
-      "why": {"en": "The tools fill it again", "he": "הכלים ממלאים אותו שוב"}
+      "why": "The tools fill it again"
     },
     {
       "path": "~/.bun/install/cache",
       "area": "Bun",
-      "name": {"en": "Packages", "he": "חבילות"},
+      "name": "Packages",
       "tool": "Bun",
       "if_deleted": "downloaded",
-      "why": {"en": "Copies of packages from the internet", "he": "עותקים של חבילות מהאינטרנט"}
+      "why": "Copies of packages from the internet"
     },
     {
       "path": "~/.cache/chroma/onnx_models",
       "area": "Chroma",
-      "name": {"en": "Downloaded models", "he": "מודלים שהורדו"},
+      "name": "Downloaded models",
       "tool": "Chroma",
       "if_deleted": "downloaded",
-      "why": {"en": "Downloads again when needed", "he": "יורד שוב כשצריך"}
+      "why": "Downloads again when needed"
     },
     {
       "path": "~/.cache/codex-runtimes",
       "area": "Codex",
-      "name": {"en": "Downloaded runtimes", "he": "סביבות הרצה שהורדו"},
+      "name": "Downloaded runtimes",
       "tool": "Codex",
       "if_deleted": "downloaded",
-      "why": {"en": "Downloads again when needed", "he": "יורד שוב כשצריך"}
+      "why": "Downloads again when needed"
     },
     {
       "path": "~/.cache/huggingface/hub",
       "area": "Hugging Face",
-      "name": {"en": "Models", "he": "מודלים"},
+      "name": "Models",
       "tool": "Hugging Face",
       "if_deleted": "downloaded",
-      "why": {"en": "Each model can be downloaded again", "he": "כל מודל אפשר להוריד שוב"}
+      "why": "Each model can be downloaded again"
     },
     {
       "path": "~/.cache/huggingface/xet",
       "area": "Hugging Face",
-      "name": {"en": "Download cache", "he": "מטמון הורדות"},
+      "name": "Download cache",
       "tool": "Hugging Face",
       "if_deleted": "rebuilt",
-      "why": {"en": "Kept to make uploads and downloads faster", "he": "נשמר כדי לזרז העלאות והורדות"}
+      "why": "Kept to make uploads and downloads faster"
     },
     {
       "path": "~/.cache/node/corepack",
       "area": "Corepack",
-      "name": {"en": "Downloaded package managers", "he": "מנהלי חבילות שהורדו"},
+      "name": "Downloaded package managers",
       "tool": "Corepack",
       "if_deleted": "downloaded",
-      "why": {"en": "Versions of package managers that download again", "he": "גרסאות של מנהלי חבילות שיורדות שוב"}
+      "why": "Versions of package managers that download again"
     },
     {
       "path": "~/.cache/opencode",
       "area": "OpenCode",
-      "name": {"en": "Downloaded programs and packages", "he": "תוכנות וחבילות שהורדו"},
+      "name": "Downloaded programs and packages",
       "tool": "OpenCode",
       "if_deleted": "downloaded",
-      "why": {"en": "Downloads again when needed", "he": "יורד שוב כשצריך"}
+      "why": "Downloads again when needed"
     },
     {
       "path": "~/.cache/pre-commit",
       "area": "pre-commit",
-      "name": {"en": "Downloaded checks", "he": "בדיקות שהורדו"},
+      "name": "Downloaded checks",
       "tool": "pre-commit",
       "if_deleted": "downloaded",
-      "why": {"en": "Installed again on the next commit", "he": "מותקן שוב ב-commit הבא"}
+      "why": "Installed again on the next commit"
     },
     {
       "path": "~/.cache/puppeteer",
       "area": "Puppeteer",
-      "name": {"en": "Test browsers", "he": "דפדפנים לבדיקות"},
+      "name": "Test browsers",
       "tool": "Puppeteer",
       "if_deleted": "downloaded",
-      "why": {"en": "Browsers for tests. Old versions stay after an update", "he": "דפדפנים לבדיקות. גרסאות ישנות נשארות אחרי עדכון"}
+      "why": "Browsers for tests. Old versions stay after an update"
     },
     {
       "path": "~/.cache/uv",
       "area": "uv",
-      "name": {"en": "Downloaded packages and tools", "he": "חבילות וכלים שהורדו"},
+      "name": "Downloaded packages and tools",
       "tool": "uv",
       "if_deleted": "downloaded",
-      "why": {"en": "Copies of packages from the internet", "he": "עותקים של חבילות מהאינטרנט"}
+      "why": "Copies of packages from the internet"
     },
     {
       "path": "~/.cache/whisper",
       "area": "Whisper",
-      "name": {"en": "Downloaded models", "he": "מודלים שהורדו"},
+      "name": "Downloaded models",
       "tool": "Whisper",
       "if_deleted": "downloaded",
-      "why": {"en": "Each model can be downloaded again", "he": "כל מודל אפשר להוריד שוב"}
+      "why": "Each model can be downloaded again"
     },
     {
       "path": "~/.cargo/git",
       "area": "Cargo",
-      "name": {"en": "Packages from git", "he": "חבילות מ-git"},
+      "name": "Packages from git",
       "tool": "Cargo",
       "if_deleted": "downloaded",
-      "why": {"en": "Copies of packages from the internet", "he": "עותקים של חבילות מהאינטרנט"}
+      "why": "Copies of packages from the internet"
     },
     {
       "path": "~/.cargo/registry",
       "area": "Cargo",
-      "name": {"en": "Packages", "he": "חבילות"},
+      "name": "Packages",
       "tool": "Cargo",
       "if_deleted": "downloaded",
-      "why": {"en": "Copies of packages from the internet", "he": "עותקים של חבילות מהאינטרנט"}
+      "why": "Copies of packages from the internet"
     },
     {
       "path": "~/.claude/debug",
       "area": "Claude Code",
-      "name": {"en": "Debug logs", "he": "יומני ניפוי"},
+      "name": "Debug logs",
       "tool": "Claude Code",
       "if_deleted": "lost",
-      "why": {"en": "Records of past sessions, not needed for work", "he": "רישום של שיחות קודמות, לא נדרש לעבודה"}
+      "why": "Records of past sessions, not needed for work"
     },
     {
       "path": "~/.claude/file-history",
       "area": "Claude Code",
-      "name": {"en": "File history", "he": "היסטוריית קבצים"},
+      "name": "File history",
       "tool": "Claude Code",
       "if_deleted": "lost",
-      "why": {"en": "Copies of files before they were edited, kept to undo old changes", "he": "עותקים של קבצים לפני עריכה, שנשמרים כדי לבטל שינויים ישנים"}
+      "why": "Copies of files before they were edited, kept to undo old changes"
     },
     {
       "path": "~/.claude/projects",
       "area": "Claude Code",
-      "name": {"en": "Conversations", "he": "שיחות"},
+      "name": "Conversations",
       "tool": "Claude Code",
       "if_deleted": "lost",
-      "why": {"en": "Grows with every conversation. Claude's memory of each project is here too", "he": "גדל עם כל שיחה. גם הזיכרון של Claude על כל פרויקט נמצא כאן"}
+      "why": "Grows with every conversation. Claude's memory of each project is here too"
     },
     {
       "path": "~/.codex/.tmp",
       "area": "Codex",
-      "name": {"en": "Temporary files", "he": "קבצים זמניים"},
+      "name": "Temporary files",
       "tool": "Codex",
       "if_deleted": "rebuilt",
-      "why": {"en": "Temporary files of the tool", "he": "קבצים זמניים של הכלי"}
+      "why": "Temporary files of the tool"
     },
     {
       "path": "~/.codex/sessions",
       "area": "Codex",
-      "name": {"en": "Conversations", "he": "שיחות"},
+      "name": "Conversations",
       "tool": "Codex",
       "if_deleted": "lost",
-      "why": {"en": "Grows with every conversation, and the tool works without the old ones", "he": "גדל בכל שיחה, והכלי עובד גם בלי הישנות"}
+      "why": "Grows with every conversation, and the tool works without the old ones"
     },
     {
       "path": "~/.colima/_lima",
       "area": "Colima",
-      "name": {"en": "Virtual machines", "he": "מכונות וירטואליות"},
+      "name": "Virtual machines",
       "tool": "Colima",
       "if_deleted": "lost",
-      "why": {"en": "The disks of the machines, with images and containers that pile up", "he": "הדיסקים של המכונות, עם images ו-containers שמצטברים"}
+      "why": "The disks of the machines, with images and containers that pile up"
     },
     {
       "path": "~/.dartServer",
       "area": "Dart analysis",
-      "name": {"en": "Analysis cache", "he": "מטמון ניתוח"},
+      "name": "Analysis cache",
       "tool": "Dart and Flutter",
       "if_deleted": "rebuilt",
-      "why": {"en": "Made again when a project is opened", "he": "נוצר שוב כשפותחים פרויקט"}
+      "why": "Made again when a project is opened"
     },
     {
       "path": "~/.expo/expo-go",
@@ -392,119 +392,119 @@
       "name": "Expo Go",
       "tool": "Expo",
       "if_deleted": "downloaded",
-      "why": {"en": "An app that downloads again when needed", "he": "אפליקציה שיורדת שוב כשצריך"}
+      "why": "An app that downloads again when needed"
     },
     {
       "path": "~/.expo/ios-simulator-app-cache",
       "area": "Expo",
-      "name": {"en": "App for simulators", "he": "האפליקציה לסימולטורים"},
+      "name": "App for simulators",
       "tool": "Expo",
       "if_deleted": "downloaded",
-      "why": {"en": "An app that downloads again when needed", "he": "אפליקציה שיורדת שוב כשצריך"}
+      "why": "An app that downloads again when needed"
     },
     {
       "path": "~/.expo/versions-cache",
       "area": "Expo",
-      "name": {"en": "Versions", "he": "גרסאות"},
+      "name": "Versions",
       "tool": "Expo",
       "if_deleted": "downloaded",
-      "why": {"en": "A list that downloads again when needed", "he": "רשימה שיורדת שוב כשצריך"}
+      "why": "A list that downloads again when needed"
     },
     {
       "path": "~/.gemini/antigravity-cli/brain",
       "area": "Antigravity CLI conversations",
-      "name": {"en": "Work files", "he": "קובצי עבודה"},
+      "name": "Work files",
       "tool": "Antigravity CLI",
       "if_deleted": "lost",
-      "why": {"en": "Files made in old conversations pile up", "he": "קבצים שנוצרו בשיחות ישנות מצטברים"}
+      "why": "Files made in old conversations pile up"
     },
     {
       "path": "~/.gemini/antigravity/brain",
       "area": "Antigravity conversations",
-      "name": {"en": "Work files", "he": "קובצי עבודה"},
+      "name": "Work files",
       "tool": "Antigravity",
       "if_deleted": "lost",
-      "why": {"en": "Files made in old conversations pile up", "he": "קבצים שנוצרו בשיחות ישנות מצטברים"}
+      "why": "Files made in old conversations pile up"
     },
     {
       "path": "~/.gemini/tmp",
       "area": "Gemini CLI",
-      "name": {"en": "Conversations", "he": "שיחות"},
+      "name": "Conversations",
       "tool": "Gemini CLI",
       "if_deleted": "lost",
-      "why": {"en": "Old conversations and temporary files pile up", "he": "שיחות ישנות וקבצים זמניים מצטברים"}
+      "why": "Old conversations and temporary files pile up"
     },
     {
       "path": "~/.gradle/caches",
       "area": "Gradle",
-      "name": {"en": "Caches", "he": "מטמונים"},
+      "name": "Caches",
       "tool": "Gradle",
       "if_deleted": "downloaded",
-      "why": {"en": "Downloaded packages and results of past builds", "he": "חבילות שהורדו ותוצאות של בניות קודמות"}
+      "why": "Downloaded packages and results of past builds"
     },
     {
       "path": "~/.gradle/daemon",
       "area": "Gradle",
-      "name": {"en": "Logs of the background process", "he": "יומני תהליך הרקע"},
+      "name": "Logs of the background process",
       "tool": "Gradle",
       "if_deleted": "lost",
-      "why": {"en": "Records of past builds, not needed for work", "he": "רישום של בניות קודמות, לא נדרש לעבודה"}
+      "why": "Records of past builds, not needed for work"
     },
     {
       "path": "~/.gradle/wrapper",
       "area": "Gradle",
-      "name": {"en": "Gradle versions", "he": "גרסאות Gradle"},
+      "name": "Gradle versions",
       "tool": "Gradle",
       "if_deleted": "downloaded",
-      "why": {"en": "A Gradle version for each project that asked for one. Old ones stay", "he": "גרסת Gradle לכל פרויקט שביקש אחת. הישנות נשארות"}
+      "why": "A Gradle version for each project that asked for one. Old ones stay"
     },
     {
       "path": "~/.lima",
       "area": "Lima",
-      "name": {"en": "Virtual machine disks", "he": "דיסקים של מכונות וירטואליות"},
+      "name": "Virtual machine disks",
       "tool": "Lima",
       "if_deleted": "lost",
-      "why": {"en": "The disks of the machines, with everything installed in them", "he": "הדיסקים של המכונות, עם כל מה שהותקן בהן"}
+      "why": "The disks of the machines, with everything installed in them"
     },
     {
       "path": "~/.lmstudio/extensions",
       "area": "LM Studio",
-      "name": {"en": "Engines and plugins", "he": "מנועים ותוספים"},
+      "name": "Engines and plugins",
       "tool": "LM Studio",
       "if_deleted": "downloaded",
-      "why": {"en": "Programs that run the models. Old versions stay after an update", "he": "תוכנות שמריצות את המודלים. גרסאות ישנות נשארות אחרי עדכון"}
+      "why": "Programs that run the models. Old versions stay after an update"
     },
     {
       "path": "~/.lmstudio/models",
       "area": "LM Studio",
-      "name": {"en": "Models", "he": "מודלים"},
+      "name": "Models",
       "tool": "LM Studio",
       "if_deleted": "downloaded",
-      "why": {"en": "Each model can be downloaded again", "he": "כל מודל אפשר להוריד שוב"}
+      "why": "Each model can be downloaded again"
     },
     {
       "path": "~/.m2/repository",
       "area": "Maven",
-      "name": {"en": "Packages", "he": "חבילות"},
+      "name": "Packages",
       "tool": "Maven",
       "if_deleted": "downloaded",
-      "why": {"en": "Copies of packages from the internet", "he": "עותקים של חבילות מהאינטרנט"}
+      "why": "Copies of packages from the internet"
     },
     {
       "path": "~/.npm/_cacache",
       "area": "npm",
-      "name": {"en": "Packages", "he": "חבילות"},
+      "name": "Packages",
       "tool": "npm",
       "if_deleted": "downloaded",
-      "why": {"en": "Copies of packages from the internet", "he": "עותקים של חבילות מהאינטרנט"}
+      "why": "Copies of packages from the internet"
     },
     {
       "path": "~/.npm/_logs",
       "area": "npm",
-      "name": {"en": "Logs", "he": "יומנים"},
+      "name": "Logs",
       "tool": "npm",
       "if_deleted": "lost",
-      "why": {"en": "Records of past runs, not needed for work", "he": "רישום של הרצות קודמות, לא נדרש לעבודה"}
+      "why": "Records of past runs, not needed for work"
     },
     {
       "path": "~/.npm/_npx",
@@ -512,79 +512,79 @@
       "name": "npx",
       "tool": "npm",
       "if_deleted": "downloaded",
-      "why": {"en": "Programs that were run once with npx stay here", "he": "כאן נשארות תוכנות שהורצו פעם עם npx"}
+      "why": "Programs that were run once with npx stay here"
     },
     {
       "path": "~/.nuget/packages",
       "area": "NuGet",
-      "name": {"en": "Packages", "he": "חבילות"},
+      "name": "Packages",
       "tool": "NuGet",
       "if_deleted": "downloaded",
-      "why": {"en": "Copies of packages from the internet", "he": "עותקים של חבילות מהאינטרנט"}
+      "why": "Copies of packages from the internet"
     },
     {
       "path": "~/.ollama/models",
       "area": "Ollama",
-      "name": {"en": "Models", "he": "מודלים"},
+      "name": "Models",
       "tool": "Ollama",
       "if_deleted": "downloaded",
-      "why": {"en": "Each model can be downloaded again", "he": "כל מודל אפשר להוריד שוב"}
+      "why": "Each model can be downloaded again"
     },
     {
       "path": "~/.pkg-cache",
       "area": "pkg",
-      "name": {"en": "Node versions for packaging", "he": "גרסאות Node לאריזה"},
+      "name": "Node versions for packaging",
       "tool": "pkg",
       "if_deleted": "downloaded",
-      "why": {"en": "Node versions that download again when packaging", "he": "גרסאות Node שיורדות שוב כשאורזים"}
+      "why": "Node versions that download again when packaging"
     },
     {
       "path": "~/.platformio/.cache",
       "area": "PlatformIO",
-      "name": {"en": "Cache", "he": "מטמון"},
+      "name": "Cache",
       "tool": "PlatformIO",
       "if_deleted": "downloaded",
-      "why": {"en": "Downloads again when needed", "he": "יורד שוב כשצריך"}
+      "why": "Downloads again when needed"
     },
     {
       "path": "~/.platformio/packages",
       "area": "PlatformIO",
-      "name": {"en": "Packages", "he": "חבילות"},
+      "name": "Packages",
       "tool": "PlatformIO",
       "if_deleted": "downloaded",
-      "why": {"en": "Compilers and frameworks that download again when building", "he": "מהדרים וספריות שיורדים שוב בבנייה"}
+      "why": "Compilers and frameworks that download again when building"
     },
     {
       "path": "~/.pub-cache/hosted",
       "area": "pub",
-      "name": {"en": "Packages", "he": "חבילות"},
+      "name": "Packages",
       "tool": "pub",
       "if_deleted": "downloaded",
-      "why": {"en": "Copies of packages from the internet", "he": "עותקים של חבילות מהאינטרנט"}
+      "why": "Copies of packages from the internet"
     },
     {
       "path": "~/.yarn/berry/cache",
       "area": "Yarn",
-      "name": {"en": "Packages", "he": "חבילות"},
+      "name": "Packages",
       "tool": "Yarn",
       "if_deleted": "downloaded",
-      "why": {"en": "Copies of packages from the internet", "he": "עותקים של חבילות מהאינטרנט"}
+      "why": "Copies of packages from the internet"
     },
     {
       "path": "~/go/pkg",
       "area": "Go",
-      "name": {"en": "Packages", "he": "חבילות"},
+      "name": "Packages",
       "tool": "Go",
       "if_deleted": "downloaded",
-      "why": {"en": "Copies of packages from the internet", "he": "עותקים של חבילות מהאינטרנט"}
+      "why": "Copies of packages from the internet"
     },
     {
       "path": "~/Library/Android/sdk/build-tools",
       "area": "Android SDK",
-      "name": {"en": "Build tools", "he": "כלי בנייה"},
+      "name": "Build tools",
       "tool": "Android SDK",
       "if_deleted": "downloaded",
-      "why": {"en": "Old versions stay next to new ones", "he": "גרסאות ישנות נשארות ליד החדשות"}
+      "why": "Old versions stay next to new ones"
     },
     {
       "path": "~/Library/Android/sdk/ndk",
@@ -592,463 +592,463 @@
       "name": "NDK",
       "tool": "Android SDK",
       "if_deleted": "downloaded",
-      "why": {"en": "Compilers for native code. Old versions stay", "he": "מהדרים לקוד native. גרסאות ישנות נשארות"}
+      "why": "Compilers for native code. Old versions stay"
     },
     {
       "path": "~/Library/Android/sdk/platforms",
       "area": "Android SDK",
-      "name": {"en": "Platforms", "he": "פלטפורמות"},
+      "name": "Platforms",
       "tool": "Android SDK",
       "if_deleted": "downloaded",
-      "why": {"en": "One for each Android version, and old ones stay", "he": "אחד לכל גרסת Android, והישנות נשארות"}
+      "why": "One for each Android version, and old ones stay"
     },
     {
       "path": "~/Library/Android/sdk/sources",
       "area": "Android SDK",
-      "name": {"en": "Sources", "he": "קוד המקור של Android"},
+      "name": "Sources",
       "tool": "Android SDK",
       "if_deleted": "downloaded",
-      "why": {"en": "Source code of Android, for reading only", "he": "קוד המקור של Android, לקריאה בלבד"}
+      "why": "Source code of Android, for reading only"
     },
     {
       "path": "~/Library/Android/sdk/system-images",
       "area": "Android SDK",
-      "name": {"en": "Emulator systems", "he": "מערכות לאמולטור"},
+      "name": "Emulator systems",
       "tool": "Android SDK",
       "if_deleted": "downloaded",
-      "why": {"en": "Versions of Android for the emulators, and old ones stay", "he": "גרסאות Android לאמולטורים, והישנות נשארות"}
+      "why": "Versions of Android for the emulators, and old ones stay"
     },
     {
       "path": "~/Library/Application Support/ai.opencode.desktop/Cache",
       "area": "OpenCode app",
-      "name": {"en": "Cache", "he": "מטמון"},
+      "name": "Cache",
       "tool": "OpenCode app",
       "if_deleted": "rebuilt",
-      "why": {"en": "The app fills it again while it runs", "he": "האפליקציה ממלאת אותו שוב תוך כדי עבודה"}
+      "why": "The app fills it again while it runs"
     },
     {
       "path": "~/Library/Application Support/ai.opencode.desktop/Code Cache",
       "area": "OpenCode app",
-      "name": {"en": "Code cache", "he": "מטמון קוד"},
+      "name": "Code cache",
       "tool": "OpenCode app",
       "if_deleted": "rebuilt",
-      "why": {"en": "The app fills it again while it runs", "he": "האפליקציה ממלאת אותו שוב תוך כדי עבודה"}
+      "why": "The app fills it again while it runs"
     },
     {
       "path": "~/Library/Application Support/Antigravity IDE/Cache",
       "area": "Antigravity IDE",
-      "name": {"en": "Cache", "he": "מטמון"},
+      "name": "Cache",
       "tool": "Antigravity IDE",
       "if_deleted": "rebuilt",
-      "why": {"en": "The app fills it again while it runs", "he": "האפליקציה ממלאת אותו שוב תוך כדי עבודה"}
+      "why": "The app fills it again while it runs"
     },
     {
       "path": "~/Library/Application Support/Antigravity IDE/CachedConfigurations",
       "area": "Antigravity IDE",
-      "name": {"en": "Configurations cache", "he": "מטמון תצורות"},
+      "name": "Configurations cache",
       "tool": "Antigravity IDE",
       "if_deleted": "rebuilt",
-      "why": {"en": "The app fills it again while it runs", "he": "האפליקציה ממלאת אותו שוב תוך כדי עבודה"}
+      "why": "The app fills it again while it runs"
     },
     {
       "path": "~/Library/Application Support/Antigravity IDE/CachedData",
       "area": "Antigravity IDE",
-      "name": {"en": "Editor code", "he": "קוד העורך"},
+      "name": "Editor code",
       "tool": "Antigravity IDE",
       "if_deleted": "rebuilt",
-      "why": {"en": "The app fills it again while it runs", "he": "האפליקציה ממלאת אותו שוב תוך כדי עבודה"}
+      "why": "The app fills it again while it runs"
     },
     {
       "path": "~/Library/Application Support/Antigravity IDE/CachedExtensionVSIXs",
       "area": "Antigravity IDE",
-      "name": {"en": "Downloaded extensions", "he": "הרחבות שהורדו"},
+      "name": "Downloaded extensions",
       "tool": "Antigravity IDE",
       "if_deleted": "downloaded",
-      "why": {"en": "Installers of extensions that are installed already", "he": "קובצי התקנה של הרחבות שכבר מותקנות"}
+      "why": "Installers of extensions that are installed already"
     },
     {
       "path": "~/Library/Application Support/Antigravity IDE/CachedProfilesData",
       "area": "Antigravity IDE",
-      "name": {"en": "Profiles cache", "he": "מטמון פרופילים"},
+      "name": "Profiles cache",
       "tool": "Antigravity IDE",
       "if_deleted": "rebuilt",
-      "why": {"en": "The app fills it again while it runs", "he": "האפליקציה ממלאת אותו שוב תוך כדי עבודה"}
+      "why": "The app fills it again while it runs"
     },
     {
       "path": "~/Library/Application Support/Antigravity IDE/Code Cache",
       "area": "Antigravity IDE",
-      "name": {"en": "Code cache", "he": "מטמון קוד"},
+      "name": "Code cache",
       "tool": "Antigravity IDE",
       "if_deleted": "rebuilt",
-      "why": {"en": "The app fills it again while it runs", "he": "האפליקציה ממלאת אותו שוב תוך כדי עבודה"}
+      "why": "The app fills it again while it runs"
     },
     {
       "path": "~/Library/Application Support/Antigravity IDE/logs",
       "area": "Antigravity IDE",
-      "name": {"en": "Logs", "he": "יומנים"},
+      "name": "Logs",
       "tool": "Antigravity IDE",
       "if_deleted": "lost",
-      "why": {"en": "Records of past work, not needed", "he": "רישום של עבודה קודמת, לא נדרש"}
+      "why": "Records of past work, not needed"
     },
     {
       "path": "~/Library/Application Support/Antigravity/Cache",
       "area": "Antigravity",
-      "name": {"en": "Cache", "he": "מטמון"},
+      "name": "Cache",
       "tool": "Antigravity",
       "if_deleted": "rebuilt",
-      "why": {"en": "The app fills it again while it runs", "he": "האפליקציה ממלאת אותו שוב תוך כדי עבודה"}
+      "why": "The app fills it again while it runs"
     },
     {
       "path": "~/Library/Application Support/Antigravity/Code Cache",
       "area": "Antigravity",
-      "name": {"en": "Code cache", "he": "מטמון קוד"},
+      "name": "Code cache",
       "tool": "Antigravity",
       "if_deleted": "rebuilt",
-      "why": {"en": "The app fills it again while it runs", "he": "האפליקציה ממלאת אותו שוב תוך כדי עבודה"}
+      "why": "The app fills it again while it runs"
     },
     {
       "path": "~/Library/Application Support/Claude/claude-code-sessions",
       "area": "Claude desktop app",
-      "name": {"en": "Session records", "he": "רישומי שיחות"},
+      "name": "Session records",
       "tool": "Claude desktop app",
       "if_deleted": "lost",
-      "why": {"en": "Records of old sessions pile up", "he": "רישומים של שיחות ישנות מצטברים"}
+      "why": "Records of old sessions pile up"
     },
     {
       "path": "~/Library/Application Support/Claude/Code Cache",
       "area": "Claude desktop app",
-      "name": {"en": "Code cache", "he": "מטמון קוד"},
+      "name": "Code cache",
       "tool": "Claude desktop app",
       "if_deleted": "rebuilt",
-      "why": {"en": "The app fills it again while it runs", "he": "האפליקציה ממלאת אותו שוב תוך כדי עבודה"}
+      "why": "The app fills it again while it runs"
     },
     {
       "path": "~/Library/Application Support/Claude/local-agent-mode-sessions",
       "area": "Claude desktop app",
-      "name": {"en": "Cowork sessions", "he": "שיחות Cowork"},
+      "name": "Cowork sessions",
       "tool": "Claude desktop app",
       "if_deleted": "lost",
-      "why": {"en": "Old sessions pile up. Claude's memory, and skills and plugins you added, are here too", "he": "שיחות ישנות מצטברות. גם הזיכרון של Claude, ו-skills ותוספים שהוספת, נמצאים כאן"}
+      "why": "Old sessions pile up. Claude's memory, and skills and plugins you added, are here too"
     },
     {
       "path": "~/Library/Application Support/Claude/scratch-workspaces",
       "area": "Claude desktop app",
-      "name": {"en": "Sessions without a folder", "he": "שיחות בלי תיקייה"},
+      "name": "Sessions without a folder",
       "tool": "Claude desktop app",
       "if_deleted": "lost",
-      "why": {"en": "Files made in sessions without a project folder pile up here", "he": "כאן מצטברים קבצים משיחות שאין להן תיקיית פרויקט"}
+      "why": "Files made in sessions without a project folder pile up here"
     },
     {
       "path": "~/Library/Application Support/Claude/simulator-builds",
       "area": "Claude desktop app",
-      "name": {"en": "Simulator builds", "he": "בניות לסימולטור"},
+      "name": "Simulator builds",
       "tool": "Claude desktop app",
       "if_deleted": "unknown",
-      "why": {"en": "Apps built for the iOS Simulator. Look inside first", "he": "אפליקציות שנבנו לסימולטור של iOS. כדאי לבדוק קודם מה בפנים"}
+      "why": "Apps built for the iOS Simulator. Look inside first"
     },
     {
       "path": "~/Library/Application Support/Claude/vm_bundles",
       "area": "Claude desktop app",
-      "name": {"en": "Virtual machine", "he": "מכונה וירטואלית"},
+      "name": "Virtual machine",
       "tool": "Claude desktop app",
       "if_deleted": "partly",
-      "why": {"en": "The machine Cowork runs in. It downloads again, but the home folders of tasks inside it do not", "he": "המכונה ש-Cowork רץ בה. היא יורדת שוב, אבל תיקיות הבית של המשימות שבתוכה לא"}
+      "why": "The machine Cowork runs in. It downloads again, but the home folders of tasks inside it do not"
     },
     {
       "path": "~/Library/Application Support/Code/Cache",
       "area": "Visual Studio Code",
-      "name": {"en": "Cache", "he": "מטמון"},
+      "name": "Cache",
       "tool": "Visual Studio Code",
       "if_deleted": "rebuilt",
-      "why": {"en": "The app fills it again while it runs", "he": "האפליקציה ממלאת אותו שוב תוך כדי עבודה"}
+      "why": "The app fills it again while it runs"
     },
     {
       "path": "~/Library/Application Support/Code/CachedConfigurations",
       "area": "Visual Studio Code",
-      "name": {"en": "Configurations cache", "he": "מטמון תצורות"},
+      "name": "Configurations cache",
       "tool": "Visual Studio Code",
       "if_deleted": "rebuilt",
-      "why": {"en": "The app fills it again while it runs", "he": "האפליקציה ממלאת אותו שוב תוך כדי עבודה"}
+      "why": "The app fills it again while it runs"
     },
     {
       "path": "~/Library/Application Support/Code/CachedData",
       "area": "Visual Studio Code",
-      "name": {"en": "Editor code", "he": "קוד העורך"},
+      "name": "Editor code",
       "tool": "Visual Studio Code",
       "if_deleted": "rebuilt",
-      "why": {"en": "The app fills it again while it runs", "he": "האפליקציה ממלאת אותו שוב תוך כדי עבודה"}
+      "why": "The app fills it again while it runs"
     },
     {
       "path": "~/Library/Application Support/Code/CachedExtensionVSIXs",
       "area": "Visual Studio Code",
-      "name": {"en": "Downloaded extensions", "he": "הרחבות שהורדו"},
+      "name": "Downloaded extensions",
       "tool": "Visual Studio Code",
       "if_deleted": "downloaded",
-      "why": {"en": "Installers of extensions that are installed already", "he": "קובצי התקנה של הרחבות שכבר מותקנות"}
+      "why": "Installers of extensions that are installed already"
     },
     {
       "path": "~/Library/Application Support/Code/CachedProfilesData",
       "area": "Visual Studio Code",
-      "name": {"en": "Profiles cache", "he": "מטמון פרופילים"},
+      "name": "Profiles cache",
       "tool": "Visual Studio Code",
       "if_deleted": "rebuilt",
-      "why": {"en": "The app fills it again while it runs", "he": "האפליקציה ממלאת אותו שוב תוך כדי עבודה"}
+      "why": "The app fills it again while it runs"
     },
     {
       "path": "~/Library/Application Support/Code/Code Cache",
       "area": "Visual Studio Code",
-      "name": {"en": "Code cache", "he": "מטמון קוד"},
+      "name": "Code cache",
       "tool": "Visual Studio Code",
       "if_deleted": "rebuilt",
-      "why": {"en": "The app fills it again while it runs", "he": "האפליקציה ממלאת אותו שוב תוך כדי עבודה"}
+      "why": "The app fills it again while it runs"
     },
     {
       "path": "~/Library/Application Support/Code/logs",
       "area": "Visual Studio Code",
-      "name": {"en": "Logs", "he": "יומנים"},
+      "name": "Logs",
       "tool": "Visual Studio Code",
       "if_deleted": "lost",
-      "why": {"en": "Records of past work, not needed", "he": "רישום של עבודה קודמת, לא נדרש"}
+      "why": "Records of past work, not needed"
     },
     {
       "path": "~/Library/Application Support/Codex/Cache",
       "area": "Codex app",
-      "name": {"en": "Cache", "he": "מטמון"},
+      "name": "Cache",
       "tool": "Codex app",
       "if_deleted": "rebuilt",
-      "why": {"en": "The app fills it again while it runs", "he": "האפליקציה ממלאת אותו שוב תוך כדי עבודה"}
+      "why": "The app fills it again while it runs"
     },
     {
       "path": "~/Library/Application Support/Codex/Code Cache",
       "area": "Codex app",
-      "name": {"en": "Code cache", "he": "מטמון קוד"},
+      "name": "Code cache",
       "tool": "Codex app",
       "if_deleted": "rebuilt",
-      "why": {"en": "The app fills it again while it runs", "he": "האפליקציה ממלאת אותו שוב תוך כדי עבודה"}
+      "why": "The app fills it again while it runs"
     },
     {
       "path": "~/Library/Caches/.wrangler",
       "area": "Cloudflare Wrangler",
-      "name": {"en": "Downloaded browser", "he": "דפדפן שהורד"},
+      "name": "Downloaded browser",
       "tool": "Cloudflare Wrangler",
       "if_deleted": "downloaded",
-      "why": {"en": "Downloads again when needed", "he": "יורד שוב כשצריך"}
+      "why": "Downloads again when needed"
     },
     {
       "path": "~/Library/Caches/@opencodedesktop-updater",
       "area": "OpenCode app",
-      "name": {"en": "Downloaded updates", "he": "עדכונים שהורדו"},
+      "name": "Downloaded updates",
       "tool": "OpenCode app",
       "if_deleted": "downloaded",
-      "why": {"en": "Updates that were downloaded, and stay after they are installed", "he": "עדכונים שהורדו, ונשארים אחרי ההתקנה"}
+      "why": "Updates that were downloaded, and stay after they are installed"
     },
     {
       "path": "~/Library/Caches/cargo-xwin",
       "area": "cargo-xwin",
-      "name": {"en": "Windows SDK for cross-building", "he": "SDK של Windows לבנייה"},
+      "name": "Windows SDK for cross-building",
       "tool": "cargo-xwin",
       "if_deleted": "downloaded",
-      "why": {"en": "Downloads again when building for Windows", "he": "יורד שוב כשבונים ל-Windows"}
+      "why": "Downloads again when building for Windows"
     },
     {
       "path": "~/Library/Caches/claude-cli-nodejs",
       "area": "Claude Code",
-      "name": {"en": "Cache and logs", "he": "מטמון ויומנים"},
+      "name": "Cache and logs",
       "tool": "Claude Code",
       "if_deleted": "partly",
-      "why": {"en": "The cache is made again, the logs are not", "he": "המטמון נוצר שוב, היומנים לא"}
+      "why": "The cache is made again, the logs are not"
     },
     {
       "path": "~/Library/Caches/CocoaPods",
       "area": "CocoaPods",
-      "name": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
+      "name": "Downloaded packages",
       "tool": "CocoaPods",
       "if_deleted": "downloaded",
-      "why": {"en": "Copies of packages from the internet", "he": "עותקים של חבילות מהאינטרנט"}
+      "why": "Copies of packages from the internet"
     },
     {
       "path": "~/Library/Caches/Codex",
       "area": "Codex app",
-      "name": {"en": "Cache", "he": "מטמון"},
+      "name": "Cache",
       "tool": "Codex app",
       "if_deleted": "rebuilt",
-      "why": {"en": "The app fills it again while it runs", "he": "האפליקציה ממלאת אותו שוב תוך כדי עבודה"}
+      "why": "The app fills it again while it runs"
     },
     {
       "path": "~/Library/Caches/colima",
       "area": "Colima",
-      "name": {"en": "Downloaded images", "he": "תמונות שהורדו"},
+      "name": "Downloaded images",
       "tool": "Colima",
       "if_deleted": "downloaded",
-      "why": {"en": "Images that stay after the machine was created", "he": "קובצי image שנשארים אחרי יצירת המכונה"}
+      "why": "Images that stay after the machine was created"
     },
     {
       "path": "~/Library/Caches/com.anthropic.claudefordesktop",
       "area": "Claude desktop app",
-      "name": {"en": "Cache", "he": "מטמון"},
+      "name": "Cache",
       "tool": "Claude desktop app",
       "if_deleted": "rebuilt",
-      "why": {"en": "The app fills it again while it runs", "he": "האפליקציה ממלאת אותו שוב תוך כדי עבודה"}
+      "why": "The app fills it again while it runs"
     },
     {
       "path": "~/Library/Caches/com.anthropic.claudefordesktop.ShipIt",
       "area": "Claude desktop app",
-      "name": {"en": "Downloaded updates", "he": "עדכונים שהורדו"},
+      "name": "Downloaded updates",
       "tool": "Claude desktop app",
       "if_deleted": "downloaded",
-      "why": {"en": "Updates that were downloaded, and stay after they are installed", "he": "עדכונים שהורדו, ונשארים אחרי ההתקנה"}
+      "why": "Updates that were downloaded, and stay after they are installed"
     },
     {
       "path": "~/Library/Caches/com.google.antigravity",
       "area": "Antigravity",
-      "name": {"en": "Cache and downloaded updates", "he": "מטמון ועדכונים שהורדו"},
+      "name": "Cache and downloaded updates",
       "tool": "Antigravity",
       "if_deleted": "downloaded",
-      "why": {"en": "Updates that were downloaded stay here after they are installed", "he": "עדכונים שהורדו נשארים כאן אחרי ההתקנה"}
+      "why": "Updates that were downloaded stay here after they are installed"
     },
     {
       "path": "~/Library/Caches/dotslash",
       "area": "DotSlash",
-      "name": {"en": "Downloaded programs", "he": "תוכנות שהורדו"},
+      "name": "Downloaded programs",
       "tool": "DotSlash",
       "if_deleted": "downloaded",
-      "why": {"en": "Downloads again when needed", "he": "יורד שוב כשצריך"}
+      "why": "Downloads again when needed"
     },
     {
       "path": "~/Library/Caches/electron",
       "area": "Electron",
-      "name": {"en": "Downloaded versions", "he": "גרסאות שהורדו"},
+      "name": "Downloaded versions",
       "tool": "Electron",
       "if_deleted": "downloaded",
-      "why": {"en": "A version for each project that asked for one. Old ones stay", "he": "גרסה לכל פרויקט שביקש אחת. הישנות נשארות"}
+      "why": "A version for each project that asked for one. Old ones stay"
     },
     {
       "path": "~/Library/Caches/go-build",
       "area": "Go",
-      "name": {"en": "Compiled code", "he": "קוד מהודר"},
+      "name": "Compiled code",
       "tool": "Go",
       "if_deleted": "rebuilt",
-      "why": {"en": "Made again by the next build", "he": "נוצר שוב בבנייה הבאה"}
+      "why": "Made again by the next build"
     },
     {
       "path": "~/Library/Caches/Homebrew",
       "area": "Homebrew",
-      "name": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
+      "name": "Downloaded packages",
       "tool": "Homebrew",
       "if_deleted": "downloaded",
-      "why": {"en": "Installers that stay after the installation", "he": "קובצי התקנה שנשארים אחרי ההתקנה"}
+      "why": "Installers that stay after the installation"
     },
     {
       "path": "~/Library/Caches/lima",
       "area": "Lima",
-      "name": {"en": "Downloaded images", "he": "תמונות שהורדו"},
+      "name": "Downloaded images",
       "tool": "Lima",
       "if_deleted": "downloaded",
-      "why": {"en": "Images that stay after the machine was created", "he": "קובצי image שנשארים אחרי יצירת המכונה"}
+      "why": "Images that stay after the machine was created"
     },
     {
       "path": "~/Library/Caches/ms-playwright",
       "area": "Playwright",
-      "name": {"en": "Test browsers", "he": "דפדפני בדיקה"},
+      "name": "Test browsers",
       "tool": "Playwright",
       "if_deleted": "downloaded",
-      "why": {"en": "Browsers for tests. Old versions stay after an update", "he": "דפדפנים לבדיקות. גרסאות ישנות נשארות אחרי עדכון"}
+      "why": "Browsers for tests. Old versions stay after an update"
     },
     {
       "path": "~/Library/Caches/ms-playwright-go",
       "area": "Playwright",
-      "name": {"en": "Test driver for Go", "he": "מנהל התקן לבדיקות ב-Go"},
+      "name": "Test driver for Go",
       "tool": "Playwright",
       "if_deleted": "downloaded",
-      "why": {"en": "Downloads again when needed", "he": "יורד שוב כשצריך"}
+      "why": "Downloads again when needed"
     },
     {
       "path": "~/Library/Caches/node-gyp",
       "area": "node-gyp",
-      "name": {"en": "Node headers for native modules", "he": "קובצי Node לבניית מודולים"},
+      "name": "Node headers for native modules",
       "tool": "node-gyp",
       "if_deleted": "downloaded",
-      "why": {"en": "Downloads again when a native module is built", "he": "יורד שוב כשבונים מודול native"}
+      "why": "Downloads again when a native module is built"
     },
     {
       "path": "~/Library/Caches/org.swift.swiftpm",
       "area": "Swift Package Manager",
-      "name": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
+      "name": "Downloaded packages",
       "tool": "Swift Package Manager",
       "if_deleted": "downloaded",
-      "why": {"en": "Copies of packages from the internet", "he": "עותקים של חבילות מהאינטרנט"}
+      "why": "Copies of packages from the internet"
     },
     {
       "path": "~/Library/Caches/pip",
       "area": "pip",
-      "name": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
+      "name": "Downloaded packages",
       "tool": "pip",
       "if_deleted": "downloaded",
-      "why": {"en": "Copies of packages from the internet", "he": "עותקים של חבילות מהאינטרנט"}
+      "why": "Copies of packages from the internet"
     },
     {
       "path": "~/Library/Caches/pnpm",
       "area": "pnpm",
-      "name": {"en": "Cache", "he": "מטמון"},
+      "name": "Cache",
       "tool": "pnpm",
       "if_deleted": "downloaded",
-      "why": {"en": "Downloads again when needed", "he": "יורד שוב כשצריך"}
+      "why": "Downloads again when needed"
     },
     {
       "path": "~/Library/Caches/Sparkle_generate_appcast",
       "area": "Sparkle",
-      "name": {"en": "Unpacked versions, from preparing updates", "he": "גרסאות שחולצו בהכנת עדכונים"},
+      "name": "Unpacked versions, from preparing updates",
       "tool": "Sparkle",
       "if_deleted": "rebuilt",
-      "why": {"en": "Versions unpacked when an update was prepared, and left there", "he": "גרסאות שנפרסו כשהוכן עדכון, ונשארו"}
+      "why": "Versions unpacked when an update was prepared, and left there"
     },
     {
       "path": "~/Library/Caches/typescript",
       "area": "TypeScript",
-      "name": {"en": "Downloaded types", "he": "הגדרות טיפוסים שהורדו"},
+      "name": "Downloaded types",
       "tool": "TypeScript",
       "if_deleted": "downloaded",
-      "why": {"en": "Downloads again when needed", "he": "יורד שוב כשצריך"}
+      "why": "Downloads again when needed"
     },
     {
       "path": "~/Library/Caches/Yarn",
       "area": "Yarn",
-      "name": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
+      "name": "Downloaded packages",
       "tool": "Yarn",
       "if_deleted": "downloaded",
-      "why": {"en": "Copies of packages from the internet", "he": "עותקים של חבילות מהאינטרנט"}
+      "why": "Copies of packages from the internet"
     },
     {
       "path": "~/Library/Developer/CoreSimulator/Caches",
       "area": "Simulators",
-      "name": {"en": "Caches", "he": "מטמונים"},
+      "name": "Caches",
       "tool": "Apple simulators",
       "if_deleted": "rebuilt",
-      "why": {"en": "The simulators fill it again", "he": "הסימולטורים ממלאים אותו שוב"}
+      "why": "The simulators fill it again"
     },
     {
       "path": "~/Library/Developer/CoreSimulator/Devices",
       "area": "Simulators",
-      "name": {"en": "Devices", "he": "מכשירים"},
+      "name": "Devices",
       "tool": "Apple simulators",
       "if_deleted": "lost",
-      "why": {"en": "Every simulated device keeps its own apps and data, used or not", "he": "כל מכשיר מדומה שומר אפליקציות ונתונים משלו, גם אם לא משתמשים בו"}
+      "why": "Every simulated device keeps its own apps and data, used or not"
     },
     {
       "path": "~/Library/Developer/DVTDownloads",
       "area": "Xcode tests and downloads",
-      "name": {"en": "Downloads", "he": "הורדות"},
+      "name": "Downloads",
       "tool": "Xcode",
       "if_deleted": "downloaded",
-      "why": {"en": "What Xcode downloaded, and can download again", "he": "מה ש-Xcode הוריד, ויכול להוריד שוב"}
+      "why": "What Xcode downloaded, and can download again"
     },
     {
       "path": "~/Library/Developer/Xcode/Archives",
       "area": "Xcode",
-      "name": {"en": "Archives", "he": "ארכיונים"},
+      "name": "Archives",
       "tool": "Xcode",
       "if_deleted": "lost",
-      "why": {"en": "Versions packed for release. Old ones pile up", "he": "גרסאות שנארזו להפצה. הישנות מצטברות"}
+      "why": "Versions packed for release. Old ones pile up"
     },
     {
       "path": "~/Library/Developer/Xcode/DerivedData",
@@ -1056,116 +1056,116 @@
       "name": "DerivedData",
       "tool": "Xcode",
       "if_deleted": "rebuilt",
-      "why": {"en": "Compiled code and indexes of every project that was opened", "he": "קוד מהודר ואינדקסים של כל פרויקט שנפתח"}
+      "why": "Compiled code and indexes of every project that was opened"
     },
     {
       "path": "~/Library/Developer/Xcode/DocumentationCache",
       "area": "Xcode",
-      "name": {"en": "Documentation", "he": "תיעוד"},
+      "name": "Documentation",
       "tool": "Xcode",
       "if_deleted": "downloaded",
-      "why": {"en": "Documentation that downloads again", "he": "תיעוד שיורד שוב"}
+      "why": "Documentation that downloads again"
     },
     {
       "path": "~/Library/Developer/Xcode/DocumentationIndex",
       "area": "Xcode",
-      "name": {"en": "Documentation index", "he": "אינדקס התיעוד"},
+      "name": "Documentation index",
       "tool": "Xcode",
       "if_deleted": "rebuilt",
-      "why": {"en": "Made again from the documentation", "he": "נוצר שוב מהתיעוד"}
+      "why": "Made again from the documentation"
     },
     {
       "path": "~/Library/Developer/Xcode/iOS DeviceSupport",
       "area": "Xcode",
-      "name": {"en": "Device support, iOS", "he": "תמיכה במכשירים, iOS"},
+      "name": "Device support, iOS",
       "tool": "Xcode",
       "if_deleted": "rebuilt",
-      "why": {"en": "Made for each system version of a connected device, and old ones stay", "he": "נוצר לכל גרסת מערכת של מכשיר שחובר, והישנות נשארות"}
+      "why": "Made for each system version of a connected device, and old ones stay"
     },
     {
       "path": "~/Library/Developer/Xcode/tvOS DeviceSupport",
       "area": "Xcode",
-      "name": {"en": "Device support, tvOS", "he": "תמיכה במכשירים, tvOS"},
+      "name": "Device support, tvOS",
       "tool": "Xcode",
       "if_deleted": "rebuilt",
-      "why": {"en": "Made for each system version of a connected device, and old ones stay", "he": "נוצר לכל גרסת מערכת של מכשיר שחובר, והישנות נשארות"}
+      "why": "Made for each system version of a connected device, and old ones stay"
     },
     {
       "path": "~/Library/Developer/Xcode/watchOS DeviceSupport",
       "area": "Xcode",
-      "name": {"en": "Device support, watchOS", "he": "תמיכה במכשירים, watchOS"},
+      "name": "Device support, watchOS",
       "tool": "Xcode",
       "if_deleted": "rebuilt",
-      "why": {"en": "Made for each system version of a connected device, and old ones stay", "he": "נוצר לכל גרסת מערכת של מכשיר שחובר, והישנות נשארות"}
+      "why": "Made for each system version of a connected device, and old ones stay"
     },
     {
       "path": "~/Library/Developer/Xcode/XROS DeviceSupport",
       "area": "Xcode",
-      "name": {"en": "Device support, visionOS", "he": "תמיכה במכשירים, visionOS"},
+      "name": "Device support, visionOS",
       "tool": "Xcode",
       "if_deleted": "rebuilt",
-      "why": {"en": "Made for each system version of a connected device, and old ones stay", "he": "נוצר לכל גרסת מערכת של מכשיר שחובר, והישנות נשארות"}
+      "why": "Made for each system version of a connected device, and old ones stay"
     },
     {
       "path": "~/Library/Developer/XCTestDevices",
       "area": "Xcode tests and downloads",
-      "name": {"en": "Test devices", "he": "מכשירי בדיקה"},
+      "name": "Test devices",
       "tool": "Xcode",
       "if_deleted": "rebuilt",
-      "why": {"en": "Simulators made for parallel tests", "he": "סימולטורים שנוצרים לבדיקות מקבילות"}
+      "why": "Simulators made for parallel tests"
     },
     {
       "path": "~/Library/Logs/Claude",
       "area": "Claude desktop app logs",
-      "name": {"en": "Logs", "he": "יומנים"},
+      "name": "Logs",
       "tool": "Claude desktop app",
       "if_deleted": "lost",
-      "why": {"en": "Records of past work, not needed", "he": "רישום של עבודה קודמת, לא נדרש"}
+      "why": "Records of past work, not needed"
     },
     {
       "path": "~/Library/Logs/com.openai.codex",
       "area": "Codex app",
-      "name": {"en": "Logs", "he": "יומנים"},
+      "name": "Logs",
       "tool": "Codex app",
       "if_deleted": "lost",
-      "why": {"en": "Records of past work, not needed", "he": "רישום של עבודה קודמת, לא נדרש"}
+      "why": "Records of past work, not needed"
     },
     {
       "path": "~/Library/pnpm/store",
       "area": "pnpm",
-      "name": {"en": "Packages", "he": "חבילות"},
+      "name": "Packages",
       "tool": "pnpm",
       "if_deleted": "downloaded",
-      "why": {"en": "Copies of packages from the internet, shared by all projects", "he": "עותקים של חבילות מהאינטרנט, שמשותפים לכל הפרויקטים"}
+      "why": "Copies of packages from the internet, shared by all projects"
     }
   ],
 
   "never": [
-    {"path": "~/.Trash", "why": {"en": "Does not belong to development", "he": "לא שייך לפיתוח"}},
-    {"path": "~/Library/Application Support/CloudDocs", "why": {"en": "Does not belong to development", "he": "לא שייך לפיתוח"}},
-    {"path": "~/Library/Application Support/FileProvider", "why": {"en": "Does not belong to development", "he": "לא שייך לפיתוח"}},
-    {"path": "~/Library/Application Support/MobileSync", "why": {"en": "Does not belong to development", "he": "לא שייך לפיתוח"}},
-    {"path": "~/Library/Application Support/Google", "why": {"en": "Does not belong to development", "he": "לא שייך לפיתוח"}},
-    {"path": "~/Library/Application Support/AddressBook", "why": {"en": "Does not belong to development", "he": "לא שייך לפיתוח"}},
-    {"path": "~/.ssh", "why": {"en": "Keys and sign-ins", "he": "מפתחות וכניסות לחשבון"}},
-    {"path": "~/.gnupg", "why": {"en": "Keys and sign-ins", "he": "מפתחות וכניסות לחשבון"}},
-    {"path": "~/.gemini/antigravity-browser-profile", "why": {"en": "Keys and sign-ins", "he": "מפתחות וכניסות לחשבון"}},
-    {"path": "~/.rustup", "why": {"en": "Installed programs", "he": "תוכנות מותקנות"}},
-    {"path": "~/.nvm", "why": {"en": "Installed programs", "he": "תוכנות מותקנות"}},
-    {"path": "~/.pyenv", "why": {"en": "Installed programs", "he": "תוכנות מותקנות"}},
-    {"path": "~/.local/share/claude", "why": {"en": "Installed programs", "he": "תוכנות מותקנות"}},
-    {"path": "~/.local/share/uv", "why": {"en": "Installed programs", "he": "תוכנות מותקנות"}},
-    {"path": "~/.vscode", "why": {"en": "Installed programs", "he": "תוכנות מותקנות"}},
-    {"path": "~/.cursor", "why": {"en": "Installed programs", "he": "תוכנות מותקנות"}},
-    {"path": "~/.antigravity", "why": {"en": "Installed programs", "he": "תוכנות מותקנות"}},
-    {"path": "~/.antigravity-ide", "why": {"en": "Installed programs", "he": "תוכנות מותקנות"}},
-    {"path": "~/Library/Application Support/pipx", "why": {"en": "Installed programs", "he": "תוכנות מותקנות"}},
-    {"path": "~/.local/bin", "why": {"en": "Installed programs", "he": "תוכנות מותקנות"}},
-    {"path": "~/.gemini/bin", "why": {"en": "Installed programs", "he": "תוכנות מותקנות"}},
-    {"path": "~/Library/Application Support/Claude/Partitions", "why": {"en": "Keys and sign-ins", "he": "מפתחות וכניסות לחשבון"}},
-    {"path": "~/Library/Application Support/Antigravity/Partitions", "why": {"en": "Keys and sign-ins", "he": "מפתחות וכניסות לחשבון"}},
-    {"path": "~/Library/Caches/Google", "why": {"en": "Does not belong to development", "he": "לא שייך לפיתוח"}},
-    {"path": "~/Library/Caches/GeoServices", "why": {"en": "Does not belong to development", "he": "לא שייך לפיתוח"}},
-    {"path": "~/Library/Caches/CloudKit", "why": {"en": "Does not belong to development", "he": "לא שייך לפיתוח"}}
+    {"path": "~/.Trash", "why": "Does not belong to development"},
+    {"path": "~/Library/Application Support/CloudDocs", "why": "Does not belong to development"},
+    {"path": "~/Library/Application Support/FileProvider", "why": "Does not belong to development"},
+    {"path": "~/Library/Application Support/MobileSync", "why": "Does not belong to development"},
+    {"path": "~/Library/Application Support/Google", "why": "Does not belong to development"},
+    {"path": "~/Library/Application Support/AddressBook", "why": "Does not belong to development"},
+    {"path": "~/.ssh", "why": "Keys and sign-ins"},
+    {"path": "~/.gnupg", "why": "Keys and sign-ins"},
+    {"path": "~/.gemini/antigravity-browser-profile", "why": "Keys and sign-ins"},
+    {"path": "~/.rustup", "why": "Installed programs"},
+    {"path": "~/.nvm", "why": "Installed programs"},
+    {"path": "~/.pyenv", "why": "Installed programs"},
+    {"path": "~/.local/share/claude", "why": "Installed programs"},
+    {"path": "~/.local/share/uv", "why": "Installed programs"},
+    {"path": "~/.vscode", "why": "Installed programs"},
+    {"path": "~/.cursor", "why": "Installed programs"},
+    {"path": "~/.antigravity", "why": "Installed programs"},
+    {"path": "~/.antigravity-ide", "why": "Installed programs"},
+    {"path": "~/Library/Application Support/pipx", "why": "Installed programs"},
+    {"path": "~/.local/bin", "why": "Installed programs"},
+    {"path": "~/.gemini/bin", "why": "Installed programs"},
+    {"path": "~/Library/Application Support/Claude/Partitions", "why": "Keys and sign-ins"},
+    {"path": "~/Library/Application Support/Antigravity/Partitions", "why": "Keys and sign-ins"},
+    {"path": "~/Library/Caches/Google", "why": "Does not belong to development"},
+    {"path": "~/Library/Caches/GeoServices", "why": "Does not belong to development"},
+    {"path": "~/Library/Caches/CloudKit", "why": "Does not belong to development"}
   ]
 }

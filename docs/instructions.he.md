@@ -25,10 +25,10 @@
 {
   "path": "~/.ollama/models",
   "area": "Ollama",
-  "name": {"en": "Models", "he": "מודלים"},
+  "name": "Models",
   "tool": "Ollama",
   "if_deleted": "downloaded",
-  "why": {"en": "Each model can be downloaded again", "he": "כל מודל אפשר להוריד שוב"}
+  "why": "Each model can be downloaded again"
 }
 ```
 
@@ -37,7 +37,7 @@
 | שדה | מה הוא אומר |
 |---|---|
 | <span dir="ltr">`path`</span> | נתיב אחד מדויק. הוא גם המזהה של ההוראה |
-| <span dir="ltr">`area`</span> | הכלי או הנושא שהיא שייכת אליו: שם מתוך [רשימת התחומים](#שתי-הרשימות-הסגורות-תחומים-וכלים), באנגלית |
+| <span dir="ltr">`area`</span> | הכלי או הנושא שהיא שייכת אליו: שם מתוך [רשימת התחומים](#שתי-הרשימות-הסגורות-תחומים-וכלים) |
 | <span dir="ltr">`name`</span> | מה זה |
 | <span dir="ltr">`tool`</span> | מי יצר אותו: שם מתוך [רשימת הכלים](#שתי-הרשימות-הסגורות-תחומים-וכלים), באנגלית. כשהנתיב לא אומר מי: רק מה שוודאי, או <span dir="ltr">`unknown`</span> |
 | <span dir="ltr">`if_deleted`</span> | מה קורה אם מוחקים: <span dir="ltr">`id`</span> מתוך <span dir="ltr">`0-if-deleted.json`</span>. מידע בלבד, אף כלי לא פועל לפיו |
@@ -55,14 +55,14 @@
 
 ובאופן כללי:
 
-- <span dir="ltr">`name`</span> ו-<span dir="ltr">`why`</span> נכתבים כטקסט רגיל, או באנגלית ובעברית: <span dir="ltr">`{"en": "…", "he": "…"}`</span>.
+- כל שדה הוא טקסט אחד. הקבצים הציבוריים כתובים באנגלית, ראה [השפות](#השפות). אצלך, <span dir="ltr">`area`</span>, <span dir="ltr">`name`</span> ו-<span dir="ltr">`why`</span> יכולים להיות בכל שפה.
 - נתיב מתחיל ב-<span dir="ltr">`~/`</span>, ב-<span dir="ltr">`/`</span> או ב-<span dir="ltr">`{project}/`</span>, בלי <span dir="ltr">`*`</span>. <span dir="ltr">`{project}`</span> הוא כל אחת מ[תיקיות הפרויקטים](#תיקיות-הפרויקטים) שבהגדרות, וכל תיקייה בתוכה. <span dir="ltr">`{uid}`</span> הוא מספר המשתמש שלך, ו-<span dir="ltr">`{user_cache}`</span> הוא תיקיית המטמונים ש-macOS נותן לכל משתמש. אין משתנים אחרים, ואין תנאים. קישורים מדולגים.
 - <span dir="ltr">`{project}`</span> הוא פרויקטים, נתיב בתוך אחת מ-<span dir="ltr">`shared_folders`</span> שבקובץ <span dir="ltr">`0-environments.json`</span> הוא מערכת, וכל השאר כלים.
 - טעות מוצגת בדף עם שם הקובץ, ושום דבר לא נמדד עד שהיא מתוקנת.
 
 ## שתי הרשימות הסגורות: תחומים וכלים
 
-בהוראה אפשר לכתוב רק תחום וכלי שנמצאים ברשימות. כל רשימה היא קובץ משלה, וב-<span dir="ltr">`values`</span> שלה יש שמות: שם אחד, או שם באנגלית ובעברית. בהוראה כותבים את השם באנגלית.
+בהוראה אפשר לכתוב רק תחום וכלי שנמצאים ברשימות. כל רשימה היא קובץ משלה, וב-<span dir="ltr">`values`</span> שלה יש שמות. בהוראה כותבים את השם כמו שהוא ברשימה. הכלים כתובים באנגלית, גם אצלך; התחומים שלך יכולים להיות בכל שפה.
 
 | | ציבורי | שלך |
 |---|---|---|
@@ -73,7 +73,7 @@
 
 ```bash
 diskwatch areas                                # the whole list, and how many instructions use each name
-diskwatch areas --add Videos --he סרטונים      # put a name in your list; again with another --he changes the Hebrew
+diskwatch areas --add Videos                   # put a name in your list
 diskwatch areas --drop Videos                  # take it out; refused while an instruction uses it
 diskwatch tools --add "My tool"                # the same, for the tools
 ```
@@ -81,6 +81,24 @@ diskwatch tools --add "My tool"                # the same, for the tools
 </div>
 
 עם <span dir="ltr">`--public`</span> הפקודות משנות את הרשימה הציבורית. בהוראה ציבורית אפשר לכתוב רק שם מהרשימות הציבוריות, ובהוראות שלך אפשר להשתמש בשתיהן. אותן רשימות נמצאות גם בלשונית "ספר ההוראות" שבדף.
+
+## השפות
+
+האנגלית היא המקור. היא נמצאת ב-<span dir="ltr">`1-instructions.json`</span> ובשתי הרשימות, אותה מאמתים, ורק היא קובעת מה נכנס לקטלוג. הגרסה העברית היא [<span dir="ltr">`1-instructions.he.json`</span>](../instructions/1-instructions.he.json), ויש בה רק טקסטים: התחומים, וה-<span dir="ltr">`name`</span> וה-<span dir="ltr">`why`</span> של כל הוראה. הכפתור בדף בוחר את השפה.
+
+לכל תרגום נשמר ב-<span dir="ltr">`of`</span> סימן של הטקסט האנגלי שממנו תורגם. כשהאנגלית משתנה, הדף מציג את האנגלית עד שמתרגמים שוב. מה שיורד מהמקור יורד גם מהתרגום.
+
+<div dir="ltr">
+
+```bash
+diskwatch translate                                          # what does not follow the English
+diskwatch translate ~/.ollama/models --name מודלים --why "כל מודל אפשר להוריד שוב"
+diskwatch translate Simulators --name סימולטורים              # an area
+```
+
+</div>
+
+את הכלים לא מתרגמים. גם את ההוראות שלך לא מתרגמים: הן מוצגות כמו שכתבת.
 
 ## תיקיות הפרויקטים
 
@@ -189,6 +207,7 @@ diskwatch share ~/.my-tool/cache  # print an instruction of yours, for the publi
 | <span dir="ltr">[`0-if-deleted.json`](../instructions/0-if-deleted.json)</span> | מה יכול לקרות אחרי מחיקה |
 | <span dir="ltr">[`0-not-measured.json`](../instructions/0-not-measured.json)</span> | מה לא נמדד, כפי שהדף מציג |
 | <span dir="ltr">[`1-instructions.json`](../instructions/1-instructions.json)</span> | ההוראות הציבוריות, ותחת <span dir="ltr">`never`</span> מה שהוראה לא יכולה לציין |
+| [<span dir="ltr">`1-instructions.he.json`</span>](../instructions/1-instructions.he.json) | הגרסה העברית שלהן: רק טקסטים, צמודים לאנגלית |
 | <span dir="ltr">[`2-devrun.json`](../instructions/2-devrun.json)</span> | מה <span dir="ltr">`devrun clean`</span> רשאי להסיר, והמטמונים שהוא רק מדווח עליהם |
 | <span dir="ltr">[`3-find.json`](../instructions/3-find.json)</span> | איפה <span dir="ltr">`diskwatch find`</span> מחפש |
 

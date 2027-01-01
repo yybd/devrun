@@ -43,7 +43,7 @@ diskwatch כותב את הדף הזה מתוך הקובץ <span dir="ltr">`instr
 
 | אם קיים | שם | כלי | אם מוחקים | למה נכנס |
 | --- | --- | --- | --- | --- |
-| <span dir="ltr">`{project}/.dart_tool`</span> | מטמון בנייה | Dart ו-Flutter | נבנה מחדש | נוצר שוב בבנייה הבאה |
+| <span dir="ltr">`{project}/.dart_tool`</span> | מטמון בנייה | Dart and Flutter | נבנה מחדש | נוצר שוב בבנייה הבאה |
 
 ### Gradle
 
@@ -55,7 +55,7 @@ diskwatch כותב את הדף הזה מתוך הקובץ <span dir="ltr">`instr
 
 | אם קיים | שם | כלי | אם מוחקים | למה נכנס |
 | --- | --- | --- | --- | --- |
-| <span dir="ltr">`{project}/node_modules`</span> | חבילות שהורדו | מנהלי חבילות JavaScript | יורד שוב | מותקן מחדש לפי package.json של הפרויקט |
+| <span dir="ltr">`{project}/node_modules`</span> | חבילות שהורדו | JavaScript package managers | יורד שוב | מותקן מחדש לפי package.json של הפרויקט |
 
 ### Next.js
 
@@ -81,7 +81,7 @@ diskwatch כותב את הדף הזה מתוך הקובץ <span dir="ltr">`instr
 
 | אם קיים | שם | כלי | אם מוחקים | למה נכנס |
 | --- | --- | --- | --- | --- |
-| <span dir="ltr">`{project}/target`</span> | קוד מהודר | Rust או Java | נבנה מחדש | מהודר מקוד המקור, וגדל בכל בנייה |
+| <span dir="ltr">`{project}/target`</span> | קוד מהודר | Rust or Java | נבנה מחדש | מהודר מקוד המקור, וגדל בכל בנייה |
 
 ### Swift
 
@@ -121,8 +121,8 @@ diskwatch כותב את הדף הזה מתוך הקובץ <span dir="ltr">`instr
 
 | אם קיים | שם | כלי | אם מוחקים | למה נכנס |
 | --- | --- | --- | --- | --- |
-| <span dir="ltr">`~/.android/avd`</span> | אמולטורים | אמולטורים של Android | אובד | כל אמולטור שומר דיסק שלם, גם אם לא משתמשים בו |
-| <span dir="ltr">`~/.android/cache`</span> | מטמון | אמולטורים של Android | נבנה מחדש | הכלים ממלאים אותו שוב |
+| <span dir="ltr">`~/.android/avd`</span> | אמולטורים | Android emulators | אובד | כל אמולטור שומר דיסק שלם, גם אם לא משתמשים בו |
+| <span dir="ltr">`~/.android/cache`</span> | מטמון | Android emulators | נבנה מחדש | הכלים ממלאים אותו שוב |
 
 ### Android SDK
 
@@ -190,12 +190,12 @@ diskwatch כותב את הדף הזה מתוך הקובץ <span dir="ltr">`instr
 
 | אם קיים | שם | כלי | אם מוחקים | למה נכנס |
 | --- | --- | --- | --- | --- |
-| <span dir="ltr">`~/Library/Application Support/Claude/claude-code-sessions`</span> | רישומי שיחות | אפליקציית Claude | אובד | רישומים של שיחות ישנות מצטברים |
-| <span dir="ltr">`~/Library/Application Support/Claude/Code Cache`</span> | מטמון קוד | אפליקציית Claude | נבנה מחדש | האפליקציה ממלאת אותו שוב תוך כדי עבודה |
-| <span dir="ltr">`~/Library/Application Support/Claude/local-agent-mode-sessions`</span> | שיחות Cowork | אפליקציית Claude | אובד | שיחות ישנות מצטברות. גם הזיכרון של Claude, ו-skills ותוספים שהוספת, נמצאים כאן |
-| <span dir="ltr">`~/Library/Application Support/Claude/scratch-workspaces`</span> | שיחות בלי תיקייה | אפליקציית Claude | אובד | כאן מצטברים קבצים משיחות שאין להן תיקיית פרויקט |
-| <span dir="ltr">`~/Library/Application Support/Claude/simulator-builds`</span> | בניות לסימולטור | אפליקציית Claude | לא ידוע | אפליקציות שנבנו לסימולטור של iOS. כדאי לבדוק קודם מה בפנים |
-| <span dir="ltr">`~/Library/Application Support/Claude/vm_bundles`</span> | מכונה וירטואלית | אפליקציית Claude | חלק אובד | המכונה ש-Cowork רץ בה. היא יורדת שוב, אבל תיקיות הבית של המשימות שבתוכה לא |
+| <span dir="ltr">`~/Library/Application Support/Claude/claude-code-sessions`</span> | רישומי שיחות | Claude desktop app | אובד | רישומים של שיחות ישנות מצטברים |
+| <span dir="ltr">`~/Library/Application Support/Claude/Code Cache`</span> | מטמון קוד | Claude desktop app | נבנה מחדש | האפליקציה ממלאת אותו שוב תוך כדי עבודה |
+| <span dir="ltr">`~/Library/Application Support/Claude/local-agent-mode-sessions`</span> | שיחות Cowork | Claude desktop app | אובד | שיחות ישנות מצטברות. גם הזיכרון של Claude, ו-skills ותוספים שהוספת, נמצאים כאן |
+| <span dir="ltr">`~/Library/Application Support/Claude/scratch-workspaces`</span> | שיחות בלי תיקייה | Claude desktop app | אובד | כאן מצטברים קבצים משיחות שאין להן תיקיית פרויקט |
+| <span dir="ltr">`~/Library/Application Support/Claude/simulator-builds`</span> | בניות לסימולטור | Claude desktop app | לא ידוע | אפליקציות שנבנו לסימולטור של iOS. כדאי לבדוק קודם מה בפנים |
+| <span dir="ltr">`~/Library/Application Support/Claude/vm_bundles`</span> | מכונה וירטואלית | Claude desktop app | חלק אובד | המכונה ש-Cowork רץ בה. היא יורדת שוב, אבל תיקיות הבית של המשימות שבתוכה לא |
 
 ### Codex
 
@@ -208,8 +208,8 @@ diskwatch כותב את הדף הזה מתוך הקובץ <span dir="ltr">`instr
 
 | אם קיים | שם | כלי | אם מוחקים | למה נכנס |
 | --- | --- | --- | --- | --- |
-| <span dir="ltr">`~/Library/Application Support/Codex/Cache`</span> | מטמון | אפליקציית Codex | נבנה מחדש | האפליקציה ממלאת אותו שוב תוך כדי עבודה |
-| <span dir="ltr">`~/Library/Application Support/Codex/Code Cache`</span> | מטמון קוד | אפליקציית Codex | נבנה מחדש | האפליקציה ממלאת אותו שוב תוך כדי עבודה |
+| <span dir="ltr">`~/Library/Application Support/Codex/Cache`</span> | מטמון | Codex app | נבנה מחדש | האפליקציה ממלאת אותו שוב תוך כדי עבודה |
+| <span dir="ltr">`~/Library/Application Support/Codex/Code Cache`</span> | מטמון קוד | Codex app | נבנה מחדש | האפליקציה ממלאת אותו שוב תוך כדי עבודה |
 
 ### Colima
 
@@ -221,7 +221,7 @@ diskwatch כותב את הדף הזה מתוך הקובץ <span dir="ltr">`instr
 
 | אם קיים | שם | כלי | אם מוחקים | למה נכנס |
 | --- | --- | --- | --- | --- |
-| <span dir="ltr">`~/.dartServer`</span> | מטמון ניתוח | Dart ו-Flutter | נבנה מחדש | נוצר שוב כשפותחים פרויקט |
+| <span dir="ltr">`~/.dartServer`</span> | מטמון ניתוח | Dart and Flutter | נבנה מחדש | נוצר שוב כשפותחים פרויקט |
 
 ### Expo
 
@@ -294,8 +294,8 @@ diskwatch כותב את הדף הזה מתוך הקובץ <span dir="ltr">`instr
 
 | אם קיים | שם | כלי | אם מוחקים | למה נכנס |
 | --- | --- | --- | --- | --- |
-| <span dir="ltr">`~/Library/Application Support/ai.opencode.desktop/Cache`</span> | מטמון | אפליקציית OpenCode | נבנה מחדש | האפליקציה ממלאת אותו שוב תוך כדי עבודה |
-| <span dir="ltr">`~/Library/Application Support/ai.opencode.desktop/Code Cache`</span> | מטמון קוד | אפליקציית OpenCode | נבנה מחדש | האפליקציה ממלאת אותו שוב תוך כדי עבודה |
+| <span dir="ltr">`~/Library/Application Support/ai.opencode.desktop/Cache`</span> | מטמון | OpenCode app | נבנה מחדש | האפליקציה ממלאת אותו שוב תוך כדי עבודה |
+| <span dir="ltr">`~/Library/Application Support/ai.opencode.desktop/Code Cache`</span> | מטמון קוד | OpenCode app | נבנה מחדש | האפליקציה ממלאת אותו שוב תוך כדי עבודה |
 
 ### pkg
 
@@ -326,23 +326,23 @@ diskwatch כותב את הדף הזה מתוך הקובץ <span dir="ltr">`instr
 
 | אם קיים | שם | כלי | אם מוחקים | למה נכנס |
 | --- | --- | --- | --- | --- |
-| <span dir="ltr">`/Library/Developer/CoreSimulator/Caches`</span> | מטמונים | הסימולטורים של Apple | נבנה מחדש | נוצר שוב לכל גרסת iOS מותקנת |
+| <span dir="ltr">`/Library/Developer/CoreSimulator/Caches`</span> | מטמונים | Apple simulators | נבנה מחדש | נוצר שוב לכל גרסת iOS מותקנת |
 
 ### מערכות לסימולטור
 
 | אם קיים | שם | כלי | אם מוחקים | למה נכנס |
 | --- | --- | --- | --- | --- |
-| <span dir="ltr">`/System/Library/AssetsV2/com_apple_MobileAsset_appleTVOSSimulatorRuntime`</span> | tvOS | הסימולטורים של Apple | יורד שוב | גרסאות ישנות נשארות. מוחקים עם: xcrun simctl runtime delete |
-| <span dir="ltr">`/System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime`</span> | iOS | הסימולטורים של Apple | יורד שוב | גרסאות ישנות נשארות. מוחקים עם: xcrun simctl runtime delete |
-| <span dir="ltr">`/System/Library/AssetsV2/com_apple_MobileAsset_watchOSSimulatorRuntime`</span> | watchOS | הסימולטורים של Apple | יורד שוב | גרסאות ישנות נשארות. מוחקים עם: xcrun simctl runtime delete |
-| <span dir="ltr">`/System/Library/AssetsV2/com_apple_MobileAsset_xrOSSimulatorRuntime`</span> | visionOS | הסימולטורים של Apple | יורד שוב | גרסאות ישנות נשארות. מוחקים עם: xcrun simctl runtime delete |
+| <span dir="ltr">`/System/Library/AssetsV2/com_apple_MobileAsset_appleTVOSSimulatorRuntime`</span> | tvOS | Apple simulators | יורד שוב | גרסאות ישנות נשארות. מוחקים עם: xcrun simctl runtime delete |
+| <span dir="ltr">`/System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime`</span> | iOS | Apple simulators | יורד שוב | גרסאות ישנות נשארות. מוחקים עם: xcrun simctl runtime delete |
+| <span dir="ltr">`/System/Library/AssetsV2/com_apple_MobileAsset_watchOSSimulatorRuntime`</span> | watchOS | Apple simulators | יורד שוב | גרסאות ישנות נשארות. מוחקים עם: xcrun simctl runtime delete |
+| <span dir="ltr">`/System/Library/AssetsV2/com_apple_MobileAsset_xrOSSimulatorRuntime`</span> | visionOS | Apple simulators | יורד שוב | גרסאות ישנות נשארות. מוחקים עם: xcrun simctl runtime delete |
 
 ### סימולטורים
 
 | אם קיים | שם | כלי | אם מוחקים | למה נכנס |
 | --- | --- | --- | --- | --- |
-| <span dir="ltr">`~/Library/Developer/CoreSimulator/Caches`</span> | מטמונים | הסימולטורים של Apple | נבנה מחדש | הסימולטורים ממלאים אותו שוב |
-| <span dir="ltr">`~/Library/Developer/CoreSimulator/Devices`</span> | מכשירים | הסימולטורים של Apple | אובד | כל מכשיר מדומה שומר אפליקציות ונתונים משלו, גם אם לא משתמשים בו |
+| <span dir="ltr">`~/Library/Developer/CoreSimulator/Caches`</span> | מטמונים | Apple simulators | נבנה מחדש | הסימולטורים ממלאים אותו שוב |
+| <span dir="ltr">`~/Library/Developer/CoreSimulator/Devices`</span> | מכשירים | Apple simulators | אובד | כל מכשיר מדומה שומר אפליקציות ונתונים משלו, גם אם לא משתמשים בו |
 
 ### Visual Studio Code
 
@@ -426,14 +426,14 @@ diskwatch כותב את הדף הזה מתוך הקובץ <span dir="ltr">`instr
 
 | אם קיים | שם | כלי | אם מוחקים | למה נכנס |
 | --- | --- | --- | --- | --- |
-| <span dir="ltr">`~/Library/Caches/com.anthropic.claudefordesktop`</span> | מטמון | אפליקציית Claude | נבנה מחדש | האפליקציה ממלאת אותו שוב תוך כדי עבודה |
-| <span dir="ltr">`~/Library/Caches/com.anthropic.claudefordesktop.ShipIt`</span> | עדכונים שהורדו | אפליקציית Claude | יורד שוב | עדכונים שהורדו, ונשארים אחרי ההתקנה |
+| <span dir="ltr">`~/Library/Caches/com.anthropic.claudefordesktop`</span> | מטמון | Claude desktop app | נבנה מחדש | האפליקציה ממלאת אותו שוב תוך כדי עבודה |
+| <span dir="ltr">`~/Library/Caches/com.anthropic.claudefordesktop.ShipIt`</span> | עדכונים שהורדו | Claude desktop app | יורד שוב | עדכונים שהורדו, ונשארים אחרי ההתקנה |
 
 ### היומנים של אפליקציית Claude
 
 | אם קיים | שם | כלי | אם מוחקים | למה נכנס |
 | --- | --- | --- | --- | --- |
-| <span dir="ltr">`~/Library/Logs/Claude`</span> | יומנים | אפליקציית Claude | אובד | רישום של עבודה קודמת, לא נדרש |
+| <span dir="ltr">`~/Library/Logs/Claude`</span> | יומנים | Claude desktop app | אובד | רישום של עבודה קודמת, לא נדרש |
 
 ### Cloudflare Wrangler
 
@@ -457,8 +457,8 @@ diskwatch כותב את הדף הזה מתוך הקובץ <span dir="ltr">`instr
 
 | אם קיים | שם | כלי | אם מוחקים | למה נכנס |
 | --- | --- | --- | --- | --- |
-| <span dir="ltr">`~/Library/Caches/Codex`</span> | מטמון | אפליקציית Codex | נבנה מחדש | האפליקציה ממלאת אותו שוב תוך כדי עבודה |
-| <span dir="ltr">`~/Library/Logs/com.openai.codex`</span> | יומנים | אפליקציית Codex | אובד | רישום של עבודה קודמת, לא נדרש |
+| <span dir="ltr">`~/Library/Caches/Codex`</span> | מטמון | Codex app | נבנה מחדש | האפליקציה ממלאת אותו שוב תוך כדי עבודה |
+| <span dir="ltr">`~/Library/Logs/com.openai.codex`</span> | יומנים | Codex app | אובד | רישום של עבודה קודמת, לא נדרש |
 
 ### Colima
 
@@ -525,7 +525,7 @@ diskwatch כותב את הדף הזה מתוך הקובץ <span dir="ltr">`instr
 
 | אם קיים | שם | כלי | אם מוחקים | למה נכנס |
 | --- | --- | --- | --- | --- |
-| <span dir="ltr">`~/Library/Caches/@opencodedesktop-updater`</span> | עדכונים שהורדו | אפליקציית OpenCode | יורד שוב | עדכונים שהורדו, ונשארים אחרי ההתקנה |
+| <span dir="ltr">`~/Library/Caches/@opencodedesktop-updater`</span> | עדכונים שהורדו | OpenCode app | יורד שוב | עדכונים שהורדו, ונשארים אחרי ההתקנה |
 
 ### pip
 

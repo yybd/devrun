@@ -100,7 +100,7 @@ class T(unittest.TestCase):
         cats, by_tool = d.totals(s, l, d.lookup(d.declared(l)))
         self.assertAlmostEqual(cats["tools"] / 1e6, 23, delta=1)
         self.assertAlmostEqual(cats["system"] / 1e6, 11, delta=.5)  # .cache is a folder all tools share
-        self.assertAlmostEqual(by_tool[json.dumps({"en": "Claude desktop app", "he": "אפליקציית Claude"}, ensure_ascii=False)]["tools"] / 1e6, 11, delta=.5)
+        self.assertAlmostEqual(by_tool['"Claude desktop app"']["tools"] / 1e6, 11, delta=.5)
         self.assertAlmostEqual(by_tool['"Rust"']["tools"] / 1e6, 12, delta=.5)
         self.assertAlmostEqual(by_tool['"unknown"']["projects"] / 1e6, 15, delta=.5)
         self.assertIn("1-instructions.json", self.tool("share", "{project}/renders"))
@@ -125,7 +125,7 @@ class T(unittest.TestCase):
         self.assertEqual(set(c), {"{project}/target", "~/.cache/uv", "~/.claude/projects"})  # and nothing of what has no instruction
         rows = {x["path"]: x for x in d.read_list("book")["instructions"]}
         for p, x in c.items():
-            self.assertEqual({k: x[k] if k not in d.NAMED or isinstance(x[k], str) else x[k]["en"] for k in d.FIELDS}, rows[p])  # the fields are copied as they are
+            self.assertEqual({k: x[k] for k in d.FIELDS}, rows[p])  # the fields are copied as they are
         before = (self.home / "DevRuns/catalog.json").read_text().split('"projects"')[1]
         self.tool("measure")
         self.assertEqual((self.home / "DevRuns/catalog.json").read_text().split('"projects"')[1], before)  # the same disk gives the same catalog
@@ -225,16 +225,17 @@ class T(unittest.TestCase):
         for k, name in d.NAMED.items():
             own = self.home / f".config/devrun/my-{name}.json"
             values = lambda: json.loads(own.read_text())["values"]
-            self.tool(name, "--add", "Videos", "--he", "סרטונים")
-            self.assertEqual(values(), [{"en": "Videos", "he": "סרטונים"}])
-            for again in ("Videos", "videos", "סרטונים", "NPM", " "):
+            self.tool(name, "--add", "Videos")
+            self.assertEqual(values(), ["Videos"])
+            for again in ("Videos", "videos", "NPM", " "):
                 self.tool(name, "--add", again, ok=False)
-            self.tool(name, "--add", "Videos", "--he", "וידאו")  # the same name, with another Hebrew one
-            self.assertEqual(values(), [{"en": "Videos", "he": "וידאו"}])
-            self.tool("add", *words("~/.undeclared", **{k: "וידאו"}))  # either language is taken, and the English one is written
+            self.tool(name, "--add", "סרטונים", ok=k == "area")  # your areas in any language, the tools in English
+            if k == "area":
+                self.tool(name, "--drop", "סרטונים")
+            self.tool("add", *words("~/.undeclared", **{k: "VIDEOS"}))  # written as it is in the list
             self.assertEqual(json.loads(self.mine.read_text())["instructions"][0][k], "Videos")
             self.assertIn("in use: Videos (~/.undeclared)", self.tool(name, "--drop", "Videos", ok=False))
-            self.assertRegex(self.tool(name), r"1  Videos / וידאו  \(yours\)")
+            self.assertRegex(self.tool(name), r"1  Videos  \(yours\)")
             self.tool("drop", "~/.undeclared")
             self.tool(name, "--drop", "Videos")
             self.assertEqual(values(), [])
@@ -254,9 +255,42 @@ class T(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unknown must stay"):
             d.check_tools({"values": ["npm"]})
 
+    def test_english_is_the_source_and_the_hebrew_follows_it(self):
+        import copy, shutil
+        import diskwatch as d
+        l = d.lists()
+        self.assertEqual(d.untranslated(l), [])
+        b = copy.deepcopy(l["book"])
+        b["instructions"][0]["why"], path = "Another reason", b["instructions"][0]["path"]
+        new = d.lists(book=b)
+        self.assertEqual(d.untranslated(new), [(path, "the English changed")])
+        self.assertEqual(d.text(new, "instructions", path, b["instructions"][0])["why"], "Another reason")  # an old translation is not shown
+        for k in ("name", "why"):
+            with self.assertRaisesRegex(ValueError, "in English"):
+                d.check_instructions([row("~/.x/y", **{k: "עברית"})], True)
+            with self.assertRaisesRegex(ValueError, "is a text"):
+                d.check_instructions([row("~/.x/y", **{k: {"en": "a", "he": "b"}})])
+        d.check_instructions([row("~/.x/y", name="עברית", why="עברית")])  # yours, in any language
+        for bad in ({"path": "~/.x"}, {"of": "1", "name": "א", "why": "א", "if_deleted": "lost"}):  # texts only
+            with self.assertRaises(ValueError):
+                d.check_hebrew({"about": "x", "areas": {}, "instructions": {"~/.x": bad}, "never": {}})
+        tool = self.home / "copy"
+        shutil.copytree(ROOT, tool, ignore=shutil.ignore_patterns(".git", "__pycache__"))
+        go = lambda *a: subprocess.run([sys.executable, tool / "diskwatch.py", *a], capture_output=True, text=True, env=self.env)
+        self.assertIn("in English", go("add", *words("~/.a-tool/b", why="סיבה"), "--public").stderr)
+        self.assertNotEqual(go("translate", "~/.a-tool/b", "--name", "א", "--why", "ב").returncode, 0)  # not in the source
+        self.assertEqual(go("add", *words("~/.a-tool/b"), "--public").returncode, 0)
+        self.assertEqual(go("translate").stdout, "~/.a-tool/b: not translated\n")
+        self.assertIn("needed: --name and --why", go("translate", "~/.a-tool/b", "--name", "א").stderr)
+        self.assertEqual(go("translate", "~/.a-tool/b", "--name", "שם", "--why", "סיבה").returncode, 0)
+        self.assertIn("follows the English", go("translate").stdout)
+        self.assertRegex((tool / "docs/rulebook.he.md").read_text(), "a-tool/b.*סיבה")
+        self.assertEqual(go("drop", "~/.a-tool/b", "--public").returncode, 0)
+        self.assertIn("follows the English", go("translate").stdout)  # it left the translation too
+
     def test_the_files_and_the_rulebook_are_written_by_the_tool(self):
         import diskwatch as d
-        for which in ("area_names", "tool_names", "environments", "book", "devrun", "find"):
+        for which in ("area_names", "tool_names", "hebrew", "environments", "book", "devrun", "find"):
             self.assertEqual(d.layout(d.read_list(which)), d.list_file(which).read_text(), which)
         self.assertEqual(d.in_order(d.read_list("book")), d.read_list("book"))
         for lang, p in d.BOOK_PAGES.items():
@@ -419,7 +453,7 @@ class T(unittest.TestCase):
             self.assertEqual(change(add=row("~/tools")), 400)  # it is there already
             self.assertEqual(change(add=row("~/tools", why=""), instead="~/tools"), 400)  # an edit that is refused changes nothing
             self.assertEqual(change(add=row("~/tools", why="Made again"), instead="~/tools"), 200)
-            self.assertEqual((change(area={"add": "Mine", "he": "שלי"}), change(area={"add": "npm"}), change(area={"drop": "npm"}), change(tool={"put": "x"}), change(tool="x")), (200, 400, 400, 400, 400))
+            self.assertEqual((change(area={"add": "Mine"}), change(area={"add": "npm"}), change(area={"drop": "npm"}), change(tool={"put": "x"}), change(tool="x")), (200, 400, 400, 400, 400))
             self.assertEqual((change(add=row("~/tools", area="Mine", why="Made again"), instead="~/tools"), change(area={"drop": "Mine"})), (200, 400))
             self.put("other/x", 11)
             self.assertEqual((change(add=row("~/other")), change(drop="~/other"), change(on="{project}/target")), (200, 200, 200))
@@ -448,7 +482,7 @@ class T(unittest.TestCase):
             text = (ROOT / name).read_text()
             for w in [*d.LISTS.values(), *d.YOURS.values(), *(v["id"] for v in l["if_deleted"]["values"]), *fields]:
                 self.assertTrue(re.search(r"(?<![\w.])" + re.escape(w) + r"\b", text), f"{w} is missing from {name}")
-            for c in ("projects", "find", "add", "drop", "off", "on", "share", "accept", "areas", "tools"):
+            for c in ("projects", "find", "add", "drop", "off", "on", "share", "accept", "areas", "tools", "translate"):
                 self.assertIn(f"diskwatch {c}", text, name)
         for name in ("README.md", "README.he.md"):
             text = (ROOT / name).read_text()

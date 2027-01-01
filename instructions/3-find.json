@@ -2,22 +2,22 @@
   "about": "`diskwatch find` is a helper for writing instructions, and has no part in making the catalog. This is where it looks, when you run it, for large folders that have no instruction. In projects it looks at what git ignores. It measures nothing and adds nothing by itself.",
 
   "look_in": [
-    {"path": "~/.*", "description": {"en": "Hidden folders of tools", "he": "תיקיות נסתרות של כלים"}},
-    {"path": "~/.cache/*", "description": {"en": "Caches of command-line tools", "he": "מטמונים של כלי שורת הפקודה"}},
-    {"path": "~/Library/Caches/*", "description": {"en": "Caches of apps", "he": "מטמונים של אפליקציות"}},
-    {"path": "~/Library/Logs/*", "description": {"en": "Logs of apps", "he": "יומנים של אפליקציות"}},
-    {"path": "~/.local/share/*", "description": {"en": "Data of command-line tools", "he": "נתונים של כלי שורת הפקודה"}},
-    {"path": "~/Library/Application Support/*", "description": {"en": "Data of apps", "he": "נתונים של אפליקציות"}},
-    {"path": "~/Library/Developer/*", "description": {"en": "Apple’s development tools", "he": "כלי הפיתוח של Apple"}},
-    {"path": "/private/tmp/*", "description": {"en": "Temporary files", "he": "קבצים זמניים"}},
-    {"path": "{user_cache}/*", "description": {"en": "Caches macOS makes for each user", "he": "מטמונים ש-macOS יוצר לכל משתמש"}}
+    {"path": "~/.*", "description": "Hidden folders of tools"},
+    {"path": "~/.cache/*", "description": "Caches of command-line tools"},
+    {"path": "~/Library/Caches/*", "description": "Caches of apps"},
+    {"path": "~/Library/Logs/*", "description": "Logs of apps"},
+    {"path": "~/.local/share/*", "description": "Data of command-line tools"},
+    {"path": "~/Library/Application Support/*", "description": "Data of apps"},
+    {"path": "~/Library/Developer/*", "description": "Apple’s development tools"},
+    {"path": "/private/tmp/*", "description": "Temporary files"},
+    {"path": "{user_cache}/*", "description": "Caches macOS makes for each user"}
   ],
 
   "leave_out_note": "Not offered, and nothing inside them, together with the paths under never in 1-instructions.json.",
 
   "leave_out": [
-    {"path": "{user_cache}/com.apple.*", "description": {"en": "Not of development", "he": "לא שייך לפיתוח"}},
-    {"path": "~/Library/Application Support/Claude/claude-code*", "description": {"en": "Programs, not meant to be deleted", "he": "תוכנות, לא מיועדות למחיקה"}},
-    {"path": "~/Library/Caches/com.apple.*", "description": {"en": "Not of development", "he": "לא שייך לפיתוח"}}
+    {"path": "{user_cache}/com.apple.*", "description": "Not of development"},
+    {"path": "~/Library/Application Support/Claude/claude-code*", "description": "Programs, not meant to be deleted"},
+    {"path": "~/Library/Caches/com.apple.*", "description": "Not of development"}
   ]
 }

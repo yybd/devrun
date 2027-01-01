@@ -16,8 +16,9 @@ catalog, ~/DevRuns/catalog.json: the items that are on this computer. What has n
   diskwatch drop PATH   take an instruction out of yours
   diskwatch off PATH    leave an item out of the catalog, or a whole area given by its name; on PATH puts it back
   diskwatch accept      check a file of instructions that was edited by hand; until then it is not accepted
-  diskwatch areas       the closed list of areas; --add NAME --he NAME puts one in yours, --drop NAME takes one out
+  diskwatch areas       the closed list of areas; --add NAME puts one in yours, --drop NAME takes one out
   diskwatch tools       the same, for the tools
+  diskwatch translate   what in the Hebrew version does not follow the English, which is the source; translate PATH --name --why
   diskwatch share PATH  print an instruction of yours, for the public ones
   diskwatch projects PARENT
                         look for projects in a folder once, and add to the settings the ones you approve
@@ -28,7 +29,7 @@ Every change to the instructions goes through one function, which checks all the
 It only measures; it never removes anything from the disk. The page is served to this computer only.
 Other settings, all optional: ~/.config/devrun/config.json (see config.example.json).
 """
-import argparse, getpass, hashlib, json, os, plistlib, re, subprocess, sys, threading, time
+import argparse, getpass, hashlib, json, os, plistlib, re, subprocess, sys, threading, time, unicodedata
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta
@@ -47,7 +48,7 @@ LABEL = "local.diskwatch"
 SMALL = 10_000_000  # items below this are not stored
 HERE = Path(__file__).resolve().parent
 LISTS = {"area_names": "0-areas.json", "tool_names": "0-tools.json", "if_deleted": "0-if-deleted.json", "not_measured": "0-not-measured.json",
-         "environments": "0-environments.json", "book": "1-instructions.json", "devrun": "2-devrun.json", "find": "3-find.json"}
+         "environments": "0-environments.json", "book": "1-instructions.json", "hebrew": "1-instructions.he.json", "devrun": "2-devrun.json", "find": "3-find.json"}
 YOURS = {"my_area_names": "my-areas.json", "my_tool_names": "my-tools.json", "mine": "my-instructions.json"}  # of this computer only
 NAMED = {"area": "areas", "tool": "tools"}  # the fields whose value is a name from a closed list
 BOOKS = ("book", "mine")  # the files that hold instructions: the public one, and the one of this computer
@@ -108,7 +109,7 @@ def lists(*, accepting=False, **new):
 
     def wrong(x, at, which):
         for k in NAMED:
-            if x[k] not in names[k][which]:
+            if x[k] not in names[k][which].values():
                 return f"needs {'an area' if k == 'area' else 'a tool'} from {LISTS[k + '_names']}{'' if which == 'book' else ' or ' + YOURS[f'my_{k}_names']}, not {json.dumps(x[k], ensure_ascii=False)}"
         if x["if_deleted"] not in after:
             return f"needs an if_deleted from {LISTS['if_deleted']}"
@@ -133,23 +134,16 @@ def lists(*, accepting=False, **new):
     for which in [] if accepting else [w for w in (*LISTS, *YOURS) if w not in new and list_file(w).exists()]:
         if seal(which).get(list_file(which).name) != digest(l[which]):
             raise ValueError(f"{short(list_file(which))}: changed by hand, and not accepted yet. To check it: diskwatch accept")
-    l["rows"] = [{**x, **{k: names[k]["mine"][x[k]] for k in NAMED}, "environment": environment(l, x["path"]), **more} for c, more in ((l["book"], {}), (mine, {"mine": True})) for x in c["instructions"]]
+    l["rows"] = [{**x, "environment": environment(l, x["path"]), **more} for c, more in ((l["book"], {}), (mine, {"mine": True})) for x in c["instructions"]]
     return {**l, "off": mine["off"]}
 
 
-def forms(name):
-    """A name as it may be written: in English and in Hebrew, in any case."""
-    return {t.casefold() for t in ([name] if isinstance(name, str) else name.values())}
-
-
 def names_of(l, k):
-    """The closed list of areas or of tools: {"book": {English name: the name}, "mine": the same with yours added}. A name that
-    is in both is taken from the public list."""
-    public, yours = ({v if isinstance(v, str) else v["en"]: v for v in l[w]["values"]} for w in (f"{k}_names", f"my_{k}_names"))
+    """The closed list of areas or of tools: {"book": the public names, "mine": the same with yours added}."""
+    public, yours = ({v.casefold(): v for v in l[w]["values"]} for w in (f"{k}_names", f"my_{k}_names"))
     for n, v in yours.items():
-        for q, w in public.items():
-            if q != n and forms(v) & forms(w):
-                raise ValueError(f"{short(list_file(f'my_{k}_names'))}: {n} is another way to write {q}, of {LISTS[f'{k}_names']}")
+        if public.get(n, v) != v:
+            raise ValueError(f"{short(list_file(f'my_{k}_names'))}: {v} is another way to write {public[n]}, of {LISTS[f'{k}_names']}")
     return {"book": public, "mine": {**yours, **public}}
 
 
@@ -182,11 +176,6 @@ def apart(conf, l):
                 raise ValueError(f"{short(list_file('mine' if x.get('mine') else 'book'))}: {x['path']} overlaps a projects folder: {short(root)}")
 
 
-def plain(t):
-    """The name of an area or a tool, to tell when two are the same one."""
-    return (t if isinstance(t, str) else t["en"]).casefold()
-
-
 def holds(p, q):
     return q.startswith(p + "/")
 
@@ -209,12 +198,23 @@ def environment(l, path):
     return "system" if any(at.startswith(f"{full(x['path'])}/") for x in l["system"]["shared_folders"]) else "tools"
 
 
-def check_text(k, v):
-    if not (isinstance(v, str) and v.strip() or isinstance(v, dict) and set(v) == {"en", "he"} and all(isinstance(t, str) and t.strip() for t in v.values())):
-        raise ValueError(f'{k} is a text, or {{"en": …, "he": …}}: {v}')
+def check_text(k, v, source=False):
+    """One text. In the public files it is in English, the source that every translation follows; yours are in any language."""
+    if not isinstance(v, str) or not v.strip():
+        raise ValueError(f"{k} is a text: {v}")
+    if source and any(c.isalpha() and not unicodedata.name(c, "").startswith("LATIN") for c in v):
+        raise ValueError(f"{k} is written in English here: {v}")
 
 
-def check_instructions(rows):
+def check_words(k, v):
+    """What the page itself says, in both its languages."""
+    if not isinstance(v, dict) or set(v) != {"en", "he"}:
+        raise ValueError(f'{k} is {{"en": …, "he": …}}: {v}')
+    for t in v.values():
+        check_text(k, t)
+
+
+def check_instructions(rows, source=False):
     """The one format: an instruction is one item, at one exact path, and has all the fields and no other."""
     if not isinstance(rows, list):
         raise ValueError("instructions is a list")
@@ -222,10 +222,10 @@ def check_instructions(rows):
         if set(x) != set(FIELDS):
             raise ValueError(f"the fields are {', '.join(FIELDS)}, all of them and no other, not: {', '.join(x)}")
         for k in ("name", "why"):
-            check_text(k, x[k])
+            check_text(k, x[k], source)
         for k in NAMED:
             if not isinstance(x[k], str) or not x[k].strip():
-                raise ValueError(f"{k} is a name from the list of {NAMED[k]}, in English: {x[k]}")
+                raise ValueError(f"{k} is a name from the list of {NAMED[k]}: {x[k]}")
         p = x["path"]
         if not isinstance(p, str) or p != p.rstrip("/"):
             raise ValueError(f"a path is written without / at its end: {p}")
@@ -263,8 +263,8 @@ def check_names(names):
 
 def check_environments(c):
     for e in ALL:
-        check_text("name", c[e]["name"])
-        check_text("about", c[e]["about"])
+        check_words("name", c[e]["name"])
+        check_words("about", c[e]["about"])
     check_paths(c["projects"]["look_in"])
     check_names(c["projects"]["do_not_enter"])
     if not isinstance(c["projects"]["worktrees"], list) or not all(isinstance(x, str) and x.strip("/") for x in c["projects"]["worktrees"]):
@@ -276,12 +276,12 @@ def check_environments(c):
 
 def check_book(c):
     """The public instructions, and what never enters: a path, and why."""
-    check_instructions(c["instructions"])
+    check_instructions(c["instructions"], True)
     check_paths([x["path"] for x in c["never"]])
     for x in c["never"]:
         if set(x) != {"path", "why"}:
             raise ValueError(f"under never the fields are path and why, not: {', '.join(x)}")
-        check_text("why", x["why"])
+        check_text("why", x["why"], True)
 
 
 def check_devrun(c):
@@ -311,22 +311,36 @@ def check_values(c):
         raise ValueError(f"default must be one of the values: {c['default']}")
 
 
-def check_list_of_names(c):
-    """Areas or tools: each is a name, or a name in English and in Hebrew, and is written once."""
+def check_list_of_names(c, source=False):
+    """Areas or tools: names, and each is written once."""
     if "values" not in c or set(c) - {"about", "values"} or not isinstance(c["values"], list):
         raise ValueError("a list of names has values, and about")
     seen = set()
     for v in c["values"]:
-        check_text("a name", v)
-        if forms(v) & seen:
-            raise ValueError(f"written twice: {v if isinstance(v, str) else v['en']}")
-        seen |= forms(v)
+        check_text("a name", v, source)
+        if v.casefold() in seen:
+            raise ValueError(f"written twice: {v}")
+        seen.add(v.casefold())
 
 
 def check_tools(c):
-    check_list_of_names(c)
+    check_list_of_names(c, True)
     if UNKNOWN not in c["values"]:
         raise ValueError(f"{UNKNOWN} must stay in the list")
+
+
+def check_hebrew(c):
+    """The translation holds texts and nothing else, so it cannot disagree with the source on what enters."""
+    if set(c) != {"about", "areas", "instructions", "never"}:
+        raise ValueError(f"a translation has about, areas, instructions and never, not: {', '.join(c)}")
+    for v in c["areas"].values():
+        check_text("an area", v)
+    for k, fields in (("instructions", {"of", "name", "why"}), ("never", {"of", "why"})):
+        for p, x in c[k].items():
+            if set(x) != fields:
+                raise ValueError(f"the fields are {', '.join(sorted(fields))}: {p}")
+            for f in fields:
+                check_text(f, x[f])
 
 
 def check_not_measured(c):
@@ -349,7 +363,8 @@ def check_find(c):
             raise ValueError(f"a path must start with ~/ or /, with * only in the last part: {x['path']}")
 
 
-CHECK = {"area_names": check_list_of_names, "tool_names": check_tools, "my_area_names": check_list_of_names, "my_tool_names": check_list_of_names, "mine": check_mine, "book": check_book, "find": check_find, "if_deleted": check_values, "not_measured": check_not_measured,
+CHECK = {"area_names": partial(check_list_of_names, source=True), "tool_names": check_tools, "my_area_names": check_list_of_names, "hebrew": check_hebrew,
+         "my_tool_names": partial(check_list_of_names, source=True), "mine": check_mine, "book": check_book, "find": check_find, "if_deleted": check_values, "not_measured": check_not_measured,
          "environments": check_environments, "devrun": check_devrun}
 
 
@@ -450,7 +465,9 @@ def write_pages(l):
 
 def in_order(c):
     if "values" in c:
-        return {**c, "values": sorted(c["values"], key=plain)}
+        return {**c, "values": sorted(c["values"], key=str.casefold)}
+    if "areas" in c:
+        return {k: dict(sorted(v.items(), key=lambda q: q[0].casefold())) if isinstance(v, dict) else v for k, v in c.items()}
     return {**c, "instructions": [{k: x[k] for k in FIELDS} for x in sorted(c["instructions"], key=lambda x: x["path"].casefold())]}
 
 
@@ -465,7 +482,7 @@ def accept():
         accepted([w])  # the other files are checked while this one is saved
     for w in [w for w in BOOKS if w in new]:
         save(w, read_list(w))
-    if {"environments", "if_deleted", "area_names", "tool_names"} & set(new):  # their words are in the rulebook too
+    if {"environments", "if_deleted", "hebrew"} & set(new):  # their words are in the rulebook too
         write_pages(lists())
     print("\n".join(f"Accepted: {short(list_file(w))}" for w in new) or "Every file is accepted already.")
     make_catalog(config(), lists())
@@ -500,6 +517,8 @@ def layout(c):
         return "    {\n" + ",\n".join(f"      {j(k)}: {j(v)}" for k, v in x.items()) + "\n    }" if isinstance(x, dict) and "area" in x else "    " + j(x)
 
     def part(k, v):
+        if "areas" in c and isinstance(v, dict):  # a translation: a line for each text
+            return "{\n" + ",\n".join(f"    {j(p)}: {j(x)}" for p, x in v.items()) + "\n  }"
         return "[\n" + ",\n".join(map(row, v)) + "\n  ]" if isinstance(v, list) and v and (k == "values" or isinstance(v[0], dict)) else j(v)
     return "{\n" + ",\n\n".join(f"  {j(k)}: {part(k, v)}" for k, v in c.items()) + "\n}\n"
 
@@ -520,9 +539,54 @@ BOOK_WORDS = {
            "heads": ("אם קיים", "שם", "כלי", "אם מוחקים", "למה נכנס"), "never": "מה לעולם לא נכנס", "why": "למה", "path": "נתיב", "unknown": "לא ידוע"}}
 
 
+def of(x):
+    """The mark of an English text, kept with its translation."""
+    return f"{crc32(json.dumps([x[k] for k in ('name', 'why') if k in x], ensure_ascii=False).encode()):08x}"
+
+
+def text(l, k, key, x):
+    """The Hebrew of a public text, or the English when there is none, or when the English changed after it was translated."""
+    t = l["hebrew"][k].get(key)
+    return (t or x) if k == "areas" else {**x, **{f: t[f] for f in t if f != "of"}} if t and t["of"] == of(x) else x
+
+
+def untranslated(l):
+    """[(what, why)]: where the translation does not follow the source."""
+    source = {"areas": dict.fromkeys(l["area_names"]["values"]), "instructions": {x["path"]: x for x in l["book"]["instructions"]},
+              "never": {x["path"]: {"why": x["why"]} for x in l["book"]["never"]}}
+    out = [(p, "not in the source any more") for k in source for p in l["hebrew"][k] if p not in source[k]]
+    for k in ("instructions", "never"):
+        out += [(p, "not translated" if p not in l["hebrew"][k] else "the English changed") for p, x in source[k].items() if l["hebrew"][k].get(p, {}).get("of") != of(x)]
+    return out
+
+
+def translate(what=None, name=None, why=None):
+    """The Hebrew of a public area or instruction. English is the source: nothing can be added here that is not in it."""
+    l = lists()
+    if not what:
+        return print("\n".join(f"{p}: {why}" for p, why in untranslated(l)) or "The Hebrew follows the English everywhere.")
+    k, x = next(((k, x) for k in ("instructions", "never") for x in l["book"][k] if x["path"] == what.rstrip("/")), ("areas", None))
+    if k == "areas" and what not in l["area_names"]["values"]:
+        raise ValueError(f"not in the public files: {what}")
+    need = {"areas": {"name": name}, "instructions": {"name": name, "why": why}, "never": {"why": why}}[k]
+    if not all(need.values()) or k == "areas" and why or k == "never" and name:
+        raise ValueError(f"needed: {' and '.join(f'--{f}' for f in need)}")
+    c = read_list("hebrew")
+    c[k][x["path"] if x else what] = {"of": of({"why": x["why"]} if k == "never" else x), **need} if x else name
+    save("hebrew", c)
+    print(f"Written in {short(list_file('hebrew'))}: {what}")
+
+
+def forget(k, key):
+    """What left the source leaves its translation too."""
+    c = read_list("hebrew")
+    if c[k].pop(key, None):
+        save("hebrew", c)
+
+
 def book_page(l, lang):
     """The public instructions as a page to read."""
-    w, say = BOOK_WORDS[lang], lambda v: v if isinstance(v, str) else v[lang]
+    w, say, tr = BOOK_WORDS[lang], lambda v: v[lang], lambda k, key, x: text(l, k, key, x) if lang == "he" else x
     after = {v["id"]: say(v["name"]) for v in l["if_deleted"]["values"]}
     code = lambda p: f'<span dir="ltr">`{p}`</span>' if lang == "he" else f"`{p}`"
     table = lambda heads, rows: ["| " + " | ".join(r) + " |" for r in (heads, ["---"] * len(heads), *rows)]
@@ -531,8 +595,8 @@ def book_page(l, lang):
     for i, e in enumerate(ALL, 1):
         out += ["", f"## {i}. {say(l[e]['name'])}", "", say(l[e]["about"])]
         for name, its in by_area(x for x in rows if x["environment"] == e):
-            out += ["", f"### {say(name)}", "", *table(w["heads"], [(code(x["path"]), say(x["name"]), w["unknown"] if x["tool"] == UNKNOWN else say(x["tool"]), after[x["if_deleted"]], say(x["why"])) for x in its])]
-    out += ["", f"## {w['never']}", "", *table((w["path"], w["why"]), [(code(x["path"]), say(x["why"])) for x in l["book"]["never"]])]
+            out += ["", f"### {tr('areas', name, name)}", "", *table(w["heads"], [(code(x["path"]), y["name"], w["unknown"] if x["tool"] == UNKNOWN else x["tool"], after[x["if_deleted"]], y["why"]) for x in its for y in [tr("instructions", x["path"], x)]])]
+    out += ["", f"## {w['never']}", "", *table((w["path"], w["why"]), [(code(x["path"]), tr("never", x["path"], x)["why"]) for x in l["book"]["never"]])]
     return "\n".join(['<div dir="rtl">', "", *out, "", "</div>"] if lang == "he" else out) + "\n"
 
 
@@ -540,7 +604,7 @@ def by_area(rows):
     """[(area, its instructions)], the areas by name."""
     out = {}
     for x in rows:
-        out.setdefault(plain(x["area"]), (x["area"], []))[1].append(x)
+        out.setdefault(x["area"].casefold(), (x["area"], []))[1].append(x)
     return [out[k] for k in sorted(out)]
 
 
@@ -618,8 +682,8 @@ def with_instruction(which, c, projects, **x):
     for q in l["book"]["never"]:
         if overlap(real(path), real(q["path"])):
             raise ValueError(f"never enters: {path}")
-    for k in NAMED:  # either language, in any case, and it is written as it is in the list
-        said = next((n for n, v in names_of(l, k)[which].items() if str(x[k]).casefold() in forms(v)), None)
+    for k in NAMED:  # in any case, and it is written as it is in the list
+        said = names_of(l, k)[which].get(str(x[k]).casefold())
         if not said:
             raise ValueError(f"not in the list of {NAMED[k]}: {x[k]} (to add it: diskwatch {NAMED[k]} --add \"{x[k]}\"{' --public' if which == 'book' else ''})")
         x[k] = said
@@ -629,48 +693,43 @@ def with_instruction(which, c, projects, **x):
     return out
 
 
-def names_command(k, add=None, he=None, drop=None, public=False):
+def names_command(k, add=None, drop=None, public=False):
     """diskwatch areas, diskwatch tools: show the closed list, or put a name in it or take one out."""
     which = f"{k}_names" if public else f"my_{k}_names"
     if add or drop:
-        change_names(k, add, he, drop, public)
+        change_names(k, add, drop, public)
         return print(f"{'Added to' if add else 'Taken out of'} {short(list_file(which))}: {add or drop}")
     l = lists()
-    rows = Counter(plain(x[k]) for x in l["rows"])
-    for n, v in sorted(names_of(l, k)["mine"].items(), key=lambda q: q[0].casefold()):
-        print(f"{rows[plain(v)]:4}  {n}{'' if isinstance(v, str) else ' / ' + v['he']}{'' if n in names_of(l, k)['book'] else '  (yours)'}")
+    rows, names = Counter(x[k] for x in l["rows"]), names_of(l, k)
+    for n, v in sorted(names["mine"].items()):
+        print(f"{rows[v]:4}  {v}{'' if n in names['book'] else '  (yours)'}")
 
 
-def change_names(k, add=None, he=None, drop=None, public=False):
-    """One change to the list of areas or of tools. A name in use cannot be taken out. Adding a name of this file again, with
-    another Hebrew name, changes the Hebrew."""
-    if not isinstance(add or drop, str) or add and drop or not isinstance(he or "", str):
+def change_names(k, add=None, drop=None, public=False):
+    """One change to the list of areas or of tools. A name in use cannot be taken out."""
+    if not isinstance(add or drop, str) or add and drop:
         raise ValueError("bad request")
     which, said = f"{k}_names" if public else f"my_{k}_names", (add or drop).strip()
     c = read_list(which)
     if add:
-        he = (he or "").strip()
-        new = {"en": said, "he": he} if he and he != said else said
-        old = next((v for v in c["values"] if (v if isinstance(v, str) else v["en"]) == said), None)
-        every = [v for w in {which, f"{k}_names"} for v in read_list(w)["values"] if v != old or not he]
-        if any(forms(new) & forms(v) for v in every):
+        if any(said.casefold() == v.casefold() for w in (which, f"{k}_names") for v in read_list(w)["values"]):
             raise ValueError(f"already in the list of {NAMED[k]}: {said}")
-        left = [*(v for v in c["values"] if v != old), new]
-    else:
-        old = next((v for v in c["values"] if said.casefold() in forms(v)), None)
-        if old is None:
-            raise ValueError(f"not in {short(list_file(which))}: {said}")
-        left, n = [v for v in c["values"] if v != old], old if isinstance(old, str) else old["en"]
-        own, known = which.startswith("my_"), {v if isinstance(v, str) else v["en"] for v in read_list(f"my_{k}_names" if public else f"{k}_names")["values"]}
-        used = [x["path"] for w in (("mine",) if own else BOOKS) for x in read_list(w)["instructions"] if x[k] == n and (w == "book" or n not in known)]
-        if used:
-            raise ValueError(f"in use: {n} ({', '.join(used)})")
-    save(which, {**c, "values": left})
+        return save(which, {**c, "values": [*c["values"], said]})
+    old = next((v for v in c["values"] if said.casefold() == v.casefold()), None)
+    if old is None:
+        raise ValueError(f"not in {short(list_file(which))}: {said}")
+    other = read_list(f"my_{k}_names" if public else f"{k}_names")["values"]
+    used = [x["path"] for w in (BOOKS if public else ("mine",)) for x in read_list(w)["instructions"] if x[k] == old and (w == "book" or old not in other)]
+    if used:
+        raise ValueError(f"in use: {old} ({', '.join(used)})")
+    save(which, {**c, "values": [v for v in c["values"] if v != old]})
+    if public and k == "area":
+        forget("areas", old)
 
 
 def off_paths(l, what):
     """The paths meant: of all the items of an area given by its name, or one path."""
-    named = [x["path"] for x in l["rows"] if what in ([x["area"]] if isinstance(x["area"], str) else x["area"].values())]
+    named = [x["path"] for x in l["rows"] if what == x["area"]]
     return named or [what.rstrip("/") if what.startswith(("{", "~")) else short(Path(what).absolute())]
 
 
@@ -745,7 +804,7 @@ def find_command(least):
     def named(k, what, usual=""):
         while True:
             a = ask(f"{what}; diskwatch {NAMED[k]} shows the list", usual=usual)
-            if any(a.casefold() in forms(v) for v in names_of(lists(), k)["mine"].values()):
+            if a.casefold() in names_of(lists(), k)["mine"]:
                 return a
             if input(f"  {a} is not in the list of {NAMED[k]}. Add it to yours? [n]: ").strip().lower() in ("y", "yes"):
                 change_names(k, a)
@@ -785,6 +844,8 @@ def drop(path, public=False):
     if left == c:
         raise ValueError(f"not in {short(list_file(which))}: {path}")
     save(which, left)
+    if public:
+        forget("instructions", path)
     make_catalog(config(), lists())
     print(f"Taken out of {short(list_file(which))}, and of the catalog. Nothing was deleted from the disk.")
 
@@ -805,7 +866,8 @@ def share(path):
     x = next((x for x in read_mine()["instructions"] if x["path"] == path), None)
     if not x:
         raise ValueError(f"not in {short(MINE)}: {path}")
-    own = [f"{x[k]} is in your list of {NAMED[k]} only: it goes into {LISTS[f'{k}_names']} too.\n" for k in NAMED if x[k] not in names_of(lists(), k)["book"]]
+    own = [f"{x[k]} is in your list of {NAMED[k]} only: it goes into {LISTS[f'{k}_names']} too.\n" for k in NAMED if x[k].casefold() not in names_of(lists(), k)["book"]]
+    own += ["The public ones are in English: translate name and why.\n"] if not (x["name"] + x["why"]).isascii() else []
     print(f"For instructions/{LISTS['book']}, in a pull request:\n\n{json.dumps(x, ensure_ascii=False, indent=2)}\n\n{''.join(own)}"
           "Share it only if others have this tool, and it writes to the same path on every Mac.\nCheck that no name in it is yours: a project, an app, a person.")
 
@@ -1024,9 +1086,14 @@ def runs(limit=30):
 
 def covers(conf, l, cat):
     """What is looked at, for the page: the catalog, and the settings."""
+    def both(x):  # the public texts in the two languages of the page; yours as you wrote them
+        t = x if x.get("mine") else text(l, "instructions", x["path"], x)
+        return {**x, **{k: {"en": x[k], "he": t[k]} for k in ("name", "why") if t[k] != x[k]}}
+    area = lambda n: {"en": n, "he": text(l, "areas", n, n)} if n in l["hebrew"]["areas"] else n
+    cat = {e: [{**a, "name": area(a["name"]), "items": [both(x) for x in a["items"]]} for a in cat[e]] for e in ALL}
     return {"projects": [short(p) for p in conf["projects"]], "exclude": [short(p) for p in sorted(conf["exclude"])],
             "gone": [short(p) for p in conf["projects"] if not p.is_dir()],
-            "mine": [{k: x[k] for k in FIELDS} for x in l["rows"] if "mine" in x], "names": {k: [{"name": v, "mine": n not in names_of(l, k)["book"]} for n, v in names_of(l, k)["mine"].items()] for k in NAMED}, "public": len(l["book"]["instructions"]), "off": l["off"], "areas": {e: cat[e] for e in ALL}, "shared": l["system"]["shared_folders"],
+            "mine": [{k: x[k] for k in FIELDS} for x in l["rows"] if "mine" in x], "names": {k: [{"name": area(v) if k == "area" else v, "mine": n not in names_of(l, k)["book"]} for n, v in names_of(l, k)["mine"].items()] for k in NAMED}, "public": len(l["book"]["instructions"]), "off": l["off"], "areas": {e: cat[e] for e in ALL}, "shared": l["system"]["shared_folders"],
             "environment": {e: {k: l[e][k] for k in ("name", "about")} for e in ALL}, "default": l["if_deleted"]["default"],
             "build": [{**x, "folder": x["path"][len(IN):]} for a in cat["projects"] for x in a["items"]],
             "found": [{**x, "path": short(full(x["path"])), "environment": e, "area": i} for e in ON_DISK for i, a in enumerate(cat[e]) for x in a["items"]],
@@ -1171,7 +1238,7 @@ def handler(watch, port):
                     new = json.loads(self.rfile.read(size))
                     k = next((k for k in NAMED if isinstance(new, dict) and set(new) == {k}), None)
                     if k:  # a name in a list changes no size
-                        if not isinstance(new[k], dict) or set(new[k]) - {"add", "he", "drop"}:
+                        if not isinstance(new[k], dict) or set(new[k]) - {"add", "drop"}:
                             raise ValueError("bad request")
                         change_names(k, **new[k])
                     else:
@@ -1242,7 +1309,7 @@ def open_():
 
 def main():
     todo = {"install": install, "uninstall": uninstall, "open": open_, "measure": measure, "serve": serve, "projects": projects_command, "find": find_command,
-            "add": add, "accept": accept, "drop": drop, "off": lambda path: turn(path, True), "on": lambda path: turn(path, False), "share": share,
+            "add": add, "accept": accept, "drop": drop, "off": lambda path: turn(path, True), "on": lambda path: turn(path, False), "share": share, "translate": translate,
             **{name: partial(names_command, k) for k, name in NAMED.items()}}
     if len(sys.argv) < 2 or sys.argv[1] not in todo:
         sys.exit(__doc__)
@@ -1253,11 +1320,14 @@ def main():
         for k in ("--area", "--name", "--tool", "--if-deleted", "--why"):
             a.add_argument(k)
     if sys.argv[1] in NAMED.values():
-        a.add_argument("--add", metavar="NAME", help="put a name in the list, in English")
-        a.add_argument("--he", metavar="NAME", help="the same name in Hebrew")
+        a.add_argument("--add", metavar="NAME", help="put a name in the list")
         a.add_argument("--drop", metavar="NAME", help="take a name out")
     if sys.argv[1] in ("add", "drop", *NAMED.values()):
         a.add_argument("--public", action="store_true", help="in the public files, not in yours")
+    if sys.argv[1] == "translate":
+        a.add_argument("what", nargs="?", help="an area, or the path of an instruction; without it: what does not follow the English")
+        a.add_argument("--name")
+        a.add_argument("--why")
     if sys.argv[1] == "projects":
         a.add_argument("parents", nargs="*", metavar="PARENT", help="a folder that holds projects; without one, the usual ones")
     if sys.argv[1] == "find":
