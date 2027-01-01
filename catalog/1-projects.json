@@ -1,23 +1,11 @@
 {
   "name": {"en": "Projects", "he": "סביבת הפרויקטים"},
+
   "about": {"en": "What was created inside your projects folders: build folders, at any depth. Not the source code. {project} is any folder inside a project.", "he": "מה שנוצר בתוך תיקיות הפרויקטים: תיקיות בנייה, בכל עומק. לא קוד המקור. {project} הוא כל תיקייה בתוך פרויקט."},
 
-  "look_in": [
-    "~/Developer",
-    "~/Projects",
-    "~/projects",
-    "~/Code",
-    "~/code",
-    "~/dev",
-    "~/src",
-    "~/repos",
-    "~/workspace"
-  ],
+  "look_in": ["~/Developer", "~/Projects", "~/projects", "~/Code", "~/code", "~/dev", "~/src", "~/repos", "~/workspace"],
 
-  "how_to_read": [
-    "An area is a tool or a subject. An item is a folder it makes. Both are written as in the other files.",
-    "{project} stands for any folder inside a project, at any depth."
-  ],
+  "how_to_read": "The binding rules are in docs/principles.md, and the format in docs/catalog.md.",
 
   "areas": [
     {
@@ -29,7 +17,6 @@
          "kind": "js", "if_deleted": "downloaded"}
       ]
     },
-
     {
       "name": "Next.js",
       "path": "{project}",
@@ -39,7 +26,6 @@
          "kind": "js", "if_deleted": "rebuilt"}
       ]
     },
-
     {
       "name": "Turborepo",
       "path": "{project}",
@@ -49,7 +35,6 @@
          "kind": "js", "if_deleted": "rebuilt"}
       ]
     },
-
     {
       "name": {"en": "Rust and Java builds", "he": "בניות Rust ו-Java"},
       "path": "{project}",
@@ -59,7 +44,6 @@
          "kind": "rust", "if_deleted": "rebuilt"}
       ]
     },
-
     {
       "name": "Swift",
       "path": "{project}",
@@ -69,21 +53,15 @@
          "kind": "apple", "if_deleted": "rebuilt"}
       ]
     },
-
     {
       "name": "Xcode",
       "path": "{project}",
       "description": {"en": "Compiled code", "he": "קוד מהודר"},
       "items": [
         {"name": {"en": "Compiled code and indexes", "he": "קוד מהודר ואינדקסים"}, "path": "DerivedData",
-         "kind": "apple", "if_deleted": "rebuilt"},
-        {"name": {"en": "Compiled code for a device", "he": "קוד מהודר למכשיר"}, "path": "build-device",
-         "kind": "apple", "if_deleted": "rebuilt"},
-        {"name": {"en": "Compiled code for the simulator", "he": "קוד מהודר לסימולטור"}, "path": "build-sim",
          "kind": "apple", "if_deleted": "rebuilt"}
       ]
     },
-
     {
       "name": "CocoaPods",
       "path": "{project}",
@@ -93,7 +71,6 @@
          "kind": "apple", "if_deleted": "downloaded"}
       ]
     },
-
     {
       "name": "Gradle",
       "path": "{project}",
@@ -103,19 +80,19 @@
          "kind": "android", "if_deleted": "rebuilt"}
       ]
     },
-
     {
       "name": "Python",
       "path": "{project}",
       "description": {"en": "Virtual environments", "he": "סביבות וירטואליות"},
       "items": [
         {"name": {"en": "Virtual environment with its packages", "he": "סביבה וירטואלית והחבילות שלה"}, "path": ".venv",
-         "kind": "python", "if_deleted": "reinstall"},
+         "kind": "python", "if_deleted": "downloaded"},
         {"name": {"en": "Virtual environment with its packages", "he": "סביבה וירטואלית והחבילות שלה"}, "path": "venv",
-         "kind": "python", "if_deleted": "reinstall"}
+         "kind": "python", "if_deleted": "downloaded"},
+        {"name": {"en": "Compiled Python", "he": "Python מהודר"}, "path": "__pycache__",
+         "kind": "python", "if_deleted": "rebuilt"}
       ]
     },
-
     {
       "name": {"en": "Build output", "he": "תוצרי בנייה"},
       "path": "{project}",
@@ -126,34 +103,18 @@
         {"name": {"en": "Build output", "he": "תוצרי בנייה"}, "path": "dist",
          "kind": "general", "if_deleted": "unknown"},
         {"name": {"en": "Build output", "he": "תוצרי בנייה"}, "path": "out",
-         "kind": "general", "if_deleted": "unknown"},
-        {"name": {"en": "Build output for the web", "he": "תוצרי בנייה לאתר"}, "path": "dist-web",
          "kind": "general", "if_deleted": "unknown"}
       ]
     },
-
     {
       "name": {"en": "Release versions", "he": "גרסאות להפצה"},
       "path": "{project}",
       "description": {"en": "Versions prepared for release", "he": "גרסאות שהוכנו להפצה"},
       "items": [
         {"name": {"en": "Versions prepared for release", "he": "גרסאות שהוכנו להפצה"}, "path": "release",
-         "kind": "general", "if_deleted": "unknown"},
-        {"name": {"en": "Versions prepared for release", "he": "גרסאות שהוכנו להפצה"}, "path": "releases",
          "kind": "general", "if_deleted": "unknown"}
       ]
     },
-
-    {
-      "name": {"en": "App packaging", "he": "אריזת אפליקציות"},
-      "path": "{project}",
-      "description": {"en": "Files gathered to package an app", "he": "קבצים שנאספו לאריזת אפליקציה"},
-      "items": [
-        {"name": {"en": "Files gathered to package an app", "he": "קבצים שנאספו לאריזת אפליקציה"}, "path": ".bundle",
-         "kind": "general", "if_deleted": "unknown"}
-      ]
-    },
-
     {
       "name": "Tauri",
       "path": "{project}/gen/apple",
@@ -163,7 +124,6 @@
          "kind": "apple", "if_deleted": "rebuilt"}
       ]
     },
-
     {
       "name": {"en": "Dart and Flutter", "he": "Dart ו-Flutter"},
       "path": "{project}",
@@ -173,7 +133,6 @@
          "kind": "dart", "if_deleted": "rebuilt"}
       ]
     },
-
     {
       "name": "Cloudflare Wrangler",
       "path": "{project}",
@@ -181,6 +140,24 @@
       "items": [
         {"name": {"en": "Build cache and local databases", "he": "מטמון בנייה ומסדי נתונים מקומיים"}, "path": ".wrangler",
          "kind": "js", "if_deleted": "partly"}
+      ]
+    },
+    {
+      "name": {"en": "Test tools", "he": "כלי בדיקה"},
+      "path": "{project}",
+      "description": {"en": "Coverage reports", "he": "דוחות כיסוי"},
+      "items": [
+        {"name": {"en": "Coverage reports", "he": "דוחות כיסוי"}, "path": "coverage",
+         "kind": "general", "if_deleted": "rebuilt"}
+      ]
+    },
+    {
+      "name": "pytest",
+      "path": "{project}",
+      "description": {"en": "Cache", "he": "מטמון"},
+      "items": [
+        {"name": {"en": "Cache", "he": "מטמון"}, "path": ".pytest_cache",
+         "kind": "python", "if_deleted": "rebuilt"}
       ]
     }
   ],

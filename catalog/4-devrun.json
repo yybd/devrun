@@ -1,233 +1,39 @@
 {
-  "about": "What devrun looks at before and after a run. Only removable and the build folders can be deleted by devrun clean.",
+  "about": "What devrun looks at before and after a run. It declares nothing: each path here is an item of the catalog, declared there. devrun clean removes only what the run itself created: in the items under removable, and build folders of 1-projects.json that git ignores.",
 
-  "more_build_folders_note": "Added to the areas of 1-projects.json. Removed only when the run created them and git ignores them.",
-  "more_build_folders": [
-    {
-      "name": "Python",
-      "path": "{project}",
-      "description": {"en": "Compiled Python", "he": "Python מהודר"},
-      "items": [
-        {"name": {"en": "Compiled Python", "he": "Python מהודר"}, "path": "__pycache__",
-         "kind": "python", "if_deleted": "rebuilt"}
-      ]
-    },
+  "never_remove_note": "Items inside projects that are measured and never removed: they may hold versions you already published.",
 
-    {
-      "name": {"en": "Test tools", "he": "כלי בדיקה"},
-      "path": "{project}",
-      "description": {"en": "Coverage reports", "he": "דוחות כיסוי"},
-      "items": [
-        {"name": {"en": "Coverage reports", "he": "דוחות כיסוי"}, "path": "coverage",
-         "kind": "general", "if_deleted": "rebuilt"}
-      ]
-    },
-
-    {
-      "name": "pytest",
-      "path": "{project}",
-      "description": {"en": "Cache", "he": "מטמון"},
-      "items": [
-        {"name": {"en": "Cache", "he": "מטמון"}, "path": ".pytest_cache",
-         "kind": "python", "if_deleted": "rebuilt"}
-      ]
-    }
-  ],
-
-  "never_remove_note": "Items of 1-projects.json that are measured and never removed: they may hold versions you already published.",
-  "never_remove": ["release", "releases"],
+  "never_remove": ["{project}/release", "{project}/releases"],
 
   "removable_note": "Each new item a run creates directly inside these can be removed.",
+
   "removable": [
-    {
-      "name": "DerivedData",
-      "path": "~/Library/Developer/Xcode",
-      "description": {"en": "A new folder for each project built", "he": "תיקייה חדשה לכל פרויקט שנבנה"},
-      "items": [
-        {"name": {"en": "A new folder for each project built", "he": "תיקייה חדשה לכל פרויקט שנבנה"}, "path": "DerivedData",
-         "kind": "apple", "if_deleted": "rebuilt", "keep": ["*.noindex"]}
-      ]
-    },
-
-    {
-      "name": {"en": "Simulators", "he": "סימולטורים"},
-      "path": "~/Library/Developer/CoreSimulator",
-      "description": {"en": "New simulated devices", "he": "מכשירים מדומים חדשים"},
-      "items": [
-        {"name": {"en": "New simulated devices", "he": "מכשירים מדומים חדשים"}, "path": "Devices",
-         "kind": "apple", "if_deleted": "lost", "remove_with": "simctl"}
-      ]
-    },
-
-    {
-      "name": "Playwright",
-      "path": "~/Library/Caches",
-      "description": {"en": "Test browsers", "he": "דפדפני בדיקה"},
-      "items": [
-        {"name": {"en": "Test browsers", "he": "דפדפני בדיקה"}, "path": "ms-playwright",
-         "kind": "js", "if_deleted": "downloaded"}
-      ]
-    }
+    {"path": "~/Library/Developer/Xcode/DerivedData", "keep": ["*.noindex"]},
+    {"path": "~/Library/Developer/CoreSimulator/Devices", "remove_with": "simctl"},
+    {"path": "~/Library/Caches/ms-playwright"}
   ],
 
   "shared_note": "Used by all projects. What a run wrote there is reported and never removed.",
+
   "shared": [
-    {
-      "name": {"en": "Android emulators", "he": "אמולטורים של Android"},
-      "path": "~/.android",
-      "description": {"en": "Emulator disks and cache", "he": "דיסקים של אמולטורים ומטמון"},
-      "items": [
-        {"name": {"en": "Emulators", "he": "אמולטורים"}, "path": "avd",
-         "description": {"en": "Each emulator’s disk", "he": "הדיסק של כל אמולטור"},
-         "kind": "android", "if_deleted": "lost"},
-        {"name": {"en": "Cache", "he": "מטמון"}, "path": "cache",
-         "kind": "android", "if_deleted": "rebuilt"}
-      ]
-    },
-
-    {
-      "name": "Gradle",
-      "path": "~/.gradle",
-      "description": {"en": "Downloaded packages and build cache", "he": "חבילות שהורדו ומטמון בנייה"},
-      "items": [
-        {"name": {"en": "Caches", "he": "מטמונים"}, "path": "caches",
-         "description": {"en": "Downloaded packages and build cache", "he": "חבילות שהורדו ומטמון בנייה"},
-         "kind": "android", "if_deleted": "downloaded"},
-        {"name": {"en": "Gradle versions", "he": "גרסאות Gradle"}, "path": "wrapper",
-         "description": {"en": "Downloaded versions", "he": "גרסאות שהורדו"},
-         "kind": "android", "if_deleted": "downloaded"}
-      ]
-    },
-
-    {
-      "name": "npm",
-      "path": "~/.npm",
-      "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
-      "items": [
-        {"name": {"en": "Packages", "he": "חבילות"}, "path": "_cacache",
-         "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
-         "kind": "js", "if_deleted": "downloaded"},
-        {"name": "npx", "path": "_npx",
-         "description": {"en": "Programs run with npx", "he": "תוכנות שהורצו עם npx"},
-         "kind": "js", "if_deleted": "downloaded"},
-        {"name": {"en": "Logs", "he": "יומנים"}, "path": "_logs",
-         "kind": "js", "if_deleted": "lost"}
-      ]
-    },
-
-    {
-      "name": "pnpm",
-      "path": "~/Library/pnpm",
-      "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
-      "items": [
-        {"name": {"en": "Packages", "he": "חבילות"}, "path": "store",
-         "description": {"en": "Packages shared by all projects", "he": "חבילות שמשותפות לכל הפרויקטים"},
-         "kind": "js", "if_deleted": "downloaded"}
-      ]
-    },
-
-    {
-      "name": "Cargo",
-      "path": "~/.cargo",
-      "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
-      "items": [
-        {"name": {"en": "Packages", "he": "חבילות"}, "path": "registry",
-         "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
-         "kind": "rust", "if_deleted": "downloaded"},
-        {"name": {"en": "Packages from git", "he": "חבילות מ-git"}, "path": "git",
-         "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
-         "kind": "rust", "if_deleted": "downloaded"}
-      ]
-    },
-
-    {
-      "name": "Swift Package Manager",
-      "path": "~/Library/Caches",
-      "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
-      "items": [
-        {"name": {"en": "Downloaded packages", "he": "חבילות שהורדו"}, "path": "org.swift.swiftpm",
-         "kind": "apple", "if_deleted": "downloaded"}
-      ]
-    },
-
-    {
-      "name": "CocoaPods",
-      "path": "~/Library/Caches",
-      "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
-      "items": [
-        {"name": {"en": "Downloaded packages", "he": "חבילות שהורדו"}, "path": "CocoaPods",
-         "kind": "apple", "if_deleted": "downloaded"}
-      ]
-    },
-
-    {
-      "name": "Homebrew",
-      "path": "~/Library/Caches",
-      "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
-      "items": [
-        {"name": {"en": "Downloaded packages", "he": "חבילות שהורדו"}, "path": "Homebrew",
-         "kind": "homebrew", "if_deleted": "downloaded"}
-      ]
-    },
-
-    {
-      "name": "pip",
-      "path": "~/Library/Caches",
-      "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
-      "items": [
-        {"name": {"en": "Downloaded packages", "he": "חבילות שהורדו"}, "path": "pip",
-         "kind": "python", "if_deleted": "downloaded"}
-      ]
-    },
-
-    {
-      "name": "pnpm",
-      "path": "~/Library/Caches",
-      "description": {"en": "Cache", "he": "מטמון"},
-      "items": [
-        {"name": {"en": "Cache", "he": "מטמון"}, "path": "pnpm",
-         "kind": "js", "if_deleted": "downloaded"}
-      ]
-    },
-
-    {
-      "name": "Yarn",
-      "path": "~/Library/Caches",
-      "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
-      "items": [
-        {"name": {"en": "Downloaded packages", "he": "חבילות שהורדו"}, "path": "Yarn",
-         "kind": "js", "if_deleted": "downloaded"}
-      ]
-    },
-
-    {
-      "name": "Go",
-      "path": "~/Library/Caches",
-      "description": {"en": "Compiled code", "he": "קוד מהודר"},
-      "items": [
-        {"name": {"en": "Compiled code", "he": "קוד מהודר"}, "path": "go-build",
-         "kind": "go", "if_deleted": "rebuilt"}
-      ]
-    },
-
-    {
-      "name": "uv",
-      "path": "~/.cache",
-      "description": {"en": "Downloaded packages and tools", "he": "חבילות וכלים שהורדו"},
-      "items": [
-        {"name": {"en": "Downloaded packages and tools", "he": "חבילות וכלים שהורדו"}, "path": "uv",
-         "kind": "python", "if_deleted": "downloaded"}
-      ]
-    },
-
-    {
-      "name": "Puppeteer",
-      "path": "~/.cache",
-      "description": {"en": "Test browsers", "he": "דפדפנים לבדיקות"},
-      "items": [
-        {"name": {"en": "Test browsers", "he": "דפדפנים לבדיקות"}, "path": "puppeteer",
-         "kind": "js", "if_deleted": "downloaded"}
-      ]
-    }
+    {"path": "~/.android/avd"},
+    {"path": "~/.android/cache"},
+    {"path": "~/.gradle/caches"},
+    {"path": "~/.gradle/wrapper"},
+    {"path": "~/.npm/_cacache"},
+    {"path": "~/.npm/_npx"},
+    {"path": "~/.npm/_logs"},
+    {"path": "~/Library/pnpm/store"},
+    {"path": "~/.cargo/registry"},
+    {"path": "~/.cargo/git"},
+    {"path": "~/Library/Caches/org.swift.swiftpm"},
+    {"path": "~/Library/Caches/CocoaPods"},
+    {"path": "~/Library/Caches/Homebrew"},
+    {"path": "~/Library/Caches/pip"},
+    {"path": "~/Library/Caches/pnpm"},
+    {"path": "~/Library/Caches/Yarn"},
+    {"path": "~/Library/Caches/go-build"},
+    {"path": "~/.cache/uv"},
+    {"path": "~/.cache/puppeteer"}
   ]
 }

@@ -35,15 +35,22 @@ class T(unittest.TestCase):
         shutil.copytree(TOOL.parent, self.tool.parent, ignore=shutil.ignore_patterns(".git", "__pycache__"))
         own = self.tool.parent / "catalog"
         l = json.loads((TOOL.parent / "catalog/4-devrun.json").read_text())
-        l["removable"] = [{"name": "Mine", "path": "~", "description": "x", "items": [
-            {"name": "x", "path": ".mine", "kind": "general", "if_deleted": "rebuilt", "keep": ["stay*"]}]}]
+        l["removable"] = [{"path": "~/.mine", "keep": ["stay*"]}]
         (self.home / ".mine").mkdir()
         (own / "4-devrun.json").write_text(json.dumps(l))
+        accept = lambda: subprocess.run([sys.executable, self.tool.parent / "diskwatch.py", "accept"], check=True, capture_output=True, env={**os.environ, "DEVRUN_HOME": str(self.home)})
+        r = self.dr("run", "--", "touch", "ran")  # it only points to the catalog, so the item must be there
+        self.assertIn("~/.mine is not in the catalog", r.stderr)
+        mine = self.home / ".config/devrun/my-catalog.json"
+        mine.parent.mkdir(parents=True)
+        mine.write_text(json.dumps({"areas": [{"name": "Mine", "path": "~", "description": "x", "items": [
+            {"name": "x", "path": ".mine", "kind": "general", "if_deleted": "rebuilt"}]}], "off": []}))
+        self.assertIn("not accepted yet", self.dr("run", "--", "touch", "ran").stderr)
+        accept()
         _, run = self.run_(f"mkdir '{self.home}/.mine/new' '{self.home}/.mine/stay1' '{self.dd}/New-xyz'")
         self.assertEqual([Path(x["path"]).name for x in run["items"]], ["new"])
         for path, name in (("~", "Documents"), ("~", "Library"), ("/tmp", "x")):
-            l["removable"][0]["path"] = path
-            l["removable"][0]["items"][0]["path"] = name
+            l["removable"][0]["path"] = f"{path}/{name}"
             (own / "4-devrun.json").write_text(json.dumps(l))
             r = self.dr("run", "--", "touch", "ran")
             self.assertIn("4-devrun.json: removable must be", r.stderr, path)
@@ -65,6 +72,17 @@ class T(unittest.TestCase):
         for p in (self.repo / ".env", self.repo / "new.c", self.repo / "main.c", self.repo / "node_modules/old",
                   self.repo / "node_modules/added", self.dd / "Old-abc/f", self.home / ".npm/_cacache/c"):
             self.assertTrue(p.exists(), p)
+
+    def test_your_build_folders_count_and_releases_stay(self):
+        mine = self.home / ".config/devrun/my-catalog.json"
+        mine.parent.mkdir(parents=True)
+        mine.write_text(json.dumps({"areas": [{"name": "x", "path": "{project}", "description": "x", "items": [
+            {"name": n, "path": n, "kind": "general", "if_deleted": "rebuilt"} for n in ("renders", "releases")]}], "off": []}))
+        subprocess.run([sys.executable, TOOL.parent / "diskwatch.py", "accept"], check=True, capture_output=True, env={**os.environ, "DEVRUN_HOME": str(self.home)})
+        self.sh("printf 'renders/\\nrelease/\\nreleases/\\nunknown/\\n' >> .gitignore")
+        _, run = self.run_("for d in renders release releases unknown; do mkdir $d; echo x > $d/f; done")
+        self.assertEqual([Path(x["path"]).name for x in run["items"]], ["renders"])
+        self.assertEqual({Path(x["path"]).name for x in run["other"]}, {"release", "releases", "unknown"})
 
     def test_keeps_what_was_replaced(self):
         _, run = self.run_("mkdir build && echo 1 > build/o")

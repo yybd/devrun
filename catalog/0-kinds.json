@@ -1,6 +1,8 @@
 {
   "about": "The kinds an item can have: the tools that use it.",
 
+  "default": "general",
+
   "values": [
     {"id": "claude", "name": "Claude"},
     {"id": "ai", "name": {"en": "Other AI tools", "he": "כלי AI אחרים"}},

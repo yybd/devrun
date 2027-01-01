@@ -1,6 +1,8 @@
 {
   "about": "What if_deleted can say in the other files. The tools delete nothing because of it; it is there for the reader.",
 
+  "default": "unknown",
+
   "values": [
     {
       "id": "rebuilt",
@@ -11,11 +13,6 @@
       "id": "downloaded",
       "name": {"en": "Downloaded again", "he": "יורד שוב"},
       "description": {"en": "Comes back from the internet, by itself or with the tool’s install command.", "he": "חוזר מהאינטרנט, לבד או בפקודת ההתקנה של הכלי."}
-    },
-    {
-      "id": "reinstall",
-      "name": {"en": "Needs installing", "he": "צריך להתקין שוב"},
-      "description": {"en": "Programs stop working until you install them again.", "he": "תוכנות יפסיקו לעבוד עד שתתקין אותן שוב."}
     },
     {
       "id": "partly",

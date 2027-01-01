@@ -59,6 +59,8 @@ terminal has to stay open.
    on your computer only, is added to the public one, and can turn off items of it.
 6. **diskwatch only measures.** Only `devrun clean --yes` deletes, and only what a recorded run created.
 
+This is the short form. The full list, which binds every change: **[docs/principles.md](docs/principles.md)**.
+
 ## The catalog
 
 | Word | What it is | For example |
@@ -83,7 +85,7 @@ diskwatch add ~/.my-tool/cache       # add one to your catalog
 diskwatch off "Claude Code"          # do not measure an area, or one path
 ```
 
-Everything about the catalog, its rules, its format and how it is built: **[docs/catalog.md](docs/catalog.md)**.
+The format of the catalog and how it is built: **[docs/catalog.md](docs/catalog.md)**.
 
 Not measured: `~/Library/Containers`, where sandboxed apps (Docker Desktop too) keep their data, folders you
 left out, and folders macOS protects. The page says how many could not be read.
@@ -96,17 +98,14 @@ every item what happens if it is deleted.
 An overview, and a tab for each environment with its size. At the top of a tab, "What is measured here"
 shows its part of the catalog.
 
-- A row is an area, or a project. Click it to see its items: name, path, description, kind, and what
+- There are two levels: a row is an area, or a project, and a click shows its items: name, path, description, kind, and what
   happens if each is deleted.
-- An item that holds several large things, such as the simulators, opens to their names and sizes. They are
-  information, not items; "Everything else" there is what is smaller.
 - What is smaller than 100 MB is gathered in one row at the end. Under 10 MB, the size is not shown.
 - "What grew" appears after the second daily measurement. "—" means there is nothing to compare with, for
   example because the catalog changed.
 - A project is the outermost folder above a build folder that has `.git`. Claude Code worktrees count under
   their project and are also shown separately. A folder of your own source with the name of a build folder is counted too.
-- It reads sizes, not your files. The only files it opens are small ones of Xcode, for the names of
-  projects, simulators and simulator systems.
+- It reads sizes, and does not open your files.
 - Files shared between folders (hard links, APFS clones) can be counted twice, so sums are estimates.
 
 **Settings**, on the page:
@@ -139,7 +138,7 @@ devrun clean 20260102-101500 --yes   # remove it
 | **Kept unless you add `--used`** | A folder something used after the run |
 | **Only reported** | What was written to caches all projects share: npm, pnpm, Gradle, Cargo and others |
 
-What it may remove outside the project, and the caches it reports, are declared in
+What it may remove outside the project, and the caches it reports, are listed in
 [`4-devrun.json`](catalog/4-devrun.json).
 
 It does not see Docker images or emulator disks. What another program wrote to a shared cache during

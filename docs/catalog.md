@@ -13,23 +13,8 @@ written in it, and the page shows it as it is.
 - An **item** is a file or a folder of that area, at a path of its own. Only an item has a size, and only an
   item can be deleted. An area has one item or more.
 
-## The rules
-
-1. **An item is one thing.** It is measured whole, and deleting it deletes everything in it.
-2. **An item is at one exact path.** There are no patterns, and no "everything else" in a shared folder.
-3. **An item is never inside another item.** Parts of a folder that stand alone are separate items of the area.
-4. **A path has one way to be written**: the path of the area, and the name of the item added to it.
-5. **An area is one tool or subject**, and its name appears once in a file.
-6. **The same item is described the same way everywhere**: `4-devrun.json` repeats the kind and `if_deleted` of the catalog.
-
-A file that breaks the format is not read, and the page says which. The tests check the rest.
-
-## What is declared
-
-Declare everything that belongs to development **and may be deleted**, also when it is part of a tool:
-caches, builds, sessions, downloaded versions, models, virtual machines.
-
-Do not declare what is not a candidate for deletion: the program itself, settings, sign-ins, source code, git history.
+The binding rules, and what may be declared at all: **[the principles](principles.md)**. A file that breaks the format is not
+read, and the page says which.
 
 ## The format
 
@@ -81,8 +66,6 @@ Of an **item**:
 | `kind` | which tools use it: an `id` from `0-kinds.json` |
 | `if_deleted` | what happens if you delete it: an `id` from `0-if-deleted.json`. Information only; no tool acts on it |
 | `description` | optional, when the name does not say enough |
-| `item_names` | optional, shows readable names for what it holds: `xcode-projects`, `simulators`, `simulator-systems` or `claude-projects` |
-| `keep`, `remove_with` | optional, only in `4-devrun.json`: names that are never removed, and the command that removes it |
 
 The values of `if_deleted`:
 
@@ -90,7 +73,6 @@ The values of `if_deleted`:
 |---|---|
 | `rebuilt` | the tool makes it again by itself |
 | `downloaded` | comes back from the internet |
-| `reinstall` | programs stop working until you install them again |
 | `partly` | some of it comes back and some does not |
 | `lost` | exists only here |
 | `unknown` | depends on the project or the app; look inside first |
@@ -118,8 +100,9 @@ And in general:
 | [`5-find.json`](../catalog/5-find.json) | where `diskwatch find` looks, and what it never offers |
 | `~/.config/devrun/my-catalog.json` | yours; see [the example](../my-catalog.example.json) |
 
-**Take care with `4-devrun.json`**: `devrun clean` deletes what a run created in the areas under `removable`, and
-the build folders it created that git ignores. An area under `removable` must be inside `~/Library` or a hidden folder.
+**Take care with `4-devrun.json`**: `devrun clean` deletes what a run created in the items under `removable`, and
+the build folders it created that git ignores. It declares nothing: each entry is the `path` of an item in
+the catalog, and under `removable` also `keep` (names in it that are never removed) or `remove_with` (the command that removes them). An item under `removable` must be inside `~/Library` or a hidden folder.
 
 ## Public and yours
 
@@ -128,10 +111,11 @@ the build folders it created that git ignores. An area under `removable` must be
 | Where | `catalog/`, in the project | `my-catalog.json`, on your computer only |
 | What belongs there | a tool others have too, that writes to the same path on every Mac | your apps, outputs of one project, a folder that exists only here |
 | Names in it | of tools only, never of a person or a project | anything |
-| How it changes | `git pull`, or a pull request | Settings, the commands below, or editing the file |
+| How it changes | `git pull`, or a pull request made with `diskwatch add --public` | Settings on the page, or the commands below |
 
-Yours is **added to** the public one, so updates of the public one keep arriving. When both declare the same path, or an item of yours holds
-public ones, yours counts. An item of yours inside a public item is already measured, and is not counted again.
+Yours is **added to** the public one, so updates of the public one keep arriving. A file is declared in one
+place only: when the public one already declares it, or declares something inside it or above it, nothing is measured until you take yours out with
+`diskwatch drop`. This can also happen after an update that adds your tool to the public one.
 An area that is not on your computer is not shown, so the public catalog can hold tools you do not have.
 
 `my-catalog.json` has two lists: `areas`, in the format above, and `off`, the paths that are not measured.
@@ -148,13 +132,23 @@ An area that is not on your computer is not shown, so the public catalog can hol
 
 ```bash
 diskwatch find                    # offers, and asks what to add; --least 100 shows folders from 100 MB
-diskwatch add ~/.my-tool/cache --name "My tool" --kind general --if-deleted rebuilt
+diskwatch add ~/.my-tool/cache --area "My tool" --name Cache --kind general --if-deleted rebuilt
 diskwatch add "{project}/renders" # a folder with this name, inside any project
+diskwatch add ~/.my-tool/logs --area "My tool" --name Logs --kind general --if-deleted lost   # one more item in that area
 diskwatch drop ~/.my-tool/cache   # take it out of your catalog
 diskwatch off ~/.npm/_logs        # do not measure one item
 diskwatch off "Claude Code"       # do not measure a whole area
 diskwatch on "Claude Code"        # measure it again
 diskwatch share ~/.my-tool/cache  # print it as it should be written in the public catalog
 ```
+
+**Editing by hand is not recommended.** Every command, and the page, save through one function that checks all the rules in all the
+files together. A file that was edited in another way is refused, and nothing is measured, until you run:
+
+```bash
+diskwatch accept                  # check the edited files, and say exactly what is wrong in them
+```
+
+What was accepted is kept in `0-accepted.json`, and for yours in `my-catalog.accepted.json`. The tool writes both.
 
 Changes are counted from the next measurement. None of these commands deletes anything from the disk.

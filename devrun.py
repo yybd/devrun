@@ -21,14 +21,13 @@ STORE = HOME / "DevRuns"
 
 
 def lists():
-    """(folders where a new item can be removed, shared caches, names of build folders), from the files in catalog/."""
+    """(folders where a new item can be removed, shared caches, names of build folders), from the catalog: the public one and yours."""
     try:
-        own, projects = diskwatch.read_list("devrun"), diskwatch.read_list("projects")
+        own, l = diskwatch.read_list("devrun"), diskwatch.lists()
     except ValueError as e:
         sys.exit(f"devrun: {e}")
-    return (diskwatch.flat(own["removable"]), [diskwatch.full(x["path"]) for x in diskwatch.flat(own["shared"])],
-            {n for n in diskwatch.build_names({"projects": projects}) if "/" not in n and n not in own["never_remove"]}
-            | {x["path"][len(diskwatch.IN):] for x in diskwatch.flat(own["more_build_folders"])})
+    return (own["removable"], [diskwatch.full(x["path"]) for x in own["shared"]],
+            {x["folder"] for x in diskwatch.in_projects(l) if "/" not in x["folder"] and x["path"] not in own["never_remove"]})
 
 
 def human(n):
@@ -179,10 +178,10 @@ def cmd_run(a):
             continue
         ok = p.name in build and p.is_dir() and not p.is_symlink()
         (items if ok else other).append(item(p, "build"))
-    places = list(shared)
+    reported = list(shared)
     for x in removable:  # folders that were already there, and the ones to keep
         r = x["path"]
-        places += [diskwatch.full(r) / n for n in sorted(after[r]) if n in before[r] or kept(x, n)]
+        reported += [diskwatch.full(r) / n for n in sorted(after[r]) if n in before[r] or kept(x, n)]
     rid = time.strftime("%Y%m%d-%H%M%S", time.localtime(start))
     while (STORE / "runs" / f"{rid}.json").exists():
         rid += "x"
@@ -193,7 +192,7 @@ def cmd_run(a):
     print(f"\ndevrun {rid}: exit {code}, removable {human(left(run))}. Details: devrun show {rid}",
           file=sys.stderr)
     if os.environ.get("DEVRUN_WAIT"):
-        scan_shared(rid, places, start, end)
+        scan_shared(rid, reported, start, end)
     elif os.fork() == 0:  # the big shared caches are measured after the command has returned
         try:
             os.setsid()
@@ -201,17 +200,17 @@ def cmd_run(a):
             null = os.open(os.devnull, os.O_RDWR)
             for fd in (0, 1, 2):
                 os.dup2(null, fd)
-            scan_shared(rid, places, start, end)
+            scan_shared(rid, reported, start, end)
         finally:
             os._exit(0)
     return code
 
 
-def scan_shared(rid, places, start, end):
+def scan_shared(rid, reported, start, end):
     with ThreadPoolExecutor(12) as pool:
-        found = list(pool.map(lambda p: written_since(p, start, end + 1), places))
+        found = list(pool.map(lambda p: written_since(p, start, end + 1), reported))
     run = load(rid)
-    run["shared"] = [{"path": str(p), "bytes": n, "files": c} for p, (n, c) in zip(places, found) if c]
+    run["shared"] = [{"path": str(p), "bytes": n, "files": c} for p, (n, c) in zip(reported, found) if c]
     save(run)
 
 

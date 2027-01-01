@@ -1,15 +1,9 @@
 {
   "name": {"en": "Tools", "he": "סביבת הכלים"},
+
   "about": {"en": "What each tool keeps in a folder of its own, and can be deleted. The programs themselves are not measured.", "he": "מה שכל כלי שומר בתיקייה משלו, ואפשר למחוק. התוכנות עצמן לא נמדדות."},
 
-  "how_to_read": [
-    "Everything that belongs to development and may be deleted is declared: caches, sessions, and versions, models and machines that were downloaded. Programs, settings and sign-ins are not.",
-    "An area is a tool or a subject, for example pip. It is a name, not a folder.",
-    "An item is a file or a folder of that area, at a path of its own. Every area has one item or more, in \"items\", and each item has a kind.",
-    "The \"path\" of an area is where its items are. It is not measured; the path of an item is added to it.",
-    "An item is one thing: it is measured whole, and deleting it deletes everything in it.",
-    "An item is never inside another item. Parts that stand alone are separate items, by exact name."
-  ],
+  "how_to_read": "The binding rules are in docs/principles.md, and the format in docs/catalog.md.",
 
   "areas": [
     {
@@ -19,7 +13,7 @@
       "items": [
         {"name": {"en": "Conversations", "he": "שיחות"}, "path": "projects",
          "description": {"en": "Conversation history of every project", "he": "היסטוריית השיחות של כל פרויקט"},
-         "kind": "claude", "if_deleted": "lost", "item_names": "claude-projects"},
+         "kind": "claude", "if_deleted": "lost"},
         {"name": {"en": "File history", "he": "היסטוריית קבצים"}, "path": "file-history",
          "description": {"en": "Copies of files before they were edited", "he": "עותקים של קבצים לפני עריכה"},
          "kind": "claude", "if_deleted": "lost"},
@@ -27,7 +21,6 @@
          "kind": "claude", "if_deleted": "lost"}
       ]
     },
-
     {
       "name": {"en": "Claude desktop app", "he": "אפליקציית Claude"},
       "path": "~/Library/Application Support/Claude",
@@ -54,7 +47,6 @@
          "kind": "claude", "if_deleted": "lost"}
       ]
     },
-
     {
       "name": {"en": "OpenCode app", "he": "אפליקציית OpenCode"},
       "path": "~/Library/Application Support/ai.opencode.desktop",
@@ -68,7 +60,6 @@
          "kind": "ai", "if_deleted": "lost"}
       ]
     },
-
     {
       "name": {"en": "Codex app", "he": "אפליקציית Codex"},
       "path": "~/Library/Application Support/Codex",
@@ -82,7 +73,6 @@
          "kind": "ai", "if_deleted": "lost"}
       ]
     },
-
     {
       "name": "Codex",
       "path": "~/.codex",
@@ -96,7 +86,6 @@
          "kind": "ai", "if_deleted": "rebuilt"}
       ]
     },
-
     {
       "name": "Gemini CLI",
       "path": "~/.gemini",
@@ -107,7 +96,6 @@
          "kind": "ai", "if_deleted": "lost"}
       ]
     },
-
     {
       "name": {"en": "Antigravity conversations", "he": "שיחות של Antigravity"},
       "path": "~/.gemini/antigravity",
@@ -121,7 +109,6 @@
          "kind": "ai", "if_deleted": "lost"}
       ]
     },
-
     {
       "name": {"en": "Antigravity IDE conversations", "he": "שיחות של Antigravity IDE"},
       "path": "~/.gemini/antigravity-ide",
@@ -135,7 +122,6 @@
          "kind": "ai", "if_deleted": "lost"}
       ]
     },
-
     {
       "name": {"en": "Antigravity CLI conversations", "he": "שיחות של Antigravity CLI"},
       "path": "~/.gemini/antigravity-cli",
@@ -149,7 +135,6 @@
          "kind": "ai", "if_deleted": "lost"}
       ]
     },
-
     {
       "name": {"en": "Antigravity backup", "he": "הגיבוי של Antigravity"},
       "path": "~/.gemini/antigravity-backup",
@@ -163,7 +148,6 @@
          "kind": "ai", "if_deleted": "lost"}
       ]
     },
-
     {
       "name": "LM Studio",
       "path": "~/.lmstudio",
@@ -176,7 +160,6 @@
          "kind": "ai", "if_deleted": "downloaded"}
       ]
     },
-
     {
       "name": "Ollama",
       "path": "~/.ollama",
@@ -186,7 +169,6 @@
          "kind": "ai", "if_deleted": "downloaded"}
       ]
     },
-
     {
       "name": "Visual Studio Code",
       "path": "~/Library/Application Support/Code",
@@ -208,7 +190,6 @@
          "kind": "editors", "if_deleted": "lost"}
       ]
     },
-
     {
       "name": "Cursor",
       "path": "~/Library/Application Support/Cursor",
@@ -230,7 +211,6 @@
          "kind": "editors", "if_deleted": "lost"}
       ]
     },
-
     {
       "name": "Antigravity",
       "path": "~/Library/Application Support/Antigravity",
@@ -252,7 +232,6 @@
          "kind": "editors", "if_deleted": "lost"}
       ]
     },
-
     {
       "name": "Antigravity IDE",
       "path": "~/Library/Application Support/Antigravity IDE",
@@ -274,7 +253,6 @@
          "kind": "editors", "if_deleted": "lost"}
       ]
     },
-
     {
       "name": "Xcode",
       "path": "~/Library/Developer/Xcode",
@@ -282,7 +260,7 @@
       "items": [
         {"name": "DerivedData", "path": "DerivedData",
          "description": {"en": "Compiled code and indexes, by project", "he": "קוד מהודר ואינדקסים, לפי פרויקט"},
-         "kind": "apple", "if_deleted": "rebuilt", "item_names": "xcode-projects"},
+         "kind": "apple", "if_deleted": "rebuilt"},
         {"name": {"en": "Archives", "he": "ארכיונים"}, "path": "Archives",
          "description": {"en": "Versions packed for release", "he": "גרסאות שנארזו להפצה"},
          "kind": "apple", "if_deleted": "lost"},
@@ -304,7 +282,6 @@
          "kind": "apple", "if_deleted": "rebuilt"}
       ]
     },
-
     {
       "name": {"en": "Simulators", "he": "סימולטורים"},
       "path": "~/Library/Developer/CoreSimulator",
@@ -312,12 +289,11 @@
       "items": [
         {"name": {"en": "Devices", "he": "מכשירים"}, "path": "Devices",
          "description": {"en": "Each simulated device with its apps", "he": "כל מכשיר מדומה והאפליקציות שבו"},
-         "kind": "apple", "if_deleted": "lost", "item_names": "simulators"},
+         "kind": "apple", "if_deleted": "lost"},
         {"name": {"en": "Caches", "he": "מטמונים"}, "path": "Caches",
          "kind": "apple", "if_deleted": "rebuilt"}
       ]
     },
-
     {
       "name": {"en": "Xcode tests and downloads", "he": "בדיקות והורדות של Xcode"},
       "path": "~/Library/Developer",
@@ -331,7 +307,6 @@
          "kind": "apple", "if_deleted": "downloaded"}
       ]
     },
-
     {
       "name": {"en": "Simulator system caches", "he": "מטמוני המערכת של הסימולטורים"},
       "path": "/Library/Developer/CoreSimulator",
@@ -341,7 +316,6 @@
          "kind": "apple", "if_deleted": "rebuilt"}
       ]
     },
-
     {
       "name": {"en": "Simulator systems", "he": "מערכות לסימולטור"},
       "path": "/System/Library/AssetsV2",
@@ -349,19 +323,18 @@
       "items": [
         {"name": "iOS", "path": "com_apple_MobileAsset_iOSSimulatorRuntime",
          "description": {"en": "Deleted with: xcrun simctl runtime delete", "he": "מוחקים עם: xcrun simctl runtime delete"},
-         "kind": "apple", "if_deleted": "downloaded", "item_names": "simulator-systems"},
+         "kind": "apple", "if_deleted": "downloaded"},
         {"name": "watchOS", "path": "com_apple_MobileAsset_watchOSSimulatorRuntime",
          "description": {"en": "Deleted with: xcrun simctl runtime delete", "he": "מוחקים עם: xcrun simctl runtime delete"},
-         "kind": "apple", "if_deleted": "downloaded", "item_names": "simulator-systems"},
+         "kind": "apple", "if_deleted": "downloaded"},
         {"name": "tvOS", "path": "com_apple_MobileAsset_appleTVOSSimulatorRuntime",
          "description": {"en": "Deleted with: xcrun simctl runtime delete", "he": "מוחקים עם: xcrun simctl runtime delete"},
-         "kind": "apple", "if_deleted": "downloaded", "item_names": "simulator-systems"},
+         "kind": "apple", "if_deleted": "downloaded"},
         {"name": "visionOS", "path": "com_apple_MobileAsset_xrOSSimulatorRuntime",
          "description": {"en": "Deleted with: xcrun simctl runtime delete", "he": "מוחקים עם: xcrun simctl runtime delete"},
-         "kind": "apple", "if_deleted": "downloaded", "item_names": "simulator-systems"}
+         "kind": "apple", "if_deleted": "downloaded"}
       ]
     },
-
     {
       "name": "Android SDK",
       "path": "~/Library/Android/sdk",
@@ -384,7 +357,6 @@
          "kind": "android", "if_deleted": "downloaded"}
       ]
     },
-
     {
       "name": {"en": "Android emulators", "he": "אמולטורים של Android"},
       "path": "~/.android",
@@ -397,7 +369,6 @@
          "kind": "android", "if_deleted": "rebuilt"}
       ]
     },
-
     {
       "name": "Gradle",
       "path": "~/.gradle",
@@ -413,7 +384,6 @@
          "kind": "android", "if_deleted": "lost"}
       ]
     },
-
     {
       "name": "npm",
       "path": "~/.npm",
@@ -429,7 +399,6 @@
          "kind": "js", "if_deleted": "lost"}
       ]
     },
-
     {
       "name": "pnpm",
       "path": "~/Library/pnpm",
@@ -440,7 +409,6 @@
          "kind": "js", "if_deleted": "downloaded"}
       ]
     },
-
     {
       "name": "pkg",
       "path": "~",
@@ -450,7 +418,6 @@
          "kind": "js", "if_deleted": "downloaded"}
       ]
     },
-
     {
       "name": "Yarn",
       "path": "~/.yarn/berry",
@@ -460,7 +427,6 @@
          "kind": "js", "if_deleted": "downloaded"}
       ]
     },
-
     {
       "name": "Bun",
       "path": "~/.bun/install",
@@ -470,7 +436,6 @@
          "kind": "js", "if_deleted": "downloaded"}
       ]
     },
-
     {
       "name": "Expo",
       "path": "~/.expo",
@@ -484,7 +449,6 @@
          "kind": "js", "if_deleted": "downloaded"}
       ]
     },
-
     {
       "name": "Cargo",
       "path": "~/.cargo",
@@ -498,7 +462,6 @@
          "kind": "rust", "if_deleted": "downloaded"}
       ]
     },
-
     {
       "name": "Maven",
       "path": "~/.m2",
@@ -509,7 +472,6 @@
          "kind": "java", "if_deleted": "downloaded"}
       ]
     },
-
     {
       "name": "Go",
       "path": "~/go",
@@ -519,7 +481,6 @@
          "kind": "go", "if_deleted": "downloaded"}
       ]
     },
-
     {
       "name": {"en": "Dart analysis", "he": "הניתוח של Dart"},
       "path": "~",
@@ -529,7 +490,6 @@
          "kind": "dart", "if_deleted": "rebuilt"}
       ]
     },
-
     {
       "name": "pub",
       "path": "~/.pub-cache",
@@ -539,7 +499,6 @@
          "kind": "dart", "if_deleted": "downloaded"}
       ]
     },
-
     {
       "name": "Colima",
       "path": "~/.colima",
@@ -550,7 +509,6 @@
          "kind": "containers", "if_deleted": "lost"}
       ]
     },
-
     {
       "name": "Lima",
       "path": "~",
@@ -560,7 +518,6 @@
          "kind": "containers", "if_deleted": "lost"}
       ]
     },
-
     {
       "name": "NuGet",
       "path": "~/.nuget",
@@ -570,7 +527,6 @@
          "kind": "general", "if_deleted": "downloaded"}
       ]
     },
-
     {
       "name": "PlatformIO",
       "path": "~/.platformio",

@@ -12,22 +12,7 @@
 - **תחום** הוא כלי או נושא, כמו pip או הסימולטורים. זה שם, לא תיקייה. הנתיב שלו רק אומר איפה הפריטים שלו, והוא עצמו לא נמדד.
 - **פריט** הוא קובץ או תיקייה של התחום, בנתיב מסוים. רק לפריט יש גודל, ורק פריט אפשר למחוק. בכל תחום יש פריט אחד או יותר.
 
-## הכללים
-
-1. **פריט הוא דבר אחד.** מודדים אותו כולו, ומחיקה שלו מוחקת את כל מה שבתוכו.
-2. **פריט נמצא בנתיב אחד מדויק.** אין תבניות, ואין "כל השאר" בתיקייה משותפת.
-3. **אין פריט בתוך פריט.** חלקים של תיקייה שעומדים בפני עצמם הם פריטים נפרדים בתחום.
-4. **נתיב נכתב בדרך אחת**: הנתיב של התחום, ואליו מצטרף השם של הפריט.
-5. **תחום הוא כלי אחד או נושא אחד**, והשם שלו מופיע פעם אחת בקובץ.
-6. **אותו פריט מתואר אותו דבר בכל מקום**: <span dir="ltr">`4-devrun.json`</span> חוזר על הסוג ועל <span dir="ltr">`if_deleted`</span> שבקטלוג.
-
-קובץ ששובר את הפורמט לא נקרא, והדף מציין איזה קובץ. את השאר בודקות הבדיקות.
-
-## על מה מצהירים
-
-מצהירים על כל מה ששייך לפיתוח **ומועמד למחיקה**, גם כשהוא חלק מכלי: מטמונים, תוצרי בנייה, שיחות, גרסאות שהורדו, מודלים ומכונות וירטואליות.
-
-לא מצהירים על מה שלא מועמד למחיקה: התוכנה עצמה, הגדרות, כניסות לחשבון, קוד מקור והיסטוריית git.
+הכללים המחייבים, ועל מה בכלל מצהירים: **[העקרונות](principles.he.md)**. קובץ ששובר את הפורמט לא נקרא, והדף מציין איזה קובץ.
 
 ## הפורמט
 
@@ -83,8 +68,6 @@
 | <span dir="ltr">`kind`</span> | אילו כלים משתמשים בו: <span dir="ltr">`id`</span> מתוך <span dir="ltr">`0-kinds.json`</span> |
 | <span dir="ltr">`if_deleted`</span> | מה קורה אם מוחקים: <span dir="ltr">`id`</span> מתוך <span dir="ltr">`0-if-deleted.json`</span>. מידע בלבד, אף כלי לא פועל לפיו |
 | <span dir="ltr">`description`</span> | לא חובה, כשהשם לא מספיק |
-| <span dir="ltr">`item_names`</span> | לא חובה, מציג שמות קריאים למה שבתוכו: <span dir="ltr">`xcode-projects`</span>, <span dir="ltr">`simulators`</span>, <span dir="ltr">`simulator-systems`</span> או <span dir="ltr">`claude-projects`</span> |
-| <span dir="ltr">`keep`</span>, <span dir="ltr">`remove_with`</span> | לא חובה, רק ב-<span dir="ltr">`4-devrun.json`</span>: שמות שלא מוסרים לעולם, והפקודה שמסירה אותו |
 
 הערכים של <span dir="ltr">`if_deleted`</span>:
 
@@ -92,7 +75,6 @@
 |---|---|
 | <span dir="ltr">`rebuilt`</span> | הכלי יוצר אותו שוב לבד |
 | <span dir="ltr">`downloaded`</span> | חוזר מהאינטרנט |
-| <span dir="ltr">`reinstall`</span> | תוכנות יפסיקו לעבוד עד שיותקנו שוב |
 | <span dir="ltr">`partly`</span> | חלק חוזר וחלק לא |
 | <span dir="ltr">`lost`</span> | נמצא רק כאן |
 | <span dir="ltr">`unknown`</span> | תלוי בפרויקט או באפליקציה, כדאי לבדוק קודם מה בפנים |
@@ -118,7 +100,7 @@
 | <span dir="ltr">[`5-find.json`](../catalog/5-find.json)</span> | איפה <span dir="ltr">`diskwatch find`</span> מחפש, ומה הוא לא מציע לעולם |
 | <span dir="ltr">`~/.config/devrun/my-catalog.json`</span> | שלך. ראה [דוגמה](../my-catalog.example.json) |
 
-**זהירות עם <span dir="ltr">`4-devrun.json`</span>**: <span dir="ltr">`devrun clean`</span> מוחק את מה שהרצה יצרה בתחומים שתחת <span dir="ltr">`removable`</span>, ואת תיקיות הבנייה שהיא יצרה ו-git מתעלם מהן. תחום תחת <span dir="ltr">`removable`</span> חייב להיות בתוך <span dir="ltr">`~/Library`</span> או בתיקייה נסתרת.
+**זהירות עם <span dir="ltr">`4-devrun.json`</span>**: <span dir="ltr">`devrun clean`</span> מוחק את מה שהרצה יצרה בפריטים שתחת <span dir="ltr">`removable`</span>, ואת תיקיות הבנייה שהיא יצרה ו-git מתעלם מהן. הקובץ לא מצהיר על דבר: כל שורה היא ה-<span dir="ltr">`path`</span> של פריט מהקטלוג, ותחת <span dir="ltr">`removable`</span> אפשר גם <span dir="ltr">`keep`</span> (שמות בתוכו שלא מוסרים לעולם) או <span dir="ltr">`remove_with`</span> (הפקודה שמסירה אותו). פריט תחת <span dir="ltr">`removable`</span> חייב להיות בתוך <span dir="ltr">`~/Library`</span> או בתיקייה נסתרת.
 
 ## ציבורי ושלך
 
@@ -127,9 +109,9 @@
 | איפה | <span dir="ltr">`catalog/`</span>, בתוך הפרויקט | <span dir="ltr">`my-catalog.json`</span>, רק במחשב שלך |
 | מה שייך לשם | כלי שיש גם לאחרים, וכותב לאותו נתיב בכל Mac | האפליקציות שלך, תוצרים של פרויקט אחד, תיקייה שקיימת רק כאן |
 | שמות שמופיעים בו | רק של כלים, אף פעם לא של אדם או פרויקט | כל שם |
-| איך הוא משתנה | <span dir="ltr">`git pull`</span>, או pull request | הגדרות, הפקודות שלמטה, או עריכת הקובץ |
+| איך הוא משתנה | <span dir="ltr">`git pull`</span>, או pull request שנעשה עם <span dir="ltr">`diskwatch add --public`</span> | ההגדרות בדף, או הפקודות שלמטה |
 
-שלך **מתווסף** לציבורי, ולכן עדכונים של הציבורי ממשיכים להגיע. אם שניהם מצהירים על אותו נתיב, או שפריט שלך מכיל פריטים ציבוריים, שלך קובע. פריט שלך שנמצא בתוך פריט ציבורי כבר נמדד, ולא נספר שוב. תחום שלא קיים במחשב שלך לא מוצג, ולכן הקטלוג הציבורי יכול להכיל גם כלים שאין לך.
+שלך **מתווסף** לציבורי, ולכן עדכונים של הציבורי ממשיכים להגיע. קובץ מוצהר במקום אחד בלבד: אם הציבורי כבר מצהיר עליו, או על משהו שבתוכו או מעליו, שום דבר לא נמדד עד שמוציאים את שלך ב-<span dir="ltr">`diskwatch drop`</span>. זה יכול לקרות גם אחרי עדכון שמוסיף את הכלי שלך לציבורי. תחום שלא קיים במחשב שלך לא מוצג, ולכן הקטלוג הציבורי יכול להכיל גם כלים שאין לך.
 
 בקובץ <span dir="ltr">`my-catalog.json`</span> שתי רשימות: <span dir="ltr">`areas`</span>, בפורמט שלמעלה, ו-<span dir="ltr">`off`</span>, הנתיבים שלא נמדדים.
 
@@ -145,8 +127,9 @@
 
 ```bash
 diskwatch find                    # offers, and asks what to add; --least 100 shows folders from 100 MB
-diskwatch add ~/.my-tool/cache --name "My tool" --kind general --if-deleted rebuilt
+diskwatch add ~/.my-tool/cache --area "My tool" --name Cache --kind general --if-deleted rebuilt
 diskwatch add "{project}/renders" # a folder with this name, inside any project
+diskwatch add ~/.my-tool/logs --area "My tool" --name Logs --kind general --if-deleted lost   # one more item in that area
 diskwatch drop ~/.my-tool/cache   # take it out of your catalog
 diskwatch off ~/.npm/_logs        # do not measure one item
 diskwatch off "Claude Code"       # do not measure a whole area
@@ -155,6 +138,18 @@ diskwatch share ~/.my-tool/cache  # print it as it should be written in the publ
 ```
 
 </div>
+
+**לא מומלץ לערוך קובץ ביד.** כל הפקודות, וגם הדף, שומרים דרך פונקציה אחת שבודקת את כל הכללים בכל הקבצים יחד. קובץ שנערך בדרך אחרת לא מתקבל, ושום דבר לא נמדד, עד שמריצים:
+
+<div dir="ltr">
+
+```bash
+diskwatch accept                  # check the edited files, and say exactly what is wrong in them
+```
+
+</div>
+
+מה שהתקבל רשום ב-<span dir="ltr">`0-accepted.json`</span>, ובשלך ב-<span dir="ltr">`my-catalog.accepted.json`</span>. הכלי כותב את שניהם.
 
 השינויים נספרים מהמדידה הבאה. אף אחת מהפקודות האלה לא מוחקת דבר מהדיסק.
 

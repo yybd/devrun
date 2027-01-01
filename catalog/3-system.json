@@ -1,8 +1,10 @@
 {
   "name": {"en": "System", "he": "סביבת המערכת"},
+
   "about": {"en": "What the work left in the folders all apps share: caches, logs and temporary files.", "he": "מה שהעבודה השאירה בתיקיות שמשותפות לכל האפליקציות: מטמונים, יומנים וקבצים זמניים."},
 
   "shared_folders_note": "The folders that make up this environment. An item inside one of them is declared in this file, and any other in 2-tools.json.",
+
   "shared_folders": [
     {"path": "~/Library/Caches", "description": {"en": "Caches of all apps", "he": "המטמונים של כל האפליקציות"}},
     {"path": "~/Library/Logs", "description": {"en": "Logs of all apps", "he": "היומנים של כל האפליקציות"}},
@@ -11,14 +13,7 @@
     {"path": "{user_cache}", "description": {"en": "Caches macOS makes for each user", "he": "מטמונים ש-macOS יוצר לכל משתמש"}}
   ],
 
-  "how_to_read": [
-    "Everything that belongs to development and may be deleted is declared: caches, sessions, and versions, models and machines that were downloaded. Programs, settings and sign-ins are not.",
-    "An area is a tool or a subject, for example pip. It is a name, not a folder.",
-    "An item is a file or a folder of that area, at a path of its own. Every area has one item or more, in \"items\", and each item has a kind.",
-    "The \"path\" of an area is where its items are. It is not measured; the path of an item is added to it.",
-    "An item is one thing: it is measured whole, and deleting it deletes everything in it.",
-    "An item is never inside another item. Parts that stand alone are separate items, by exact name."
-  ],
+  "how_to_read": "The binding rules are in docs/principles.md, and the format in docs/catalog.md.",
 
   "areas": [
     {
@@ -30,7 +25,6 @@
          "kind": "claude", "if_deleted": "lost"}
       ]
     },
-
     {
       "name": "Claude Code",
       "path": "~/Library/Caches",
@@ -40,7 +34,6 @@
          "kind": "claude", "if_deleted": "partly"}
       ]
     },
-
     {
       "name": {"en": "Claude desktop app", "he": "אפליקציית Claude"},
       "path": "~/Library/Caches",
@@ -52,7 +45,6 @@
          "kind": "claude", "if_deleted": "downloaded"}
       ]
     },
-
     {
       "name": {"en": "Claude Code temporary files", "he": "קבצים זמניים של Claude Code"},
       "path": "/private/tmp",
@@ -62,7 +54,6 @@
          "kind": "claude", "if_deleted": "lost"}
       ]
     },
-
     {
       "name": {"en": "Codex app", "he": "אפליקציית Codex"},
       "path": "~/Library/Caches",
@@ -72,19 +63,17 @@
          "kind": "ai", "if_deleted": "rebuilt"}
       ]
     },
-
     {
       "name": "Antigravity",
       "path": "~/Library/Caches",
       "description": {"en": "Cache and updates", "he": "מטמון ועדכונים"},
       "items": [
         {"name": {"en": "Cache", "he": "מטמון"}, "path": "com.google.antigravity",
-         "kind": "ai", "if_deleted": "rebuilt"},
+         "kind": "editors", "if_deleted": "rebuilt"},
         {"name": {"en": "Downloaded updates", "he": "עדכונים שהורדו"}, "path": "antigravity-updater",
-         "kind": "ai", "if_deleted": "downloaded"}
+         "kind": "editors", "if_deleted": "downloaded"}
       ]
     },
-
     {
       "name": {"en": "OpenCode app", "he": "אפליקציית OpenCode"},
       "path": "~/Library/Caches",
@@ -96,7 +85,6 @@
          "kind": "ai", "if_deleted": "downloaded"}
       ]
     },
-
     {
       "name": "OpenCode",
       "path": "~/.cache",
@@ -106,7 +94,6 @@
          "kind": "ai", "if_deleted": "downloaded"}
       ]
     },
-
     {
       "name": "Codex",
       "path": "~/.cache",
@@ -116,7 +103,6 @@
          "kind": "ai", "if_deleted": "downloaded"}
       ]
     },
-
     {
       "name": "Hugging Face",
       "path": "~/.cache/huggingface",
@@ -128,7 +114,6 @@
          "kind": "ai", "if_deleted": "downloaded"}
       ]
     },
-
     {
       "name": "Whisper",
       "path": "~/.cache",
@@ -138,7 +123,6 @@
          "kind": "ai", "if_deleted": "downloaded"}
       ]
     },
-
     {
       "name": "Chroma",
       "path": "~/.cache/chroma",
@@ -148,7 +132,6 @@
          "kind": "ai", "if_deleted": "downloaded"}
       ]
     },
-
     {
       "name": "CocoaPods",
       "path": "~/Library/Caches",
@@ -158,7 +141,6 @@
          "kind": "apple", "if_deleted": "downloaded"}
       ]
     },
-
     {
       "name": "Swift Package Manager",
       "path": "~/Library/Caches",
@@ -168,7 +150,6 @@
          "kind": "apple", "if_deleted": "downloaded"}
       ]
     },
-
     {
       "name": {"en": "Clang compiler", "he": "המהדר Clang"},
       "path": "{user_cache}",
@@ -178,7 +159,6 @@
          "kind": "apple", "if_deleted": "rebuilt"}
       ]
     },
-
     {
       "name": "Sparkle",
       "path": "~/Library/Caches",
@@ -188,7 +168,6 @@
          "kind": "apple", "if_deleted": "rebuilt"}
       ]
     },
-
     {
       "name": "Playwright",
       "path": "~/Library/Caches",
@@ -200,7 +179,6 @@
          "kind": "go", "if_deleted": "downloaded"}
       ]
     },
-
     {
       "name": "Puppeteer",
       "path": "~/.cache",
@@ -210,7 +188,6 @@
          "kind": "js", "if_deleted": "downloaded"}
       ]
     },
-
     {
       "name": "pnpm",
       "path": "~/Library/Caches",
@@ -220,7 +197,6 @@
          "kind": "js", "if_deleted": "downloaded"}
       ]
     },
-
     {
       "name": "Yarn",
       "path": "~/Library/Caches",
@@ -230,7 +206,6 @@
          "kind": "js", "if_deleted": "downloaded"}
       ]
     },
-
     {
       "name": "Corepack",
       "path": "~/.cache/node",
@@ -240,7 +215,6 @@
          "kind": "js", "if_deleted": "downloaded"}
       ]
     },
-
     {
       "name": "node-gyp",
       "path": "~/Library/Caches",
@@ -250,7 +224,6 @@
          "kind": "js", "if_deleted": "downloaded"}
       ]
     },
-
     {
       "name": "Electron",
       "path": "~/Library/Caches",
@@ -260,7 +233,6 @@
          "kind": "js", "if_deleted": "downloaded"}
       ]
     },
-
     {
       "name": "TypeScript",
       "path": "~/Library/Caches",
@@ -270,7 +242,6 @@
          "kind": "js", "if_deleted": "downloaded"}
       ]
     },
-
     {
       "name": "Cloudflare Wrangler",
       "path": "~/Library/Caches",
@@ -280,7 +251,6 @@
          "kind": "js", "if_deleted": "downloaded"}
       ]
     },
-
     {
       "name": "cargo-xwin",
       "path": "~/Library/Caches",
@@ -290,7 +260,6 @@
          "kind": "rust", "if_deleted": "downloaded"}
       ]
     },
-
     {
       "name": "pip",
       "path": "~/Library/Caches",
@@ -300,7 +269,6 @@
          "kind": "python", "if_deleted": "downloaded"}
       ]
     },
-
     {
       "name": "uv",
       "path": "~/.cache",
@@ -310,7 +278,6 @@
          "kind": "python", "if_deleted": "downloaded"}
       ]
     },
-
     {
       "name": "pre-commit",
       "path": "~/.cache",
@@ -320,7 +287,6 @@
          "kind": "python", "if_deleted": "downloaded"}
       ]
     },
-
     {
       "name": "Go",
       "path": "~/Library/Caches",
@@ -330,7 +296,6 @@
          "kind": "go", "if_deleted": "rebuilt"}
       ]
     },
-
     {
       "name": "Homebrew",
       "path": "~/Library/Caches",
@@ -340,7 +305,6 @@
          "kind": "homebrew", "if_deleted": "downloaded"}
       ]
     },
-
     {
       "name": "Colima",
       "path": "~/Library/Caches",
@@ -350,7 +314,6 @@
          "kind": "containers", "if_deleted": "downloaded"}
       ]
     },
-
     {
       "name": "Lima",
       "path": "~/Library/Caches",
@@ -360,7 +323,6 @@
          "kind": "containers", "if_deleted": "downloaded"}
       ]
     },
-
     {
       "name": "DotSlash",
       "path": "~/Library/Caches",
