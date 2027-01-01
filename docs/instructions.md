@@ -92,16 +92,33 @@ diskwatch accept                  # check the edited files, and say exactly what
 
 What was accepted is kept in `0-accepted.json`, and for yours in `my-instructions.accepted.json`. The tool writes both.
 
-## Looking for what has no instruction
+## `diskwatch find`: a helper for writing instructions
+
+The catalog shows only what has an instruction, so it cannot tell you what the instructions miss. `find` can: run it after
+installing, after you start using a new tool, or when free space drops and the page does not say why. It has no part in making the
+catalog, and nothing it finds is shown on the page.
 
 ```bash
-diskwatch find                    # offers, and asks what to add; --least 100 shows folders from 100 MB
+diskwatch find                    # shows them, and asks whether to write an instruction; --least 100 shows folders from 100 MB
 diskwatch share ~/.my-tool/cache  # print an instruction of yours, for the public ones
 ```
 
-`find` looks once, in Terminal only: in the hidden folders of the home folder, app data, temporary files, and what git ignores in your
-projects. It adds nothing by itself. `yours` marks a folder that carries a name of yours or is in one project only, and
-`check` the others. It cannot tell whether a folder belongs to development or may be deleted: look inside first.
+It shows a folder when all of these are true:
+
+1. It is in one of the places under `look_in` in [`3-find.json`](../instructions/3-find.json): hidden folders in the home folder, caches, logs
+   and data of apps, and temporary files. Inside projects: a folder that git ignores.
+2. It has no instruction. When only something in it has one, the other folders in it are shown.
+3. It is not under `never`, and not under `leave_out` in `3-find.json`.
+4. It holds 300 MB or more, unless `--least` says otherwise. Folders with the same name in several projects are counted together.
+
+| Mark | When |
+|---|---|
+| `yours` | its path has your user name or the name of a project of yours, or it is in one project only |
+| `check` | any other. It may be a tool others have too |
+| `holds a git repo` | there is a repo in it, so take special care |
+
+It cannot tell whether a folder belongs to development or may be deleted, so it also shows data of other apps. Look inside, and then decide.
+It does not see a single large file, or a tool that keeps its files in another place.
 
 ## Public and yours
 

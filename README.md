@@ -35,7 +35,7 @@ it starts the diskwatch server. Keep the folder you cloned, because the commands
 | Open the page | `diskwatch open` |
 | Keep the page in the Dock | in Safari, **File › Add to Dock**; in Chrome, **⋮ › Cast, save, and share › Install page as app** |
 | Measure now | the button on the page |
-| Look for folders that have no instruction | `diskwatch find` |
+| Find large folders that have no instruction, to write one | `diskwatch find` |
 | Update | `git pull && ./install.sh` |
 | Stop it and remove it from login | `diskwatch uninstall` |
 | Install it again | `diskwatch install` |
@@ -82,7 +82,7 @@ The three environments are the three tabs of the page:
 To fit it to your computer:
 
 ```bash
-diskwatch find                       # look for large folders that have no instruction
+diskwatch find                       # a helper: large folders that have no instruction
 diskwatch add ~/.my-tool/cache --area "My tool" --name Cache --tool "My tool" --if-deleted rebuilt --why "The tool fills it again"
 diskwatch off "Claude Code"          # leave an area, or one path, out of the catalog
 ```

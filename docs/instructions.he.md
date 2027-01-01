@@ -101,18 +101,33 @@ diskwatch accept                  # check the edited files, and say exactly what
 
 מה שהתקבל רשום ב-<span dir="ltr">`0-accepted.json`</span>, ובשלך ב-<span dir="ltr">`my-instructions.accepted.json`</span>. הכלי כותב את שניהם.
 
-## חיפוש מה שאין לו הוראה
+## <span dir="ltr">`diskwatch find`</span>: כלי עזר לכתיבת הוראות
+
+הקטלוג מראה רק מה שיש לו הוראה, ולכן הוא לא יכול לגלות מה חסר בהוראות. <span dir="ltr">`find`</span> יכול: מריצים אותו אחרי ההתקנה, אחרי שמתחילים להשתמש בכלי חדש, או כשהשטח הפנוי יורד והדף לא מסביר למה. אין לו חלק ביצירת הקטלוג, ומה שהוא מוצא לא מוצג בדף.
 
 <div dir="ltr">
 
 ```bash
-diskwatch find                    # offers, and asks what to add; --least 100 shows folders from 100 MB
+diskwatch find                    # shows them, and asks whether to write an instruction; --least 100 shows folders from 100 MB
 diskwatch share ~/.my-tool/cache  # print an instruction of yours, for the public ones
 ```
 
 </div>
 
-<span dir="ltr">`find`</span> מחפש פעם אחת, בטרמינל בלבד: בתיקיות הנסתרות של תיקיית הבית, בנתונים של אפליקציות, בקבצים זמניים, ובמה ש-git מתעלם ממנו בפרויקטים. הוא לא מוסיף דבר לבד. <span dir="ltr">`yours`</span> מסמן תיקייה שיש בה שם שלך או שהיא בפרויקט אחד בלבד, ו-<span dir="ltr">`check`</span> את השאר. הוא לא יכול לדעת אם תיקייה שייכת לפיתוח או אם מותר למחוק אותה: קודם בודקים מה בפנים.
+הוא מציג תיקייה כשכל אלה מתקיימים:
+
+1. היא באחד המקומות שתחת <span dir="ltr">`look_in`</span> בקובץ <span dir="ltr">`3-find.json`</span>: תיקיות נסתרות בתיקיית הבית, מטמונים, יומנים ונתונים של אפליקציות, וקבצים זמניים. בתוך פרויקטים: תיקייה ש-git מתעלם ממנה.
+2. אין לה הוראה. אם רק למשהו שבתוכה יש הוראה, מוצגות התיקיות האחרות שבה.
+3. היא לא תחת <span dir="ltr">`never`</span>, ולא תחת <span dir="ltr">`leave_out`</span> בקובץ <span dir="ltr">`3-find.json`</span>.
+4. היא שוקלת 300MB ומעלה, אלא אם <span dir="ltr">`--least`</span> אומר אחרת. תיקיות באותו שם בכמה פרויקטים נספרות יחד.
+
+| סימון | מתי |
+|---|---|
+| <span dir="ltr">`yours`</span> | יש בנתיב שם המשתמש שלך או שם של פרויקט שלך, או שהיא בפרויקט אחד בלבד |
+| <span dir="ltr">`check`</span> | כל השאר. אולי כלי שיש גם לאחרים |
+| <span dir="ltr">`holds a git repo`</span> | יש בתוכה ריפו, ולכן צריך זהירות מיוחדת |
+
+הוא לא יכול לדעת אם תיקייה שייכת לפיתוח או אם מותר למחוק אותה, ולכן הוא מציג גם נתונים של אפליקציות אחרות. בודקים מה בפנים, ואז מחליטים. הוא לא רואה קובץ בודד גדול, או כלי ששומר את הקבצים שלו במקום אחר.
 
 ## ציבורי ושלך
 

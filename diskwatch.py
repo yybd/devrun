@@ -17,7 +17,7 @@ catalog, ~/DevRuns/catalog.json: the items that are on this computer. What has n
   diskwatch off PATH    leave an item out of the catalog, or a whole area given by its name; on PATH puts it back
   diskwatch accept      check a file of instructions that was edited by hand; until then it is not accepted
   diskwatch share PATH  print an instruction of yours, for the public ones
-  diskwatch find        look once for large folders that have no instruction, and offer them
+  diskwatch find        a helper for writing instructions: look once for large folders that have none
 
 Every change to the instructions goes through one function, which checks all the rules (docs/principles.md).
 

@@ -38,7 +38,7 @@ cd devrun
 | לפתוח את הדף | <span dir="ltr">`diskwatch open`</span> |
 | לשמור את הדף ב-Dock | ב-Safari: <span dir="ltr">**File › Add to Dock**</span>. ב-Chrome: <span dir="ltr">**⋮ › Cast, save, and share › Install page as app**</span> |
 | למדוד עכשיו | הכפתור שבדף |
-| לאתר תיקיות שאין להן הוראה | <span dir="ltr">`diskwatch find`</span> |
+| לאתר תיקיות גדולות שאין להן הוראה, כדי לכתוב להן | <span dir="ltr">`diskwatch find`</span> |
 | לעדכן | <span dir="ltr">`git pull && ./install.sh`</span> |
 | לעצור ולהסיר מהכניסה למחשב | <span dir="ltr">`diskwatch uninstall`</span> |
 | להתקין מחדש | <span dir="ltr">`diskwatch install`</span> |
@@ -83,7 +83,7 @@ cd devrun
 <div dir="ltr">
 
 ```bash
-diskwatch find                       # look for large folders that have no instruction
+diskwatch find                       # a helper: large folders that have no instruction
 diskwatch add ~/.my-tool/cache --area "My tool" --name Cache --tool "My tool" --if-deleted rebuilt --why "The tool fills it again"
 diskwatch off "Claude Code"          # leave an area, or one path, out of the catalog
 ```
