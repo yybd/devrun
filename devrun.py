@@ -26,9 +26,9 @@ def lists():
         own, projects = diskwatch.read_list("devrun"), diskwatch.read_list("projects")
     except ValueError as e:
         sys.exit(f"devrun: {e}")
-    return (own["removable"], [diskwatch.full(x["path"]) for x in own["shared"]],
+    return (diskwatch.flat(own["removable"]), [diskwatch.full(x["path"]) for x in diskwatch.flat(own["shared"])],
             {n for n in diskwatch.build_names({"projects": projects}) if "/" not in n and n not in own["never_remove"]}
-            | {b["name"] for b in own["more_build_folders"]})
+            | {x["path"][len(diskwatch.IN):] for x in diskwatch.flat(own["more_build_folders"])})
 
 
 def human(n):

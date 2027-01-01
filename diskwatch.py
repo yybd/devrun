@@ -31,7 +31,9 @@ PART = 100_000_000  # nor parts of a place below this
 HERE = Path(__file__).resolve().parent
 LISTS = {"if_deleted": "0-if-deleted.json", "kinds": "0-kinds.json", "not_measured": "0-not-measured.json",
          "projects": "1-projects.json", "tools": "2-tools.json", "system": "3-system.json", "devrun": "4-devrun.json"}
-PLACES = ("tools", "system")  # the environments that are lists of places; the third is the projects
+ALL = ("projects", "tools", "system")  # the environments, each a list of places
+PLACES = ALL[1:]  # the ones with a fixed path on the disk; those of a project are looked for in every project
+IN = "{project}/"
 OWN = CONFIG.parent / "places"  # a file with the same name here is read instead
 
 
@@ -64,54 +66,65 @@ def lists():
     l = {which: read_list(which) for which in LISTS if which != "devrun"}
     kinds, after = ({v["id"] for v in l[k]["values"]} for k in ("kinds", "if_deleted"))
     seen = set()
-    for which, rows in (("projects", l["projects"]["build_folders"]), *((c, [x for x in declared(l) if x["category"] == c]) for c in PLACES)):
-        for x in rows:
-            name = x.get("path") or x["name"]
+    for which in ALL:
+        for x in flat(l[which]["places"]):
+            p = x["path"]
             bad = (f"needs a kind from {LISTS['kinds']}" if x.get("kind") not in kinds else
-                   f"has an if_deleted that is not in {LISTS['if_deleted']}: {x['if_deleted']}" if x.get("if_deleted") not in {None, *after} else
-                   "is declared twice" if name in seen else
-                   f"belongs in {LISTS[environment(l, name)]}" if "path" in x and environment(l, name) != which else "")
+                   f"needs an if_deleted from {LISTS['if_deleted']}" if x.get("if_deleted") not in after else
+                   "is declared twice" if p in seen else
+                   f"belongs in {LISTS[environment(l, p)]}" if environment(l, p) != which else "")
             if bad:
-                raise ValueError(f"{short(list_file(which))}: {name} {bad}")
-            seen.add(name)
+                raise ValueError(f"{short(list_file(which))}: {p} {bad}")
+            seen.add(p)
     return l
 
 
+def flat(rows):
+    """The paths of a list of places, one by one, each in full and with the number of its place."""
+    return [{**y, "place": i, "whole": y["path"] == ".", "path": x["path"] if y["path"] == "." else x["path"].rstrip("/") + "/" + y["path"]}
+            for i, x in enumerate(rows) for y in x["paths"]]
+
+
 def declared(l):
-    """Every declared path outside the projects, one by one, with its environment and the number of its place."""
-    out = []
-    for c in PLACES:
-        for i, x in enumerate(l[c]["places"]):
-            for y in x["paths"]:
-                whole = y["path"] == "."
-                row = {**({"description": x["description"]} if whole and "description" in x else {}), **y}
-                out.append({**row, "category": c, "place": i, "whole": whole,
-                            "path": x["path"] if whole else x["path"].rstrip("/") + "/" + y["path"]})
-    return out
+    """Every declared path outside the projects, with its environment."""
+    return [{**x, "category": c} for c in PLACES for x in flat(l[c]["places"])]
+
+
+def in_projects(l):
+    """The folders looked for inside projects: "folder" is a name, or the end of a path (gen/apple/Externals)."""
+    return [{**x, "folder": x["path"][len(IN):]} for x in flat(l["projects"]["places"])]
 
 
 def environment(l, path):
     """Where a path is: in a folder all apps share (the system), or in a folder a tool made for itself."""
+    if path.startswith(IN):
+        return "projects"
     at = str(full(path)) + "/"
     return "system" if any(at.startswith(f"{full(x['path'])}/") for x in l["system"]["shared_folders"]) else "tools"
 
 
-def check_places(rows):
-    """A place is a tool or a subject ("pip"), a path is a folder or a file on the disk.
-    A place has a name, the path where it is, and one path or more in "paths"."""
+def check_places(rows, inside=False):
+    """The one format of every list. A place is a tool or a subject ("pip"), a path is a folder or a file on
+    the disk. A place has a name, the path where it is, a description, and one path or more in "paths"."""
     for x in rows:
-        x["name"], x["path"]
-        for y in x.get("paths", []):
-            if y["path"] != ".":
-                y["name"]
-            elif len(x["paths"]) > 1:
+        x["name"], x["path"], x["description"]
+        if not x.get("paths"):
+            raise ValueError(f"a place needs one path or more, in \"paths\": {x['path']}")
+        if "if_deleted" in x or "kind" in x:
+            raise ValueError(f"kind and if_deleted belong to a path in \"paths\", not to the place: {x['path']}")
+        for y in x["paths"]:
+            if not all(y[k] for k in ("name", "path", "kind", "if_deleted")) or "/" in y["path"]:
+                raise ValueError(f"inside {x['path']}, a path is one name, without /: {y['path']}")
+            if y["path"] == "." and len(x["paths"]) > 1:
                 raise ValueError(f"\".\" is the whole folder and must be the only path of {x['path']}")
             if y.get("item_names", READERS[0]) not in READERS:
                 raise ValueError(f"item_names must be one of: {', '.join(READERS)}")
-            if not y["path"] or "/" in y["path"]:
-                raise ValueError(f"inside {x['path']}, a path is one name, without /: {y['path']}")
-    check_paths([x["path"] if y["path"] == "." else x["path"].rstrip("/") + "/" + y["path"]
-                 for x in rows for y in x.get("paths", [{"path": "."}])])
+    paths = [x["path"] for x in flat(rows)]
+    if not inside:
+        return check_paths(paths)
+    for p in paths:
+        if not p.startswith(IN) or "*" in p or not all(p.split("/")) or {".", ".."} & set(p.split("/")):
+            raise ValueError(f"a path in a project starts with {IN}, without *: {p}")
 
 
 def check_paths(paths):
@@ -140,9 +153,7 @@ def check_projects(c):
     check_paths(c["look_in"])
     if any("*" in p for p in c["look_in"]):
         raise ValueError("look_in holds folders, without *")
-    for b in c["build_folders"]:  # one name, or the end of a path: gen/apple/Externals
-        if not isinstance(b["name"], str) or not all(b["name"].split("/")) or ".." in b["name"].split("/"):
-            raise ValueError(f"a build folder is given by its name or by the end of its path: {b['name']}")
+    check_places(c["places"], inside=True)
     check_names(c["do_not_enter"])
     if not isinstance(c["worktrees"], list) or not all(isinstance(x, str) and x.strip("/") for x in c["worktrees"]):
         raise ValueError("worktrees must be a list of paths inside a project")
@@ -150,11 +161,6 @@ def check_projects(c):
 
 def check_list(c):
     check_category(c)
-    for x in c["places"]:
-        if not x.get("paths"):
-            raise ValueError(f"a place needs one path or more, in \"paths\": {x['path']}")
-        if "if_deleted" in x or "kind" in x:
-            raise ValueError(f"kind and if_deleted belong to a path in \"paths\", not to the place: {x['path']}")
     check_places(c["places"])
 
 
@@ -166,11 +172,12 @@ def check_system(c):
 
 
 def check_devrun(c):
-    check_names([b["name"] for b in c["more_build_folders"]])
+    check_places(c["more_build_folders"], inside=True)
+    check_names([x["path"][len(IN):] for x in flat(c["more_build_folders"])])
     check_names(c["never_remove"])
     check_places(c["shared"])
     check_places(c["removable"])
-    for x in c["removable"]:  # devrun deletes in these, so never a folder that may hold your own files
+    for x in flat(c["removable"]):  # devrun deletes in these, so never a folder that may hold your own files
         if not re.match(r"~/(Library/[^/]+/|\.[^/]+)", x["path"]) or "*" in x["path"]:
             raise ValueError(f"removable must be inside ~/Library or a hidden folder: {x['path']}")
         if x.get("remove_with", "simctl") != "simctl":
@@ -193,7 +200,7 @@ CHECK = {"if_deleted": check_values, "kinds": check_values, "not_measured": chec
 
 
 def build_names(l):
-    return {b["name"] for b in l["projects"]["build_folders"]}
+    return {x["folder"] for x in in_projects(l)}
 
 
 def build_name(path, names):
@@ -485,7 +492,7 @@ def measure():
 
 def totals(s, l, where):
     """({environment: bytes}, {kind: {environment: bytes}}). What no list declares any more is in neither."""
-    kind = {b["name"]: b["kind"] for b in l["projects"]["build_folders"]}
+    kind = {x["folder"]: x["kind"] for x in in_projects(l)}
     rows = [("projects", kind.get(k), n) for k, n in s.get("build", {}).items()]
     rows += [(environment(l, p), x["kind"], n) for p, n in s["places"].items() for x in [where(p)] if x]
     kinds = {}
@@ -515,7 +522,7 @@ def covers(conf, l):
     return {"projects": [short(p) for p in conf["projects"]], "exclude": [short(p) for p in sorted(conf["exclude"])],
             "add": [{**x, "path": short(x["path"])} for x in conf["add"]], "remove": [short(p) for p in conf["remove"]],
             "category": {c: {"name": l[c]["name"], "about": l[c]["about"]} for c in ("projects", *PLACES)},
-            "build": l["projects"]["build_folders"], **{c: l[c]["places"] for c in PLACES}, "shared": l["system"]["shared_folders"],
+            "build": in_projects(l), "places": {c: l[c]["places"] for c in ALL}, "shared": l["system"]["shared_folders"],
             **{k: l[k]["values"] for k in ("kinds", "if_deleted", "not_measured")}, "files": {k: short(list_file(k)) for k in LISTS},
             "found": [{"path": short(p), "dir": p.is_dir(), **says(found[p])} for p in places(conf, found)]}
 

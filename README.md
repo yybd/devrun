@@ -57,30 +57,23 @@ what is not declared is not measured.
 `~/Developer`, `~/Projects`, `~/code` and similar, or the folders you choose under **Settings** on the
 page. Inside them, at any depth, it looks for folders that builds create:
 
-| Folder | Made by | Kind |
+| Place | Folders | Kind |
 |---|---|---|
-| `node_modules` | npm, pnpm, Yarn, Bun | JavaScript |
-| `.next` | Next.js | JavaScript |
-| `.turbo` | Turborepo | JavaScript |
-| `target` | Rust, Maven | Rust |
-| `.build` | Swift | Apple |
-| `DerivedData` | Xcode | Apple |
-| `Pods` | CocoaPods | Apple |
-| `.gradle` | Gradle | Android |
-| `.venv` | Python | Python |
-| `venv` | Python | Python |
-| `build` | Many tools | General |
-| `dist` | Many tools | General |
-| `out` | Many tools | General |
-| `release` | Release scripts | General |
-| `releases` | Release scripts | General |
-| `dist-web` | Many tools | General |
-| `.bundle` | Packaging scripts, Ruby Bundler | General |
-| `build-device` | xcodebuild | Apple |
-| `build-sim` | xcodebuild | Apple |
-| `gen/apple/Externals` | Tauri | Apple |
-| `.dart_tool` | Dart, Flutter | Dart |
-| `.wrangler` | Cloudflare Wrangler | JavaScript |
+| npm, pnpm, Yarn, Bun | `node_modules` | JavaScript |
+| Next.js | `.next` | JavaScript |
+| Turborepo | `.turbo` | JavaScript |
+| Rust, Maven | `target` | Rust |
+| Swift | `.build` | Apple |
+| Xcode | `DerivedData`, `build-device`, `build-sim` | Apple |
+| CocoaPods | `Pods` | Apple |
+| Gradle | `.gradle` | Android |
+| Python | `.venv`, `venv` | Python |
+| Many tools | `build`, `dist`, `out`, `dist-web` | General |
+| Release scripts | `release`, `releases` | General |
+| Packaging scripts, Ruby Bundler | `.bundle` | General |
+| Tauri | `gen/apple/Externals` | Apple |
+| Dart, Flutter | `.dart_tool` | Dart |
+| Cloudflare Wrangler | `.wrangler` | JavaScript |
 
 Each one is counted under its project: the outermost folder above it that has `.git`. Without git,
 the first two folder levels are used. Claude Code worktrees count under their project and are also
@@ -177,34 +170,40 @@ of a place.
   "path": "~/Library/Caches/pip",
   "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
   "paths": [
-    {"path": ".", "kind": "python", "if_deleted": "downloaded"}
+    {"name": {"en": "Downloaded packages", "he": "חבילות שהורדו"}, "path": ".", "kind": "python", "if_deleted": "downloaded"}
+  ]
+},
+{
+  "name": "Next.js",
+  "path": "{project}",
+  "description": {"en": "Build output and cache", "he": "תוצרי בנייה ומטמון"},
+  "paths": [
+    {"name": {"en": "Build output and cache", "he": "תוצרי בנייה ומטמון"}, "path": ".next", "kind": "js", "if_deleted": "rebuilt"}
   ]
 }
 ```
 
-Of a **place**:
+This is the only format, in every file. Of a **place**:
 
 - `name`: how it is called.
-- `path`: where its paths are.
-- `description`: optional, what it holds.
+- `path`: where its paths are. `{project}` stands for any folder inside a project, at any depth.
+- `description`: what it holds.
 - `paths`: the list of its paths, at least one.
 
 Of a **path**, in `paths`:
 
 - `path`: one name, under the `path` of the place. `.` means that folder itself, and is then the only one.
-- `name` and `description`: `name` is required, except for `.`.
+- `name`: what it is. `description` is optional, when the name does not say enough.
 - `kind`: an `id` from `0-kinds.json`.
-- `if_deleted`: optional, what happens if you delete it yourself: `rebuilt`, `downloaded`, `reinstall`,
-  `partly` or `lost`. Without it the page says "Not known". It is information only: diskwatch deletes
-  nothing, and devrun does not use it.
+- `if_deleted`: what happens if you delete it yourself: `rebuilt`, `downloaded`, `reinstall`, `partly`, `lost`
+  or `unknown`. It is information only: diskwatch deletes nothing, and devrun does not use it.
 - `item_names`: optional, shows readable names for what it holds: `xcode-projects`,
   `simulators`, `simulator-systems` or `claude-projects`.
 
 And in general:
 
 - A text can be plain, or given in English and Hebrew as above.
-- A build folder in `1-projects.json` has `made_by` instead of `path`. Its `name` can also be the end of a
-  path: `gen/apple/Externals`.
+- In `4-devrun.json` a path may also have `keep`, names that are never removed, and `remove_with`.
 - Declare only what may be deleted: the caches, sessions, versions, models and machines of a tool, and not the program or its settings.
 - A path is measured with everything inside it. If a path inside it is declared too, that one is counted by
   itself, and not twice.

@@ -26,7 +26,7 @@
       "path": "~/Library/Logs/Claude",
       "description": {"en": "Logs", "he": "יומנים"},
       "paths": [
-        {"path": ".", "kind": "claude", "if_deleted": "lost"}
+        {"name": {"en": "Logs", "he": "יומנים"}, "path": ".", "kind": "claude", "if_deleted": "lost"}
       ]
     },
 
@@ -35,7 +35,7 @@
       "path": "~/Library/Caches/claude-cli-nodejs",
       "description": {"en": "Cache and logs", "he": "מטמון ויומנים"},
       "paths": [
-        {"path": ".", "kind": "claude", "if_deleted": "rebuilt"}
+        {"name": {"en": "Cache and logs", "he": "מטמון ויומנים"}, "path": ".", "kind": "claude", "if_deleted": "rebuilt"}
       ]
     },
 
@@ -44,7 +44,7 @@
       "path": "~/Library/Caches/com.anthropic.*",
       "description": {"en": "Caches", "he": "מטמונים"},
       "paths": [
-        {"path": ".", "kind": "claude", "if_deleted": "rebuilt"}
+        {"name": {"en": "Caches", "he": "מטמונים"}, "path": ".", "kind": "claude", "if_deleted": "rebuilt"}
       ]
     },
 
@@ -53,7 +53,7 @@
       "path": "/private/tmp/claude-{uid}",
       "description": {"en": "Temporary files of sessions", "he": "קבצים זמניים של שיחות"},
       "paths": [
-        {"path": ".", "kind": "claude", "if_deleted": "lost"}
+        {"name": {"en": "Temporary files of sessions", "he": "קבצים זמניים של שיחות"}, "path": ".", "kind": "claude", "if_deleted": "lost"}
       ]
     },
 
@@ -62,7 +62,7 @@
       "path": "~/Library/Caches/Codex",
       "description": {"en": "Cache", "he": "מטמון"},
       "paths": [
-        {"path": ".", "kind": "ai", "if_deleted": "rebuilt"}
+        {"name": {"en": "Cache", "he": "מטמון"}, "path": ".", "kind": "ai", "if_deleted": "rebuilt"}
       ]
     },
 
@@ -71,7 +71,7 @@
       "path": "~/Library/Caches/com.google.antigravity",
       "description": {"en": "Cache", "he": "מטמון"},
       "paths": [
-        {"path": ".", "kind": "ai", "if_deleted": "rebuilt"}
+        {"name": {"en": "Cache", "he": "מטמון"}, "path": ".", "kind": "ai", "if_deleted": "rebuilt"}
       ]
     },
 
@@ -80,7 +80,7 @@
       "path": "~/Library/Caches/antigravity-updater",
       "description": {"en": "Downloaded updates", "he": "עדכונים שהורדו"},
       "paths": [
-        {"path": ".", "kind": "ai", "if_deleted": "downloaded"}
+        {"name": {"en": "Downloaded updates", "he": "עדכונים שהורדו"}, "path": ".", "kind": "ai", "if_deleted": "downloaded"}
       ]
     },
 
@@ -89,7 +89,7 @@
       "path": "~/Library/Caches/@opencode*",
       "description": {"en": "Downloaded updates", "he": "עדכונים שהורדו"},
       "paths": [
-        {"path": ".", "kind": "ai", "if_deleted": "downloaded"}
+        {"name": {"en": "Downloaded updates", "he": "עדכונים שהורדו"}, "path": ".", "kind": "ai", "if_deleted": "downloaded"}
       ]
     },
 
@@ -98,7 +98,7 @@
       "path": "~/Library/Caches/CocoaPods",
       "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
       "paths": [
-        {"path": ".", "kind": "apple", "if_deleted": "downloaded"}
+        {"name": {"en": "Downloaded packages", "he": "חבילות שהורדו"}, "path": ".", "kind": "apple", "if_deleted": "downloaded"}
       ]
     },
 
@@ -107,7 +107,7 @@
       "path": "~/Library/Caches/org.swift.swiftpm",
       "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
       "paths": [
-        {"path": ".", "kind": "apple", "if_deleted": "downloaded"}
+        {"name": {"en": "Downloaded packages", "he": "חבילות שהורדו"}, "path": ".", "kind": "apple", "if_deleted": "downloaded"}
       ]
     },
 
@@ -126,7 +126,7 @@
       "path": "~/Library/Caches/Sparkle_generate_appcast",
       "description": {"en": "Unpacked versions, from preparing updates", "he": "גרסאות שחולצו בהכנת עדכונים"},
       "paths": [
-        {"path": ".", "kind": "apple", "if_deleted": "rebuilt"}
+        {"name": {"en": "Unpacked versions, from preparing updates", "he": "גרסאות שחולצו בהכנת עדכונים"}, "path": ".", "kind": "apple", "if_deleted": "rebuilt"}
       ]
     },
 
@@ -135,7 +135,7 @@
       "path": "~/Library/Caches/ms-playwright",
       "description": {"en": "Test browsers", "he": "דפדפני בדיקה"},
       "paths": [
-        {"path": ".", "kind": "js", "if_deleted": "downloaded"}
+        {"name": {"en": "Test browsers", "he": "דפדפני בדיקה"}, "path": ".", "kind": "js", "if_deleted": "downloaded"}
       ]
     },
 
@@ -144,7 +144,7 @@
       "path": "~/Library/Caches/pnpm",
       "description": {"en": "Cache", "he": "מטמון"},
       "paths": [
-        {"path": ".", "kind": "js", "if_deleted": "downloaded"}
+        {"name": {"en": "Cache", "he": "מטמון"}, "path": ".", "kind": "js", "if_deleted": "downloaded"}
       ]
     },
 
@@ -153,7 +153,7 @@
       "path": "~/Library/Caches/Yarn",
       "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
       "paths": [
-        {"path": ".", "kind": "js", "if_deleted": "downloaded"}
+        {"name": {"en": "Downloaded packages", "he": "חבילות שהורדו"}, "path": ".", "kind": "js", "if_deleted": "downloaded"}
       ]
     },
 
@@ -162,7 +162,7 @@
       "path": "~/Library/Caches/node-gyp",
       "description": {"en": "Node headers for native modules", "he": "קובצי Node לבניית מודולים"},
       "paths": [
-        {"path": ".", "kind": "js", "if_deleted": "downloaded"}
+        {"name": {"en": "Node headers for native modules", "he": "קובצי Node לבניית מודולים"}, "path": ".", "kind": "js", "if_deleted": "downloaded"}
       ]
     },
 
@@ -171,7 +171,7 @@
       "path": "~/Library/Caches/electron",
       "description": {"en": "Downloaded versions", "he": "גרסאות שהורדו"},
       "paths": [
-        {"path": ".", "kind": "js", "if_deleted": "downloaded"}
+        {"name": {"en": "Downloaded versions", "he": "גרסאות שהורדו"}, "path": ".", "kind": "js", "if_deleted": "downloaded"}
       ]
     },
 
@@ -180,7 +180,7 @@
       "path": "~/Library/Caches/typescript",
       "description": {"en": "Downloaded types", "he": "הגדרות טיפוסים שהורדו"},
       "paths": [
-        {"path": ".", "kind": "js", "if_deleted": "downloaded"}
+        {"name": {"en": "Downloaded types", "he": "הגדרות טיפוסים שהורדו"}, "path": ".", "kind": "js", "if_deleted": "downloaded"}
       ]
     },
 
@@ -189,7 +189,7 @@
       "path": "~/Library/Caches/cargo-xwin",
       "description": {"en": "Windows SDK for cross-building", "he": "SDK של Windows לבנייה"},
       "paths": [
-        {"path": ".", "kind": "rust", "if_deleted": "downloaded"}
+        {"name": {"en": "Windows SDK for cross-building", "he": "SDK של Windows לבנייה"}, "path": ".", "kind": "rust", "if_deleted": "downloaded"}
       ]
     },
 
@@ -198,7 +198,7 @@
       "path": "~/Library/Caches/pip",
       "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
       "paths": [
-        {"path": ".", "kind": "python", "if_deleted": "downloaded"}
+        {"name": {"en": "Downloaded packages", "he": "חבילות שהורדו"}, "path": ".", "kind": "python", "if_deleted": "downloaded"}
       ]
     },
 
@@ -207,7 +207,7 @@
       "path": "~/Library/Caches/go-build",
       "description": {"en": "Compiled code", "he": "קוד מהודר"},
       "paths": [
-        {"path": ".", "kind": "go", "if_deleted": "rebuilt"}
+        {"name": {"en": "Compiled code", "he": "קוד מהודר"}, "path": ".", "kind": "go", "if_deleted": "rebuilt"}
       ]
     },
 
@@ -216,7 +216,7 @@
       "path": "~/Library/Caches/ms-playwright-go",
       "description": {"en": "Test driver", "he": "מנהל ההתקן לבדיקות"},
       "paths": [
-        {"path": ".", "kind": "go", "if_deleted": "downloaded"}
+        {"name": {"en": "Test driver", "he": "מנהל ההתקן לבדיקות"}, "path": ".", "kind": "go", "if_deleted": "downloaded"}
       ]
     },
 
@@ -225,7 +225,7 @@
       "path": "~/Library/Caches/Homebrew",
       "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
       "paths": [
-        {"path": ".", "kind": "homebrew", "if_deleted": "downloaded"}
+        {"name": {"en": "Downloaded packages", "he": "חבילות שהורדו"}, "path": ".", "kind": "homebrew", "if_deleted": "downloaded"}
       ]
     },
 
@@ -234,7 +234,7 @@
       "path": "~/Library/Caches/colima",
       "description": {"en": "Downloaded images", "he": "תמונות שהורדו"},
       "paths": [
-        {"path": ".", "kind": "containers", "if_deleted": "downloaded"}
+        {"name": {"en": "Downloaded images", "he": "תמונות שהורדו"}, "path": ".", "kind": "containers", "if_deleted": "downloaded"}
       ]
     },
 
@@ -243,7 +243,7 @@
       "path": "~/Library/Caches/lima",
       "description": {"en": "Downloaded images", "he": "תמונות שהורדו"},
       "paths": [
-        {"path": ".", "kind": "containers", "if_deleted": "downloaded"}
+        {"name": {"en": "Downloaded images", "he": "תמונות שהורדו"}, "path": ".", "kind": "containers", "if_deleted": "downloaded"}
       ]
     },
 
@@ -252,7 +252,7 @@
       "path": "~/.cache",
       "description": {"en": "Models, browsers and packages that many tools download", "he": "מודלים, דפדפנים וחבילות שכלים רבים מורידים"},
       "paths": [
-        {"path": ".", "kind": "general", "if_deleted": "downloaded"}
+        {"name": {"en": "Everything inside", "he": "כל מה שבפנים"}, "path": ".", "kind": "general", "if_deleted": "downloaded"}
       ]
     },
 
@@ -261,7 +261,7 @@
       "path": "~/Library/Caches",
       "description": {"en": "Caches of all apps, apart from the tools named in this file", "he": "מטמונים של כל האפליקציות, חוץ מהכלים שרשומים בקובץ הזה"},
       "paths": [
-        {"path": ".", "kind": "general", "if_deleted": "rebuilt"}
+        {"name": {"en": "Everything inside", "he": "כל מה שבפנים"}, "path": ".", "kind": "general", "if_deleted": "rebuilt"}
       ]
     }
   ]

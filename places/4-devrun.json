@@ -1,51 +1,82 @@
 {
   "about": "What devrun looks at before and after a run. Only removable and the build folders can be deleted by devrun clean.",
 
-  "more_build_folders_note": "Added to build_folders in 1-projects.json. Removed only when the run created them and git ignores them.",
+  "more_build_folders_note": "Added to the places of 1-projects.json. Removed only when the run created them and git ignores them.",
   "more_build_folders": [
     {
-      "name": "__pycache__",
-      "made_by": "Python",
-      "description": {"en": "Compiled Python", "he": "Python מהודר"}
+      "name": "Python",
+      "path": "{project}",
+      "description": {"en": "Compiled Python", "he": "Python מהודר"},
+      "paths": [
+        {"name": {"en": "Compiled Python", "he": "Python מהודר"}, "path": "__pycache__",
+         "kind": "python", "if_deleted": "rebuilt"}
+      ]
     },
+
     {
-      "name": "coverage",
-      "made_by": {"en": "Test tools", "he": "כלי בדיקה"},
-      "description": {"en": "Coverage reports", "he": "דוחות כיסוי"}
+      "name": {"en": "Test tools", "he": "כלי בדיקה"},
+      "path": "{project}",
+      "description": {"en": "Coverage reports", "he": "דוחות כיסוי"},
+      "paths": [
+        {"name": {"en": "Coverage reports", "he": "דוחות כיסוי"}, "path": "coverage",
+         "kind": "general", "if_deleted": "rebuilt"}
+      ]
     },
+
     {
-      "name": ".pytest_cache",
-      "made_by": "pytest",
-      "description": {"en": "Cache", "he": "מטמון"}
+      "name": "pytest",
+      "path": "{project}",
+      "description": {"en": "Cache", "he": "מטמון"},
+      "paths": [
+        {"name": {"en": "Cache", "he": "מטמון"}, "path": ".pytest_cache",
+         "kind": "python", "if_deleted": "rebuilt"}
+      ]
     },
+
     {
-      "name": ".swiftpm",
-      "made_by": "Swift",
-      "description": {"en": "Package settings and cache", "he": "הגדרות ומטמון של חבילות"}
+      "name": "Swift",
+      "path": "{project}",
+      "description": {"en": "Package settings and cache", "he": "הגדרות ומטמון של חבילות"},
+      "paths": [
+        {"name": {"en": "Package settings and cache", "he": "הגדרות ומטמון של חבילות"}, "path": ".swiftpm",
+         "kind": "apple", "if_deleted": "partly"}
+      ]
     }
   ],
 
-  "never_remove_note": "Build folders of 1-projects.json that are measured and never removed: they may hold versions you already published.",
+  "never_remove_note": "Paths of 1-projects.json that are measured and never removed: they may hold versions you already published.",
   "never_remove": ["release", "releases"],
 
   "removable_note": "Each new item a run creates directly inside these can be removed.",
   "removable": [
     {
       "name": "DerivedData",
-      "path": "~/Library/Developer/Xcode/DerivedData",
+      "path": "~/Library/Developer/Xcode",
       "description": {"en": "A new folder for each project built", "he": "תיקייה חדשה לכל פרויקט שנבנה"},
-      "keep": ["*.noindex"]
+      "paths": [
+        {"name": {"en": "A new folder for each project built", "he": "תיקייה חדשה לכל פרויקט שנבנה"}, "path": "DerivedData",
+         "kind": "apple", "if_deleted": "rebuilt", "keep": ["*.noindex"]}
+      ]
     },
+
     {
       "name": {"en": "Simulators", "he": "סימולטורים"},
-      "path": "~/Library/Developer/CoreSimulator/Devices",
+      "path": "~/Library/Developer/CoreSimulator",
       "description": {"en": "New simulated devices", "he": "מכשירים מדומים חדשים"},
-      "remove_with": "simctl"
+      "paths": [
+        {"name": {"en": "New simulated devices", "he": "מכשירים מדומים חדשים"}, "path": "Devices",
+         "kind": "apple", "if_deleted": "lost", "remove_with": "simctl"}
+      ]
     },
+
     {
       "name": "Playwright",
-      "path": "~/Library/Caches/ms-playwright",
-      "description": {"en": "Test browsers", "he": "דפדפני בדיקה"}
+      "path": "~/Library/Caches",
+      "description": {"en": "Test browsers", "he": "דפדפני בדיקה"},
+      "paths": [
+        {"name": {"en": "Test browsers", "he": "דפדפני בדיקה"}, "path": "ms-playwright",
+         "kind": "js", "if_deleted": "downloaded"}
+      ]
     }
   ],
 
@@ -54,52 +85,101 @@
     {
       "name": "npm",
       "path": "~/.npm",
-      "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"}
+      "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
+      "paths": [
+        {"name": {"en": "Downloaded packages", "he": "חבילות שהורדו"}, "path": ".",
+         "kind": "js", "if_deleted": "downloaded"}
+      ]
     },
+
     {
       "name": "pnpm",
       "path": "~/Library/pnpm",
-      "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"}
+      "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
+      "paths": [
+        {"name": {"en": "Downloaded packages", "he": "חבילות שהורדו"}, "path": ".",
+         "kind": "js", "if_deleted": "downloaded"}
+      ]
     },
+
     {
       "name": "Gradle",
       "path": "~/.gradle",
-      "description": {"en": "Downloaded packages and build cache", "he": "חבילות שהורדו ומטמון בנייה"}
+      "description": {"en": "Downloaded packages and build cache", "he": "חבילות שהורדו ומטמון בנייה"},
+      "paths": [
+        {"name": {"en": "Downloaded packages and build cache", "he": "חבילות שהורדו ומטמון בנייה"}, "path": ".",
+         "kind": "android", "if_deleted": "partly"}
+      ]
     },
+
     {
       "name": "Cargo",
       "path": "~/.cargo",
-      "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"}
+      "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
+      "paths": [
+        {"name": {"en": "Downloaded packages", "he": "חבילות שהורדו"}, "path": ".",
+         "kind": "rust", "if_deleted": "partly"}
+      ]
     },
+
     {
       "name": {"en": "Shared cache", "he": "מטמון משותף"},
       "path": "~/.cache",
-      "description": {"en": "Caches of many tools", "he": "מטמונים של כלים רבים"}
+      "description": {"en": "Caches of many tools", "he": "מטמונים של כלים רבים"},
+      "paths": [
+        {"name": {"en": "Caches of many tools", "he": "מטמונים של כלים רבים"}, "path": ".",
+         "kind": "general", "if_deleted": "downloaded"}
+      ]
     },
+
     {
       "name": "Android",
       "path": "~/.android",
-      "description": {"en": "Emulators and settings", "he": "אמולטורים והגדרות"}
+      "description": {"en": "Emulators and settings", "he": "אמולטורים והגדרות"},
+      "paths": [
+        {"name": {"en": "Emulators and settings", "he": "אמולטורים והגדרות"}, "path": ".",
+         "kind": "android", "if_deleted": "partly"}
+      ]
     },
+
     {
       "name": "Swift Package Manager",
       "path": "~/Library/Caches/org.swift.swiftpm",
-      "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"}
+      "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
+      "paths": [
+        {"name": {"en": "Downloaded packages", "he": "חבילות שהורדו"}, "path": ".",
+         "kind": "apple", "if_deleted": "downloaded"}
+      ]
     },
+
     {
       "name": "CocoaPods",
       "path": "~/Library/Caches/CocoaPods",
-      "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"}
+      "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
+      "paths": [
+        {"name": {"en": "Downloaded packages", "he": "חבילות שהורדו"}, "path": ".",
+         "kind": "apple", "if_deleted": "downloaded"}
+      ]
     },
+
     {
       "name": "Homebrew",
       "path": "~/Library/Caches/Homebrew",
-      "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"}
+      "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
+      "paths": [
+        {"name": {"en": "Downloaded packages", "he": "חבילות שהורדו"}, "path": ".",
+         "kind": "homebrew", "if_deleted": "downloaded"}
+      ]
     },
+
     {
       "name": "pip",
       "path": "~/Library/Caches/pip",
-      "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"}
+      "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
+      "paths": [
+        {"name": {"en": "Downloaded packages", "he": "חבילות שהורדו"}, "path": ".",
+         "kind": "python", "if_deleted": "downloaded"}
+      ]
     }
   ]
 }

@@ -34,7 +34,8 @@ class T(unittest.TestCase):
         own = self.home / ".config/devrun/places"
         own.mkdir(parents=True)
         l = json.loads((TOOL.parent / "places/4-devrun.json").read_text())
-        l["removable"] = [{"name": "Mine", "path": "~/.mine", "keep": ["stay*"]}]
+        l["removable"] = [{"name": "Mine", "path": "~/.mine", "description": "x", "paths": [
+            {"name": "x", "path": ".", "kind": "general", "if_deleted": "rebuilt", "keep": ["stay*"]}]}]
         (self.home / ".mine").mkdir()
         (own / "4-devrun.json").write_text(json.dumps(l))
         _, run = self.run_(f"mkdir '{self.home}/.mine/new' '{self.home}/.mine/stay1' '{self.dd}/New-xyz'")

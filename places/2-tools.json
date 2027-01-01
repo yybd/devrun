@@ -42,7 +42,7 @@
          "kind": "claude", "if_deleted": "rebuilt"},
         {"name": {"en": "Simulator builds", "he": "בניות לסימולטור"}, "path": "simulator-builds",
          "description": {"en": "Apps built for the iOS Simulator", "he": "אפליקציות שנבנו לסימולטור"},
-         "kind": "claude"},
+         "kind": "claude", "if_deleted": "unknown"},
         {"name": {"en": "Virtual machine", "he": "מכונה וירטואלית"}, "path": "vm_bundles",
          "description": {"en": "The machine Cowork runs in", "he": "המכונה ש-Cowork רץ בתוכה"},
          "kind": "claude", "if_deleted": "downloaded"},
@@ -397,7 +397,7 @@
       "path": "~/.pkg-cache",
       "description": {"en": "Node versions for packaging", "he": "גרסאות Node לאריזה"},
       "paths": [
-        {"path": ".", "kind": "js", "if_deleted": "downloaded"}
+        {"name": {"en": "Node versions for packaging", "he": "גרסאות Node לאריזה"}, "path": ".", "kind": "js", "if_deleted": "downloaded"}
       ]
     },
 
@@ -475,7 +475,7 @@
       "path": "~/.dartServer",
       "description": {"en": "Analysis cache", "he": "מטמון ניתוח"},
       "paths": [
-        {"path": ".", "kind": "dart", "if_deleted": "rebuilt"}
+        {"name": {"en": "Analysis cache", "he": "מטמון ניתוח"}, "path": ".", "kind": "dart", "if_deleted": "rebuilt"}
       ]
     },
 
@@ -505,7 +505,7 @@
       "path": "~/.orbstack",
       "description": {"en": "Settings and data", "he": "הגדרות ונתונים"},
       "paths": [
-        {"path": ".", "kind": "containers", "if_deleted": "lost"}
+        {"name": {"en": "Settings and data", "he": "הגדרות ונתונים"}, "path": ".", "kind": "containers", "if_deleted": "lost"}
       ]
     },
 
@@ -514,7 +514,7 @@
       "path": "~/.lima",
       "description": {"en": "Virtual machine disks", "he": "דיסקים של מכונות וירטואליות"},
       "paths": [
-        {"path": ".", "kind": "containers", "if_deleted": "lost"}
+        {"name": {"en": "Virtual machine disks", "he": "דיסקים של מכונות וירטואליות"}, "path": ".", "kind": "containers", "if_deleted": "lost"}
       ]
     },
 

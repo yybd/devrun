@@ -194,8 +194,8 @@ class T(unittest.TestCase):
             (own / name).write_text(value if isinstance(value, str) else json.dumps(value))
 
         def one(*paths, **place):
-            return {"name": "Tools", "about": "x", "places": [{"name": "x", "path": "~/.tool", "paths": list(paths), **place}]}
-        y = {"name": "y", "path": "b", "kind": "js"}
+            return {"name": "Tools", "about": "x", "places": [{"name": "x", "path": "~/.tool", "description": "x", "paths": list(paths), **place}]}
+        y = {"name": "y", "path": "b", "kind": "js", "if_deleted": "rebuilt"}
         self.put("work/app/my-output/x", 15)
         self.put("work/app/deep/my/output/x", 16)
         self.put("work/app/output/x", 16)
@@ -204,7 +204,12 @@ class T(unittest.TestCase):
         self.put(".tool/unlisted/x", 11)
         a = self.go()[-1]
         self.assertFalse([p for p in a["places"] if "tool" in p])
-        put("1-projects.json", {**projects, "build_folders": [{"name": "my-output", "made_by": "Me", "kind": "js"}, {"name": "my/output", "made_by": "Me", "kind": "js"}]})
+        mine = {"name": "x", "path": "my-output", "kind": "js", "if_deleted": "rebuilt"}
+        inside = lambda at="{project}", **k: {**projects, "places": [{"name": "Me", "path": at, "description": "x", "paths": [{**mine, **k}]}]}
+        for bad in (inside("~/x"), inside("{project}", path="a*"), inside("{project}/.."), inside(kind="z"), inside(if_deleted=None)):
+            put("1-projects.json", bad)
+            self.assertRaises(ValueError, self.lists_of_home)
+        put("1-projects.json", {**projects, "places": inside()["places"] + inside("{project}/my", path="output")["places"]})
         good = one({**y, "path": "data-*"}, {**y, "path": "data-b", "kind": "rust"})
         put("2-tools.json", good)
         s = self.go()[-1]
@@ -212,22 +217,39 @@ class T(unittest.TestCase):
         self.assertEqual(set(s["projects"]["~/work/app"]["parts"]), {"my-output", "deep/my/output"})
         self.assertEqual(d.lookup(d.declared({"tools": good, "system": {"places": []}}))("~/.tool/data-b/x")["kind"], "rust")  # a full name wins over one with *
         self.assertTrue(s["lists"]["projects"] != a["lists"]["projects"] and s["lists"]["places"] != a["lists"]["places"])
-        whole = {"path": ".", "kind": "js"}
+        whole = {**y, "path": "."}
         for bad in ("{", "{}", one(whole, path="~/*"), one(whole, path="~/.*/"), one(whole, path="~/a/*/b"), one(whole, path="Library"), one(),
-                    one(whole, name=None, paths=None), one({"path": "b", "kind": "js"}), one({**y, "path": "b/c"}), one(whole, y), one(y, y),
-                    one(whole, if_deleted="lost"), one({**y, "item_names": "z"}), one({"name": "y", "path": "b"}), one({**y, "kind": "z"}),
+                    one(whole, name=None, paths=None), one({**y, "name": ""}), one(whole, path="{project}"), one({**y, "path": "b/c"}), one(whole, y), one(y, y),
+                    one(whole, if_deleted="lost"), one({**y, "item_names": "z"}), one({**y, "kind": None}), one({k: v for k, v in y.items() if k != "if_deleted"}), one({**y, "kind": "z"}),
                     one({**y, "if_deleted": "z"}), one(whole, path="~/Library/Caches/x")):
             put("2-tools.json", bad)
             r = subprocess.run([sys.executable, TOOL, "measure"], capture_output=True, text=True, env=self.env)
             self.assertIn("ValueError: ~/.config/devrun/places/2-tools.json: ", r.stderr.splitlines()[-1], bad)
         self.assertEqual(json.loads(self.hist.read_text().splitlines()[-1])["places"], s["places"])  # the last good one stays
 
+    def lists_of_home(self):
+        r = subprocess.run([sys.executable, "-c", "import diskwatch; diskwatch.lists()"], cwd=ROOT, capture_output=True, text=True, env=self.env)
+        if r.returncode:
+            raise ValueError(r.stderr.splitlines()[-1])
+
+    def test_every_list_has_one_format(self):
+        """A place and its paths are written with the same fields in every file."""
+        import diskwatch as d
+        l, own = d.lists(), d.read_list("devrun")
+        for rows in [l[c]["places"] for c in d.ALL] + [own[k] for k in ("more_build_folders", "removable", "shared")]:
+            for x in rows:
+                self.assertEqual(list(x), ["name", "path", "description", "paths"])
+                for y in x["paths"]:
+                    self.assertTrue({"name", "path", "kind", "if_deleted"} <= set(y) <= {"name", "path", "description", "kind", "if_deleted", "item_names", "keep", "remove_with"}, y)
+                    self.assertIn(y["kind"], [v["id"] for v in l["kinds"]["values"]])
+                    self.assertIn(y["if_deleted"], [v["id"] for v in l["if_deleted"]["values"]])
+
     def test_the_code_names_no_place(self):
         """What is looked for is written only in places/."""
         import diskwatch as d
         l = d.lists()
         own = d.read_list("devrun")
-        words = {x["path"] for x in d.declared(l) + own["shared"] + own["removable"]} - {"{user_cache}/clang"}
+        words = {x["path"] for x in d.declared(l) + d.flat(own["shared"] + own["removable"])} - {"{user_cache}/clang"}
         words |= {n for n in d.build_names(l) if n not in ("build", "dist", "out", "target", "release")} | set(l["projects"]["worktrees"])
         for f in ("diskwatch.py", "devrun.py", "page.html"):
             text = (ROOT / f).read_text()

@@ -55,30 +55,23 @@ cd devrun
 
 <span dir="ltr">`~/Developer`</span>, <span dir="ltr">`~/Projects`</span>, <span dir="ltr">`~/code`</span> ודומות להן, או התיקיות שבוחרים תחת **הגדרות** בדף. בתוכן, בכל עומק, הוא מחפש תיקיות שנוצרות בבנייה:
 
-| תיקייה | מי יוצר אותה | סוג |
+| מקום | תיקיות | סוג |
 |---|---|---|
-| <span dir="ltr">`node_modules`</span> | npm, pnpm, Yarn, Bun | JavaScript |
-| <span dir="ltr">`.next`</span> | Next.js | JavaScript |
-| <span dir="ltr">`.turbo`</span> | Turborepo | JavaScript |
-| <span dir="ltr">`target`</span> | Rust, Maven | Rust |
-| <span dir="ltr">`.build`</span> | Swift | Apple |
-| <span dir="ltr">`DerivedData`</span> | Xcode | Apple |
-| <span dir="ltr">`Pods`</span> | CocoaPods | Apple |
-| <span dir="ltr">`.gradle`</span> | Gradle | Android |
-| <span dir="ltr">`.venv`</span> | Python | Python |
-| <span dir="ltr">`venv`</span> | Python | Python |
-| <span dir="ltr">`build`</span> | כלים רבים | כללי |
-| <span dir="ltr">`dist`</span> | כלים רבים | כללי |
-| <span dir="ltr">`out`</span> | כלים רבים | כללי |
-| <span dir="ltr">`release`</span> | סקריפטים של הפצה | כללי |
-| <span dir="ltr">`releases`</span> | סקריפטים של הפצה | כללי |
-| <span dir="ltr">`dist-web`</span> | כלים רבים | כללי |
-| <span dir="ltr">`.bundle`</span> | סקריפטים של אריזה, Ruby Bundler | כללי |
-| <span dir="ltr">`build-device`</span> | xcodebuild | Apple |
-| <span dir="ltr">`build-sim`</span> | xcodebuild | Apple |
-| <span dir="ltr">`gen/apple/Externals`</span> | Tauri | Apple |
-| <span dir="ltr">`.dart_tool`</span> | Dart, Flutter | Dart |
-| <span dir="ltr">`.wrangler`</span> | Cloudflare Wrangler | JavaScript |
+| npm, pnpm, Yarn, Bun | <span dir="ltr">`node_modules`</span> | JavaScript |
+| Next.js | <span dir="ltr">`.next`</span> | JavaScript |
+| Turborepo | <span dir="ltr">`.turbo`</span> | JavaScript |
+| Rust, Maven | <span dir="ltr">`target`</span> | Rust |
+| Swift | <span dir="ltr">`.build`</span> | Apple |
+| Xcode | <span dir="ltr">`DerivedData`</span>, <span dir="ltr">`build-device`</span>, <span dir="ltr">`build-sim`</span> | Apple |
+| CocoaPods | <span dir="ltr">`Pods`</span> | Apple |
+| Gradle | <span dir="ltr">`.gradle`</span> | Android |
+| Python | <span dir="ltr">`.venv`</span>, <span dir="ltr">`venv`</span> | Python |
+| כלים רבים | <span dir="ltr">`build`</span>, <span dir="ltr">`dist`</span>, <span dir="ltr">`out`</span>, <span dir="ltr">`dist-web`</span> | כללי |
+| סקריפטים של הפצה | <span dir="ltr">`release`</span>, <span dir="ltr">`releases`</span> | כללי |
+| סקריפטים של אריזה, Ruby Bundler | <span dir="ltr">`.bundle`</span> | כללי |
+| Tauri | <span dir="ltr">`gen/apple/Externals`</span> | Apple |
+| Dart, Flutter | <span dir="ltr">`.dart_tool`</span> | Dart |
+| Cloudflare Wrangler | <span dir="ltr">`.wrangler`</span> | JavaScript |
 
 כל תיקייה כזאת נספרת תחת הפרויקט שלה: התיקייה החיצונית ביותר מעליה שיש בה <span dir="ltr">`.git`</span>. אם אין git, הפרויקט הוא שתי רמות התיקיות הראשונות. worktrees של Claude Code נספרים תחת הפרויקט שלהם, ומוצגים גם בנפרד. גם תיקייה בשם כזה שיש בה קוד מקור שלכם תיספר.
 
@@ -172,32 +165,40 @@ cd devrun
   "path": "~/Library/Caches/pip",
   "description": {"en": "Downloaded packages", "he": "חבילות שהורדו"},
   "paths": [
-    {"path": ".", "kind": "python", "if_deleted": "downloaded"}
+    {"name": {"en": "Downloaded packages", "he": "חבילות שהורדו"}, "path": ".", "kind": "python", "if_deleted": "downloaded"}
+  ]
+},
+{
+  "name": "Next.js",
+  "path": "{project}",
+  "description": {"en": "Build output and cache", "he": "תוצרי בנייה ומטמון"},
+  "paths": [
+    {"name": {"en": "Build output and cache", "he": "תוצרי בנייה ומטמון"}, "path": ".next", "kind": "js", "if_deleted": "rebuilt"}
   ]
 }
 ```
 
 </div>
 
-ב**מקום**:
+זה הפורמט היחיד, בכל הקבצים. ב**מקום**:
 
 - <span dir="ltr">`name`</span>: השם שלו.
-- <span dir="ltr">`path`</span>: איפה הנתיבים שלו נמצאים.
-- <span dir="ltr">`description`</span>: תיאור, רשות.
+- <span dir="ltr">`path`</span>: איפה הנתיבים שלו נמצאים. <span dir="ltr">`{project}`</span> פירושו כל תיקייה בתוך פרויקט, בכל עומק.
+- <span dir="ltr">`description`</span>: תיאור, מה הוא מכיל.
 - <span dir="ltr">`paths`</span>: רשימת הנתיבים שלו, לפחות אחד.
 
 ב**נתיב**, בתוך <span dir="ltr">`paths`</span>:
 
 - <span dir="ltr">`path`</span>: שם אחד, מתחת ל-<span dir="ltr">`path`</span> של המקום. <span dir="ltr">`.`</span> פירושו התיקייה הזאת עצמה, ואז הוא היחיד ברשימה.
-- <span dir="ltr">`name`</span> ו-<span dir="ltr">`description`</span>: השם הוא חובה, חוץ מאשר ב-<span dir="ltr">`.`</span>.
+- <span dir="ltr">`name`</span>: מה זה. <span dir="ltr">`description`</span> הוא רשות, כשהשם לא מספיק.
 - <span dir="ltr">`kind`</span>: ערך <span dir="ltr">`id`</span> מתוך <span dir="ltr">`0-kinds.json`</span>.
-- <span dir="ltr">`if_deleted`</span>: רשות, מה קורה אם מוחקים אותו בעצמכם: <span dir="ltr">`rebuilt`</span> (נבנה מחדש), <span dir="ltr">`downloaded`</span> (יורד שוב), <span dir="ltr">`reinstall`</span> (צריך להתקין שוב), <span dir="ltr">`partly`</span> (חלק אובד) או <span dir="ltr">`lost`</span> (אובד). בלי השדה הדף כותב "לא ידוע". זה מידע בלבד: diskwatch לא מוחק דבר, ו-devrun לא משתמש בשדה.
+- <span dir="ltr">`if_deleted`</span>: מה קורה אם מוחקים אותו בעצמכם: <span dir="ltr">`rebuilt`</span> (נבנה מחדש), <span dir="ltr">`downloaded`</span> (יורד שוב), <span dir="ltr">`reinstall`</span> (צריך להתקין שוב), <span dir="ltr">`partly`</span> (חלק אובד), <span dir="ltr">`lost`</span> (אובד) או <span dir="ltr">`unknown`</span> (לא ידוע). זה מידע בלבד: diskwatch לא מוחק דבר, ו-devrun לא משתמש בשדה.
 - <span dir="ltr">`item_names`</span>: רשות, מציג שמות קריאים למה שיש בה: <span dir="ltr">`xcode-projects`</span>, <span dir="ltr">`simulators`</span>, <span dir="ltr">`simulator-systems`</span> או <span dir="ltr">`claude-projects`</span>.
 
 ובאופן כללי:
 
 - טקסט יכול להיות פשוט, או באנגלית ובעברית כמו בדוגמה.
-- לתיקיית בנייה בקובץ <span dir="ltr">`1-projects.json`</span> יש <span dir="ltr">`made_by`</span> במקום <span dir="ltr">`path`</span>. השם שלה יכול להיות גם סוף של נתיב: <span dir="ltr">`gen/apple/Externals`</span>.
+- בקובץ <span dir="ltr">`4-devrun.json`</span> יכולים להיות לנתיב גם <span dir="ltr">`keep`</span>, שמות שלעולם לא מוסרים, ו-<span dir="ltr">`remove_with`</span>.
 - מצהירים רק על מה שמועמד למחיקה: המטמונים, השיחות, הגרסאות, המודלים והמכונות של כלי, ולא התוכנה או ההגדרות שלה.
 - נתיב נמדד עם כל מה שבתוכו. אם גם נתיב שבתוכו מוצהר, הוא נספר בפני עצמו, ולא פעמיים.
 - הסביבה נקבעת לפי הנתיב: בתוך אחת מ-<span dir="ltr">`shared_folders`</span> שבקובץ <span dir="ltr">`3-system.json`</span> זו סביבת המערכת, ובכל מקום אחר סביבת הכלים. נתיב בקובץ הלא נכון הוא שגיאה.

@@ -26,6 +26,11 @@
       "id": "lost",
       "name": {"en": "Lost", "he": "אובד"},
       "description": {"en": "Exists only here. Nothing brings it back.", "he": "נמצא רק כאן. שום דבר לא יחזיר אותו."}
+    },
+    {
+      "id": "unknown",
+      "name": {"en": "Not known", "he": "לא ידוע"},
+      "description": {"en": "Depends on the project or the app. Look inside before deleting.", "he": "תלוי בפרויקט או באפליקציה. כדאי לבדוק מה בפנים לפני שמוחקים."}
     }
   ]
 }
