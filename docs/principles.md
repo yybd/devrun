@@ -28,6 +28,9 @@ does not fit them is not made. If a principle itself has to change, it is change
 7. **One format, with no exceptions.** An instruction is one item, and has six fields, all required: `path`, `area`, `name`,
    `tool`, `if_deleted`, `why`.
 8. **An item (פריט) is one thing at one exact path.** It is measured whole, and deleting it deletes everything in it.
+   Every path has a known base: `~`, `/`, or `{project}`, which stands for each folder in the list of projects in your settings. A scan
+   of a parent folder is a separate act that only offers: nothing enters the list until you approve it, and a measurement never looks for
+   projects. When a project moves, you change its base, and the catalog is made again from the same instructions.
 9. **An area (תחום) is one tool or subject.** It is a name, not a folder, and it groups items. It has no size of its own.
 10. **The tool is who made the item.** Whoever writes the instruction sets it, like the name. When one exact tool cannot be known from
     the path, only what is certain is written ("Rust or Java"), or `unknown`. Nothing is guessed, and a measurement never changes it.

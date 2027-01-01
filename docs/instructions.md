@@ -51,10 +51,28 @@ The values of `if_deleted`:
 And in general:
 
 - A text is plain, or given in English and Hebrew: `{"en": "…", "he": "…"}`.
-- A path starts with `~/`, `/` or `{project}/`, without `*`. `{project}` is any folder inside a project, at any depth. `{uid}` is your
+- A path starts with `~/`, `/` or `{project}/`, without `*`. `{project}` is each
+  [project folder](#the-project-folders) in your settings, and any folder inside it. `{uid}` is your
   user number, and `{user_cache}` the folder macOS gives each user for caches. Links are skipped.
 - `{project}` is projects; a path inside one of the `shared_folders` of `0-environments.json` is system; anything else is tools.
 - A mistake is shown on the page with the name of the file, and nothing is measured until it is fixed.
+
+## The project folders
+
+The list of projects is in Settings, and in `~/.config/devrun/config.json`. Each line is one project, by its exact path, and it is what
+`{project}` stands for. Only these are measured.
+
+```bash
+diskwatch projects ~/work          # look for projects in a folder, and choose which to add
+```
+
+The same scan is on the page, in Settings. It stops at the outermost folder that has `.git`. Without git, it offers a folder with a
+build folder right in it, unless another project is inside. It only offers: you approve or change the list, and only then is it saved.
+Without a folder, it looks in the usual ones, such as `~/Developer` and `~/code`.
+
+- **A new project** is not measured until it is in the list. Scan again, or add it by hand.
+- **A project that moved**: change its path in the list. The catalog is made again, and the instructions stay as they are. Until
+  then it is shown as not found.
 
 ## How the catalog is made
 

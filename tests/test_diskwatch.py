@@ -36,10 +36,10 @@ class T(unittest.TestCase):
         (self.home / "work/app/.git").mkdir()
         self.put("work/app/.claude/worktrees/w/target/x", 14)
         (self.home / "work/app/.claude/worktrees/w/.git").write_text("gitdir: x")
-        self.put("work/keys/build/secret", 11)
+        self.put("work/app/keys/build/secret", 11)
         c = self.home / ".config/devrun/config.json"
         c.parent.mkdir(parents=True)
-        c.write_text(json.dumps({"projects": ["~/work"], "exclude": ["~/work/keys"], "port": PORT}))
+        c.write_text(json.dumps({"projects": ["~/work/app"], "exclude": ["~/work/app/keys"], "port": PORT}))
         self.mine = self.home / ".config/devrun/my-instructions.json"
         self.hist = self.home / "DevRuns/disk-history.jsonl"
 
@@ -241,12 +241,52 @@ class T(unittest.TestCase):
             self.put(rel, mb)
         self.put("work/app/.claude/worktrees/w/big", 20)  # source code, and not offered
         (self.home / "work/app/.git/HEAD").write_text("ref: refs/heads/main")
+        c = self.home / ".config/devrun/config.json"
+        c.write_text(json.dumps({"projects": ["~/work/app", "~/work/site"]}))
         out = self.tool("find", "--least", "10")
         self.assertEqual(set(re.findall(r"(?:yours|check)  (\S+)", out)), {"~/.undeclared", "~/.gemini/new", "{project}/renders", "{project}/ios"})
         self.assertRegex(out, r"yours  \{project\}/renders")
         self.assertRegex(out, r"check  ~/.gemini/new")
         self.assertRegex(out, r"0\.0 GB .*ios")  # without the build folder in it
         self.assertFalse(self.mine.exists())
+
+    def test_the_projects_are_a_list_and_nothing_looks_for_others(self):
+        import shutil
+        config = self.home / ".config/devrun/config.json"
+        paths = lambda: list(self.go()[-1]["projects"])
+        self.put("work/other/target/x", 12)
+        (self.home / "work/other/.git").mkdir()
+        self.assertEqual(paths(), ["~/work/app"])  # a project that is not in the list is not measured
+        shutil.move(self.home / "work/app", self.home / "moved")
+        self.assertEqual(paths(), [])
+        self.assertEqual(self.catalog().get("{project}/target"), None)
+        config.write_text(json.dumps({"projects": ["~/moved"], "exclude": ["~/moved/keys"]}))
+        self.assertEqual(paths(), ["~/moved"])  # the base was changed, and the same instructions fit
+        self.assertIn("{project}/target", self.catalog())
+        config.unlink()
+        self.assertEqual(paths(), [])  # without a list there are no projects
+
+    def test_a_scan_offers_projects_and_saves_what_was_approved(self):
+        import pty
+        (self.home / "work/app/.claude/inner/.git").mkdir(parents=True)  # inside a project, so not one of its own
+        (self.home / "work/group/b/.git").mkdir(parents=True)
+        self.put("work/group/dist/x", 1)  # a folder that holds a project is not one
+        self.put("work/plain/src/build/x", 1)
+        self.put("work/plain/src/node_modules/x", 1)
+        (self.home / "work/notes").mkdir()
+        config = self.home / ".config/devrun/config.json"
+        config.write_text(json.dumps({"projects": [], "exclude": [], "at": "03:30"}))
+        before = config.read_text()
+        out = self.tool("projects", "~/work")
+        self.assertEqual(re.findall(r"^ +\d+  (\S+)", out, re.M), ["~/work/app", "~/work/group/b", "~/work/plain/src"])
+        self.assertIn("~/work/plain/src  (no git)", out)
+        self.assertEqual(config.read_text(), before)  # nobody approved
+        for answer, want in (("n", []), ("2", ["~/work/app", "~/work/plain/src"]), ("", ["~/work/app", "~/work/plain/src", "~/work/group/b"])):
+            a, b = pty.openpty()
+            os.write(a, answer.encode() + b"\n")
+            subprocess.run([sys.executable, TOOL, "projects", "~/work"], stdin=b, check=True, capture_output=True, env=self.env)
+            os.close(a), os.close(b)
+            self.assertEqual(json.loads(config.read_text())["projects"], want)
 
     def test_every_public_instruction_has_a_source(self):
         """And nothing stays in the sources after its instruction was taken out."""
@@ -309,12 +349,16 @@ class T(unittest.TestCase):
             self.put("more/site/node_modules/x", 11)
             send = lambda **c: ask("/config", "POST", json.dumps({"exclude": [], "at": "04:15", **c}).encode(), **{"X-Diskwatch": "1"})[0]
             self.assertEqual(ask("/config", "POST", b"{}")[0], 403)
-            for bad in ([], ["~/missing"], ["/"], [str(self.home)], ["relative"]):
+            scan = lambda path: ask("/scan", "POST", json.dumps({"path": path}).encode(), **{"X-Diskwatch": "1"})
+            self.assertEqual(json.loads(scan("~/more")[1]), {"projects": ["~/more/site"]})
+            self.assertEqual((scan("~/missing")[0], scan("/")[0], ask("/scan", "POST", b"{}", **{"X-Diskwatch": "1"})[0]), (400, 400, 400))
+            self.assertEqual(json.loads((self.home / ".config/devrun/config.json").read_text())["projects"], ["~/work/app"])  # a scan saves nothing
+            for bad in (["~/missing"], ["/"], [str(self.home)], ["relative"], ["~/work"]):
                 self.assertEqual(send(projects=bad), 400, bad)
-            self.assertEqual(send(projects=["~/work"], at="25:00"), 400)
-            self.assertEqual(send(projects=["~/work", "~/more", "~/work/", "~/more/site"], exclude=["~/work/keys"]), 200)
+            self.assertEqual(send(projects=["~/work/app"], at="25:00"), 400)
+            self.assertEqual(send(projects=["~/work/app", "~/more/site", "~/work/app/", "~/more/site/node_modules"], exclude=["~/work/app/keys"]), 200)
             c = json.loads((self.home / ".config/devrun/config.json").read_text())
-            self.assertEqual(c, {"projects": ["~/work", "~/more"], "exclude": ["~/work/keys"], "port": PORT, "at": "04:15"})
+            self.assertEqual(c, {"projects": ["~/work/app", "~/more/site"], "exclude": ["~/work/app/keys"], "port": PORT, "at": "04:15"})
             for _ in range(50):
                 d = json.loads(ask("/data")[1])
                 if not d["measuring"]:
@@ -323,7 +367,7 @@ class T(unittest.TestCase):
             self.assertEqual(set(d["now"]["projects"]), {"~/work/app", "~/more/site"})
 
             self.put("tools/x", 11)
-            ok = dict(projects=["~/work"])
+            ok = dict(projects=["~/work/app"])
             new = lambda path, **k: {"new": [row(path, **k)]}
             for bad in (new("~/.cache/uv"), new("~/tools", if_deleted="z"), new("~/tools", why=""), new(None), new("~/.claude/projects/a"), new("~/work/app"), new("~/missing"), new("~"),
                         {"new": ["~/tools"]}, {"keep": "x"}, {"off": [3]}, {"off": ["~/../x"]}, {"off": ["/"]}, {"off": ["relative"]}):
@@ -354,7 +398,7 @@ class T(unittest.TestCase):
             text = (ROOT / name).read_text()
             for w in [*d.LISTS.values(), "my-instructions.json", *(v["id"] for v in l["if_deleted"]["values"]), *fields]:
                 self.assertTrue(re.search(r"(?<![\w.])" + re.escape(w) + r"\b", text), f"{w} is missing from {name}")
-            for c in ("find", "add", "drop", "off", "on", "share", "accept"):
+            for c in ("projects", "find", "add", "drop", "off", "on", "share", "accept"):
                 self.assertIn(f"diskwatch {c}", text, name)
         for name in ("README.md", "README.he.md"):
             text = (ROOT / name).read_text()

@@ -1,7 +1,7 @@
 {
-  "about": "The three environments: where files are, and where projects are looked for.",
+  "about": "The three environments: where files are. Under projects, look_in is where `diskwatch projects` looks when it is given no folder.",
 
-  "projects": {"name": {"en": "Projects", "he": "סביבת הפרויקטים"}, "about": {"en": "What was created inside your projects folders: build folders, at any depth. Not the source code. {project} is any folder inside a project.", "he": "מה שנוצר בתוך תיקיות הפרויקטים: תיקיות בנייה, בכל עומק. לא קוד המקור. {project} הוא כל תיקייה בתוך פרויקט."}, "look_in": ["~/Developer", "~/Projects", "~/projects", "~/Code", "~/code", "~/dev", "~/src", "~/repos", "~/workspace"], "do_not_enter": [".git"], "worktrees": [".claude/worktrees"]},
+  "projects": {"name": {"en": "Projects", "he": "סביבת הפרויקטים"}, "about": {"en": "What was created inside your projects: build folders, at any depth. Not the source code. {project} is each project folder in the settings, and any folder inside it.", "he": "מה שנוצר בתוך הפרויקטים: תיקיות בנייה, בכל עומק. לא קוד המקור. {project} הוא כל תיקיית פרויקט שבהגדרות, וכל תיקייה בתוכה."}, "look_in": ["~/Developer", "~/Projects", "~/projects", "~/Code", "~/code", "~/dev", "~/src", "~/repos", "~/workspace"], "do_not_enter": [".git"], "worktrees": [".claude/worktrees"]},
 
   "tools": {"name": {"en": "Tools", "he": "סביבת הכלים"}, "about": {"en": "What each tool keeps in a folder of its own, and can be deleted. The programs themselves are not measured.", "he": "מה שכל כלי שומר בתיקייה משלו, ואפשר למחוק. התוכנות עצמן לא נמדדות."}},
 

@@ -35,6 +35,7 @@ it starts the diskwatch server. Keep the folder you cloned, because the commands
 | Open the page | `diskwatch open` |
 | Keep the page in the Dock | in Safari, **File › Add to Dock**; in Chrome, **⋮ › Cast, save, and share › Install page as app** |
 | Measure now | the button on the page |
+| Choose the projects to measure | `diskwatch projects ~/your-folder`, or Settings on the page |
 | Find large folders that have no instruction, to write one | `diskwatch find` |
 | Update | `git pull && ./install.sh` |
 | Stop it and remove it from login | `diskwatch uninstall` |
@@ -105,15 +106,15 @@ shows its part of the catalog.
 - What is smaller than 100 MB is gathered in one row at the end. Under 10 MB, the size is not shown.
 - "What grew" appears after the second daily measurement. "—" means there is nothing to compare with, for
   example because the instructions changed.
-- A project is the outermost folder above a build folder that has `.git`. Claude Code worktrees count under
-  their project and are also shown separately. A folder of your own source with the name of a build folder is counted too.
+- A project is a folder in your list of projects. Claude Code worktrees count under their project and are also shown
+  separately. A folder of your own source with the name of a build folder is counted too.
 - It reads sizes, and does not open your files.
 - Files shared between folders (hard links, APFS clones) can be counted twice, so sums are estimates.
 
 **Settings**, on the page:
 
-- **Projects**: the projects folders, and folders inside them to leave out. Until you choose, `~/Developer`,
-  `~/Projects`, `~/code` and similar.
+- **Projects**: the list of project folders. Only these are measured. Add them one by one, or scan a parent folder, check what
+  was found, and save. If a project moves, change its path here. Folders can also be left out.
 - **The instructions**: your own, and items to leave out. Nothing is deleted from the disk.
 - **Daily measurement**: the hour, 03:30 unless you change it. If the computer slept through it, it
   measures on waking.

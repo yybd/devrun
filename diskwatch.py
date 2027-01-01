@@ -17,6 +17,8 @@ catalog, ~/DevRuns/catalog.json: the items that are on this computer. What has n
   diskwatch off PATH    leave an item out of the catalog, or a whole area given by its name; on PATH puts it back
   diskwatch accept      check a file of instructions that was edited by hand; until then it is not accepted
   diskwatch share PATH  print an instruction of yours, for the public ones
+  diskwatch projects PARENT
+                        look for projects in a folder once, and add to the settings the ones you approve
   diskwatch find        a helper for writing instructions: look once for large folders that have none
 
 Every change to the instructions goes through one function, which checks all the rules (docs/principles.md).
@@ -315,19 +317,13 @@ def build_name(path, names):
     return max((n for n in names if f"/{path}".endswith(f"/{n}")), key=len, default=None)
 
 
-def config(l=None):
+def config():
     try:
         c = json.loads(CONFIG.read_text())
     except FileNotFoundError:
         c = {}
-    roots = [full(p) for p in c.get("projects", [])]
-    if not roots:
-        seen = set()
-        for p in map(full, (l or lists())["projects"]["look_in"]):
-            if p.is_dir() and (p.stat().st_dev, p.stat().st_ino) not in seen:  # src and Src are one folder
-                seen.add((p.stat().st_dev, p.stat().st_ino))
-                roots.append(p)
-    return {"projects": roots, "exclude": {os.path.realpath(full(p)) for p in c.get("exclude", [])}, "at": c.get("at", "03:30")}
+    return {"projects": [full(p) for p in c.get("projects", [])],  # each is one project; nothing looks for others
+            "exclude": {os.path.realpath(full(p)) for p in c.get("exclude", [])}, "at": c.get("at", "03:30")}
 
 
 def port():  # apart from config(), so that a mistake in a list does not stop the server
@@ -362,8 +358,9 @@ def save_config(new):
     if not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", str(new.get("at"))):
         raise ValueError("the hour must look like 03:30")
     projects = clean_folders(new["projects"])
-    if not projects:
-        raise ValueError("choose at least one projects folder")
+    for p in projects:
+        if not (p / ".git").exists() and any(q != p for q in scan(p)):
+            raise ValueError(f"holds other projects, scan it: {short(p)}")
     exclude = clean_folders(new["exclude"])
     mine = changed(new, projects)
     apart({"projects": projects, "exclude": exclude}, lists(mine))
@@ -392,12 +389,16 @@ def save(which, value):
     files together; only then it is written, in one order, and marked as accepted."""
     CHECK[which](value)
     l = lists(**{which: value})
-    apart(config(l), l)
+    apart(config(), l)
     write(list_file(which), layout(in_order(value)))
     accepted([which])
     if which == "book":
-        for lang, p in BOOK_PAGES.items():
-            write(p, book_page(l, lang))
+        write_pages(l)
+
+
+def write_pages(l):
+    for lang, p in BOOK_PAGES.items():
+        write(p, book_page(l, lang))
 
 
 def in_order(c):
@@ -407,7 +408,7 @@ def in_order(c):
 def accept():
     """Files that were edited by hand: the same rules, and then the same mark."""
     l = lists(accepting=True)
-    apart(config(l), l)
+    apart(config(), l)
     every = [w for w in (*LISTS, "mine") if list_file(w).exists()]
     new = [w for w in every if seal(w).get(list_file(w).name) != digest(read_list(w))]
     accepted([w for w in new if w not in BOOKS])
@@ -415,6 +416,8 @@ def accept():
         accepted([w])  # the other files are checked while this one is saved
     for w in [w for w in BOOKS if w in new]:
         save(w, read_list(w))
+    if "environments" in new or "if_deleted" in new:  # their words are in the rulebook too
+        write_pages(lists())
     print("\n".join(f"Accepted: {short(list_file(w))}" for w in new) or "Every file is accepted already.")
     make_catalog(config(), lists())
 
@@ -607,7 +610,7 @@ def missing(least):
             if ".git" in dirs or ".git" in files:
                 repos.append(Path(d))
             dirs[:] = [n for n in dirs if n not in closed and not build_name(f"{d}/{n}", every)]
-    names = {p.name.lower() for r in repos for p in (r, r.parent) if p not in conf["projects"]} | {getpass.getuser().lower()}
+    names = {p.name.lower() for p in [*repos, *conf["projects"]]} | {getpass.getuser().lower()}
     names |= set(subprocess.run(["git", "config", "--global", "user.name"], capture_output=True, text=True).stdout.lower().split())
 
     def ignored(r):
@@ -713,6 +716,47 @@ def choose_folder():
     return short(p.rstrip("/")) if p else ""
 
 
+def scan(parent):
+    """The project folders inside one folder, as an offer: nothing is saved here. A project is the outermost folder that has .git;
+    or, without git, the outermost one with a build folder right in it, when no other project is inside it."""
+    l, left = lists(), config()["exclude"]
+    names, closed = {x["folder"] for x in in_projects(l)}, set(l["projects"]["do_not_enter"])
+
+    def look(d):
+        if os.path.realpath(d) in left:
+            return []
+        try:
+            inside = [e for e in os.scandir(d) if e.name == ".git" or e.is_dir(follow_symlinks=False)]
+        except OSError:
+            return []
+        if any(e.name == ".git" for e in inside):
+            return [Path(d)]
+        builds = {e.name for e in inside if build_name(e.path, names)}
+        out = [p for e in sorted(inside, key=lambda e: e.name.casefold()) if e.name not in closed and e.name not in builds for p in look(e.path)]
+        return [Path(d)] if builds and not any((p / ".git").exists() for p in out) else out
+    return look(str(parent))
+
+
+def projects_command(parents):
+    """Look for projects once, show them, and save only what the user approves."""
+    conf = config()
+    parents = clean_folders(parents) if parents else [p for p in clean_folders(x for x in lists()["projects"]["look_in"] if full(x).is_dir())]
+    rows = [p for q in parents for p in scan(q) if p not in conf["projects"]]
+    print(f"In the list now: {len(conf['projects'])}. Found and not in it: {len(rows)}.\n")
+    for i, p in enumerate(rows, 1):
+        print(f"{i:3}  {short(p)}{'' if (p / '.git').exists() else '  (no git)'}")
+    if not rows or not sys.stdin.isatty():
+        return print("\nNothing was saved. Run it in Terminal to approve the list, or use Settings on the page." if rows else "")
+    a = input("\nEnter to add them all, numbers to leave some out, or n to add none: ").strip()
+    if a.lower().startswith("n"):
+        return print("Nothing was saved.")
+    out = {int(n) for n in re.findall(r"\d+", a)}
+    add = [p for i, p in enumerate(rows, 1) if i not in out]
+    save_config({"projects": [short(p) for p in conf["projects"] + add], "exclude": [short(p) for p in conf["exclude"]], "at": conf["at"]})
+    make_catalog(config(), lists())
+    print(f"Added {len(add)}. To change the list: Settings on the page, or {short(CONFIG)}")
+
+
 # ---- measuring
 
 def expand(pattern):
@@ -757,14 +801,9 @@ def build_dirs(conf):
             dirs[:] = [n for n in dirs if n not in closed and not build_name(f"{d}/{n}", names | off)]
 
 
-def project(root, p, worktrees):
-    """(project folder, is it in a worktree): the outermost folder that has .git."""
+def in_worktree(root, p, worktrees):
     parts = p.relative_to(root).parts
-    wt = any(parts[i:i + len(w)] == w for w in worktrees for i in range(len(parts)))
-    for i in range(len(parts)):
-        if (root.joinpath(*parts[:i]) / ".git").exists():
-            return root.joinpath(*parts[:i]), wt
-    return root.joinpath(*parts[:-1][:2]), wt
+    return any(parts[i:i + len(w)] == w for w in worktrees for i in range(len(parts)))
 
 
 def short(p):
@@ -800,7 +839,7 @@ def sample():
     projects, folders = {}, set()
     missed = [short(p) for p, n in zip(ps + [b for _, b in bs], sizes) if n is None]
     for (root, p), n in zip(bs, sizes[len(ps):]):
-        name, wt = project(root, p, worktrees)
+        name, wt = root, in_worktree(root, p, worktrees)
         folders.add(name)
         row = projects.setdefault(short(name), {"bytes": 0, "worktrees": 0, "count": 0, "items": {}})
         row["bytes"] += n or 0
@@ -884,6 +923,7 @@ def runs(limit=30):
 def covers(conf, l, cat):
     """What is looked at, for the page: the catalog, and the settings."""
     return {"projects": [short(p) for p in conf["projects"]], "exclude": [short(p) for p in sorted(conf["exclude"])],
+            "gone": [short(p) for p in conf["projects"] if not p.is_dir()],
             "mine": read_mine()["instructions"], "off": l["off"], "areas": {e: cat[e] for e in ALL}, "shared": l["system"]["shared_folders"],
             "environment": {e: {k: l[e][k] for k in ("name", "about")} for e in ALL}, "default": l["if_deleted"]["default"],
             "build": [{**x, "folder": x["path"][len(IN):]} for a in cat["projects"] for x in a["items"]],
@@ -1012,6 +1052,15 @@ def handler(watch, port):
                     self.reply(200, json.dumps({"path": choose_folder()}, ensure_ascii=False).encode())
                 except (OSError, subprocess.TimeoutExpired):
                     self.reply(500)
+            elif self.path == "/scan":  # an offer for the settings form; only /config saves
+                try:
+                    size = int(self.headers.get("Content-Length") or 0)
+                    if not 0 < size < 100_000:
+                        raise ValueError("bad settings")
+                    parent, = clean_folders([json.loads(self.rfile.read(size))["path"]])
+                    self.reply(200, json.dumps({"projects": [short(p) for p in scan(parent)]}, ensure_ascii=False).encode())
+                except (OSError, ValueError, KeyError, TypeError) as e:
+                    self.reply(400, json.dumps({"error": str(e)}, ensure_ascii=False).encode())
             elif self.path == "/config":
                 try:
                     size = int(self.headers.get("Content-Length") or 0)
@@ -1073,7 +1122,7 @@ def open_():
 
 
 def main():
-    todo = {"install": install, "uninstall": uninstall, "open": open_, "measure": measure, "serve": serve, "find": find_command,
+    todo = {"install": install, "uninstall": uninstall, "open": open_, "measure": measure, "serve": serve, "projects": projects_command, "find": find_command,
             "add": add, "accept": accept, "drop": drop, "off": lambda path: turn(path, True), "on": lambda path: turn(path, False), "share": share}
     if len(sys.argv) < 2 or sys.argv[1] not in todo:
         sys.exit(__doc__)
@@ -1085,6 +1134,8 @@ def main():
             a.add_argument(k)
     if sys.argv[1] in ("add", "drop"):
         a.add_argument("--public", action="store_true", help="in the public instructions, not in yours")
+    if sys.argv[1] == "projects":
+        a.add_argument("parents", nargs="*", metavar="PARENT", help="a folder that holds projects; without one, the usual ones")
     if sys.argv[1] == "find":
         a.add_argument("--least", type=int, default=300, metavar="MB", help="the smallest folder to show (300)")
     given = vars(a.parse_args(sys.argv[2:]))

@@ -56,9 +56,26 @@
 ובאופן כללי:
 
 - טקסט נכתב כרגיל, או באנגלית ובעברית: <span dir="ltr">`{"en": "…", "he": "…"}`</span>.
-- נתיב מתחיל ב-<span dir="ltr">`~/`</span>, ב-<span dir="ltr">`/`</span> או ב-<span dir="ltr">`{project}/`</span>, בלי <span dir="ltr">`*`</span>. <span dir="ltr">`{project}`</span> הוא כל תיקייה בתוך פרויקט, בכל עומק. <span dir="ltr">`{uid}`</span> הוא מספר המשתמש שלך, ו-<span dir="ltr">`{user_cache}`</span> הוא תיקיית המטמונים ש-macOS נותן לכל משתמש. קישורים מדולגים.
+- נתיב מתחיל ב-<span dir="ltr">`~/`</span>, ב-<span dir="ltr">`/`</span> או ב-<span dir="ltr">`{project}/`</span>, בלי <span dir="ltr">`*`</span>. <span dir="ltr">`{project}`</span> הוא כל אחת מ[תיקיות הפרויקטים](#תיקיות-הפרויקטים) שבהגדרות, וכל תיקייה בתוכה. <span dir="ltr">`{uid}`</span> הוא מספר המשתמש שלך, ו-<span dir="ltr">`{user_cache}`</span> הוא תיקיית המטמונים ש-macOS נותן לכל משתמש. קישורים מדולגים.
 - <span dir="ltr">`{project}`</span> הוא פרויקטים, נתיב בתוך אחת מ-<span dir="ltr">`shared_folders`</span> שבקובץ <span dir="ltr">`0-environments.json`</span> הוא מערכת, וכל השאר כלים.
 - טעות מוצגת בדף עם שם הקובץ, ושום דבר לא נמדד עד שהיא מתוקנת.
+
+## תיקיות הפרויקטים
+
+רשימת הפרויקטים נמצאת בהגדרות, ובקובץ <span dir="ltr">`~/.config/devrun/config.json`</span>. כל שורה היא פרויקט אחד, בנתיב מדויק, והיא מה ש-<span dir="ltr">`{project}`</span> מייצג. רק הפרויקטים האלה נמדדים.
+
+<div dir="ltr">
+
+```bash
+diskwatch projects ~/work          # look for projects in a folder, and choose which to add
+```
+
+</div>
+
+אותה סריקה נמצאת גם בדף, בהגדרות. היא עוצרת בתיקייה החיצונית ביותר שיש בה <span dir="ltr">`.git`</span>. בלי git, היא מציעה תיקייה שיש ישירות בתוכה תיקיית בנייה, אם אין בתוכה פרויקט אחר. היא רק מציעה: אתה מאשר או משנה את הרשימה, ורק אז היא נשמרת. בלי לציין תיקייה, היא מחפשת במקומות הרגילים, כמו <span dir="ltr">`~/Developer`</span> ו-<span dir="ltr">`~/code`</span>.
+
+- **פרויקט חדש** לא נמדד עד שהוא ברשימה. סורקים שוב, או מוסיפים ביד.
+- **פרויקט שעבר מקום**: משנים את הנתיב שלו ברשימה. הקטלוג נוצר מחדש, וההוראות נשארות כמו שהן. עד אז הוא מוצג כתיקייה שלא נמצאה.
 
 ## איך הקטלוג נוצר
 

@@ -1,10 +1,10 @@
 {
   "projects": [
-    "~/Developer",
-    "~/work"
+    "~/Developer/my-app",
+    "~/work/my-site"
   ],
   "exclude": [
-    "~/Developer/private"
+    "~/work/my-site/private"
   ],
   "port": 7321,
   "at": "03:30"

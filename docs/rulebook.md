@@ -15,7 +15,7 @@ diskwatch writes this page from `instructions/1-instructions.json`. To change it
 
 ## 1. Projects
 
-What was created inside your projects folders: build folders, at any depth. Not the source code. {project} is any folder inside a project.
+What was created inside your projects: build folders, at any depth. Not the source code. {project} is each project folder in the settings, and any folder inside it.
 
 ### Build output
 
