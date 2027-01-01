@@ -362,16 +362,13 @@ def save_config(new):
         if not (p / ".git").exists() and any(q != p for q in scan(p)):
             raise ValueError(f"holds other projects, scan it: {short(p)}")
     exclude = clean_folders(new["exclude"])
-    mine = changed(new, projects)
-    apart({"projects": projects, "exclude": exclude}, lists(mine))
+    apart({"projects": projects, "exclude": exclude}, lists())
     try:
         c = json.loads(CONFIG.read_text())
     except FileNotFoundError:
         c = {}
     c.update(projects=[short(p) for p in projects], exclude=[short(p) for p in exclude], at=new["at"])
     write(CONFIG, c)
-    if mine != read_mine():
-        save("mine", mine)
 
 
 def write(path, value):
@@ -529,24 +526,25 @@ def read_catalog(conf, l):
 
 # ---- changing the instructions
 
-def changed(new, projects):
-    """Your instructions after the page's changes: "keep" the paths still in them, "new" ones to add, "off" what to leave out."""
-    mine = read_mine()
-    if "keep" in new:
-        if not isinstance(new["keep"], list):
-            raise ValueError("bad settings")
-        mine = {**mine, "instructions": [x for x in mine["instructions"] if x["path"] in new["keep"]]}
-    for x in new.get("new", []):
-        if not isinstance(x, dict):
-            raise ValueError("bad settings")
-        mine = with_instruction("mine", mine, projects, **{k: x.get(k) for k in FIELDS})
-    if "off" in new:
-        if not isinstance(new["off"], list) or not all(isinstance(p, str) for p in new["off"]):
-            raise ValueError("bad settings")
-        mine = {**mine, "off": list(dict.fromkeys(p.rstrip("/") for p in new["off"]))}
-    check_mine(mine)
-    lists(mine)
-    return mine
+def change_mine(new):
+    """One change to your instructions, from the page: {"add": an instruction}, with "instead" of a path when it is an edit,
+    or {"drop": path}, {"off": path}, {"on": path}. The same rules, and the same way in, as the commands."""
+    if not isinstance(new, dict) or len(set(new) & {"add", "drop", "off", "on"}) != 1 or not set(new) <= {"add", "instead", "drop", "off", "on"}:
+        raise ValueError("bad request")
+    mine, old = read_mine(), new.get("instead", new.get("drop"))
+    if "add" in new and not isinstance(new["add"], dict) or "add" not in new and not isinstance(next(iter(new.values())), str):
+        raise ValueError("bad request")
+    if old is not None:
+        left = [x for x in mine["instructions"] if x["path"] != old]
+        if len(left) == len(mine["instructions"]):
+            raise ValueError(f"not in {short(MINE)}: {old}")
+        mine = {**mine, "instructions": left}
+    if "add" in new:
+        mine = with_instruction("mine", mine, config()["projects"], **{k: new["add"].get(k) for k in FIELDS})
+    if "off" in new or "on" in new:
+        return turn(new.get("off", new.get("on")), "off" in new)
+    save("mine", mine)
+    make_catalog(config(), lists())
 
 
 def with_instruction(which, c, projects, **x):
@@ -924,7 +922,7 @@ def covers(conf, l, cat):
     """What is looked at, for the page: the catalog, and the settings."""
     return {"projects": [short(p) for p in conf["projects"]], "exclude": [short(p) for p in sorted(conf["exclude"])],
             "gone": [short(p) for p in conf["projects"] if not p.is_dir()],
-            "mine": read_mine()["instructions"], "off": l["off"], "areas": {e: cat[e] for e in ALL}, "shared": l["system"]["shared_folders"],
+            "mine": read_mine()["instructions"], "public": len(l["book"]["instructions"]), "off": l["off"], "areas": {e: cat[e] for e in ALL}, "shared": l["system"]["shared_folders"],
             "environment": {e: {k: l[e][k] for k in ("name", "about")} for e in ALL}, "default": l["if_deleted"]["default"],
             "build": [{**x, "folder": x["path"][len(IN):]} for a in cat["projects"] for x in a["items"]],
             "found": [{**x, "path": short(full(x["path"])), "environment": e, "area": i} for e in ON_DISK for i, a in enumerate(cat[e]) for x in a["items"]],
@@ -1061,15 +1059,25 @@ def handler(watch, port):
                     self.reply(200, json.dumps({"projects": [short(p) for p in scan(parent)]}, ensure_ascii=False).encode())
                 except (OSError, ValueError, KeyError, TypeError) as e:
                     self.reply(400, json.dumps({"error": str(e)}, ensure_ascii=False).encode())
+            elif self.path == "/instructions":
+                try:
+                    size = int(self.headers.get("Content-Length") or 0)
+                    if not 0 < size < 100_000:
+                        raise ValueError("bad request")
+                    change_mine(json.loads(self.rfile.read(size)))
+                    watch.start(again=True)
+                    self.reply(200, b"{}")
+                except (OSError, ValueError, TypeError, AttributeError) as e:
+                    self.reply(400, json.dumps({"error": str(e)}, ensure_ascii=False).encode())
             elif self.path == "/config":
                 try:
                     size = int(self.headers.get("Content-Length") or 0)
                     if not 0 < size < 100_000:
                         raise ValueError("bad settings")
-                    before = config(), read_mine()
+                    before = config()
                     save_config(json.loads(self.rfile.read(size)))
-                    after = config(), read_mine()
-                    if before[1] != after[1] or any(before[0][k] != after[0][k] for k in ("projects", "exclude")):
+                    after = config()
+                    if any(before[k] != after[k] for k in ("projects", "exclude")):
                         watch.start(again=True)
                     self.reply(200, b"{}")
                 except (OSError, ValueError) as e:

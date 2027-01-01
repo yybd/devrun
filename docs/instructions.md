@@ -99,7 +99,8 @@ diskwatch on "Claude Code"        # put it back
 A name inside `{project}` catches every folder with that name, in all your projects. Choose one that only builds use.
 
 `add` refuses an instruction with a missing field and says which, a path that has an instruction already, one inside another, and what is
-under `never`. Nothing is filled in for you. `add` and `drop` work on your instructions, and with `--public` on the public ones.
+under `never`. Nothing is filled in for you. The **Instructions** tab on the page has the same six fields, for your own instructions,
+and the same checks. `add` and `drop` work on your instructions, and with `--public` on the public ones.
 None of these commands deletes anything from the disk.
 
 **Editing by hand is not recommended.** Every command, and the page, save through one function that checks all the rules in all the
@@ -146,7 +147,7 @@ It does not see a single large file, or a tool that keeps its files in another p
 | Where | `instructions/1-instructions.json`, in the project | `~/.config/devrun/my-instructions.json`, on your computer only |
 | What belongs there | a tool others have too, that writes to the same path on every Mac, with [a source](sources.md) that says so | your apps, outputs of one project, a folder that exists only here |
 | Names in it | of tools only, never of a person or a project | anything |
-| How it changes | `git pull`, or a pull request made with `--public` | Settings on the page, or the commands above |
+| How it changes | `git pull`, or a pull request made with `--public` | The Instructions tab on the page, or the commands above |
 
 Yours are **added to** the public ones, so updates keep arriving. When an update adds an instruction for a path that yours already has,
 nothing is measured until you take yours out with `diskwatch drop`. `my-instructions.json` has two lists: `instructions`, in the

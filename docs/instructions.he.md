@@ -104,7 +104,7 @@ diskwatch on "Claude Code"        # put it back
 
 שם בתוך <span dir="ltr">`{project}`</span> תופס כל תיקייה בשם הזה, בכל הפרויקטים. כדאי לבחור שם שרק בניות משתמשות בו.
 
-<span dir="ltr">`add`</span> דוחה הוראה שחסר בה שדה ואומר איזה, נתיב שכבר יש לו הוראה, נתיב שנמצא בתוך אחר, ומה שרשום תחת <span dir="ltr">`never`</span>. דבר לא מתמלא לבד. <span dir="ltr">`add`</span> ו-<span dir="ltr">`drop`</span> פועלים על ההוראות שלך, ועם <span dir="ltr">`--public`</span> על הציבוריות. אף אחת מהפקודות האלה לא מוחקת דבר מהדיסק.
+<span dir="ltr">`add`</span> דוחה הוראה שחסר בה שדה ואומר איזה, נתיב שכבר יש לו הוראה, נתיב שנמצא בתוך אחר, ומה שרשום תחת <span dir="ltr">`never`</span>. דבר לא מתמלא לבד. בלשונית **ספר ההוראות** שבדף יש אותם שישה שדות, להוראות שלך, ואותן בדיקות. <span dir="ltr">`add`</span> ו-<span dir="ltr">`drop`</span> פועלים על ההוראות שלך, ועם <span dir="ltr">`--public`</span> על הציבוריות. אף אחת מהפקודות האלה לא מוחקת דבר מהדיסק.
 
 **לא מומלץ לערוך קובץ ביד.** כל הפקודות, וגם הדף, שומרים דרך פונקציה אחת שבודקת את כל הכללים בכל הקבצים יחד. קובץ שנערך בדרך אחרת לא מתקבל, ושום דבר לא נמדד, עד שמריצים:
 
@@ -153,7 +153,7 @@ diskwatch share ~/.my-tool/cache  # print an instruction of yours, for the publi
 | איפה | <span dir="ltr">`instructions/1-instructions.json`</span>, בתוך הפרויקט | <span dir="ltr">`~/.config/devrun/my-instructions.json`</span>, רק במחשב שלך |
 | מה שייך לשם | כלי שיש גם לאחרים, וכותב לאותו נתיב בכל Mac, עם [מקור](sources.he.md) שאומר את זה | האפליקציות שלך, תוצרים של פרויקט אחד, תיקייה שקיימת רק כאן |
 | שמות שמופיעים בו | רק של כלים, אף פעם לא של אדם או פרויקט | כל שם |
-| איך הוא משתנה | <span dir="ltr">`git pull`</span>, או pull request שנעשה עם <span dir="ltr">`--public`</span> | ההגדרות בדף, או הפקודות שלמעלה |
+| איך הוא משתנה | <span dir="ltr">`git pull`</span>, או pull request שנעשה עם <span dir="ltr">`--public`</span> | הלשונית "ספר ההוראות" בדף, או הפקודות שלמעלה |
 
 שלך **מתווספות** לציבוריות, ולכן עדכונים ממשיכים להגיע. אם עדכון מוסיף הוראה לנתיב שכבר יש אצלך, שום דבר לא נמדד עד שמוציאים את שלך ב-<span dir="ltr">`diskwatch drop`</span>. בקובץ <span dir="ltr">`my-instructions.json`</span> שתי רשימות: <span dir="ltr">`instructions`</span>, בפורמט שלמעלה, ו-<span dir="ltr">`off`</span>, הנתיבים שלא נכנסים לקטלוג. ראה [דוגמה](../my-instructions.example.json).
 

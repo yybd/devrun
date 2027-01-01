@@ -115,9 +115,11 @@ shows its part of the catalog.
 
 - **Projects**: the list of project folders. Only these are measured. Add them one by one, or scan a parent folder, check what
   was found, and save. If a project moves, change its path here. Folders can also be left out.
-- **The instructions**: your own, and items to leave out. Nothing is deleted from the disk.
 - **Daily measurement**: the hour, 03:30 unless you change it. If the computer slept through it, it
   measures on waking.
+
+**Instructions**, a tab on the page: add, edit or remove your own instructions, one form with the six fields, and turn items off or
+back on. Each change is checked by all the rules and saved at once. Nothing is deleted from the disk.
 
 The port can be changed only in the file, `~/.config/devrun/config.json`; see `config.example.json`.
 Run `diskwatch install` after changing it.

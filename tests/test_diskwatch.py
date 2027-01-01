@@ -367,16 +367,25 @@ class T(unittest.TestCase):
             self.assertEqual(set(d["now"]["projects"]), {"~/work/app", "~/more/site"})
 
             self.put("tools/x", 11)
-            ok = dict(projects=["~/work/app"])
-            new = lambda path, **k: {"new": [row(path, **k)]}
-            for bad in (new("~/.cache/uv"), new("~/tools", if_deleted="z"), new("~/tools", why=""), new(None), new("~/.claude/projects/a"), new("~/work/app"), new("~/missing"), new("~"),
-                        {"new": ["~/tools"]}, {"keep": "x"}, {"off": [3]}, {"off": ["~/../x"]}, {"off": ["/"]}, {"off": ["relative"]}):
-                self.assertEqual(send(**ok, **bad), 400, bad)
+            self.assertEqual(send(projects=["~/work/app"]), 200)
+            change = lambda **c: ask("/instructions", "POST", json.dumps(c).encode(), **{"X-Diskwatch": "1"})[0]
+            self.assertEqual(ask("/instructions", "POST", b"{}")[0], 403)
+            for bad in (row("~/.cache/uv"), row("~/tools", if_deleted="z"), row("~/tools", why=""), row(None), row("~/.claude/projects/a"), row("~/work/app"), row("~/missing"), row("~"), "~/tools"):
+                self.assertEqual(change(add=bad), 400, bad)
+            for bad in ({}, {"drop": "~/tools"}, {"off": 3}, {"off": "~/nothing"}, {"on": "~/.cache/uv"}, {"off": "~/.cache/uv", "on": "~/.cache/uv"}, {"instead": "~/tools"},
+                        {"add": row("~/tools"), "instead": "~/nothing"}, {"add": row("~/tools"), "keep": []}):
+                self.assertEqual(change(**bad), 400, bad)
             self.assertFalse(self.mine.exists())
-            self.assertEqual(send(**ok, **new("~/tools"), off=["~/.cache/uv", "~/.deleted-later", "{project}/target"]), 200)
-            self.assertEqual(send(**ok), 200)  # a page that does not send them leaves them as they are
+            self.assertEqual((change(add=row("~/tools")), change(off="~/.cache/uv"), change(off="{project}/target")), (200, 200, 200))
+            self.assertEqual(change(add=row("~/tools")), 400)  # it is there already
+            self.assertEqual(change(add=row("~/tools", why=""), instead="~/tools"), 400)  # an edit that is refused changes nothing
+            self.assertEqual(change(add=row("~/tools", why="Made again"), instead="~/tools"), 200)
+            self.put("other/x", 11)
+            self.assertEqual((change(add=row("~/other")), change(drop="~/other"), change(on="{project}/target")), (200, 200, 200))
+            self.assertTrue((self.home / "other/x").exists())
+            self.assertEqual(send(projects=["~/work/app"]), 200)  # the settings do not touch the instructions
             m = json.loads(self.mine.read_text())
-            self.assertEqual(([x["path"] for x in m["instructions"]], m["off"]), (["~/tools"], ["~/.cache/uv", "~/.deleted-later", "{project}/target"]))
+            self.assertEqual(([(x["path"], x["why"]) for x in m["instructions"]], m["off"]), ([("~/tools", "Made again")], ["~/.cache/uv"]))
             for _ in range(50):
                 d = json.loads(ask("/data")[1])
                 if not d["measuring"]:
