@@ -31,6 +31,10 @@ does not fit them is not made. If a principle itself has to change, it is change
    Every path has a known base: `~`, `/`, or `{project}`, which stands for each folder in the list of projects in your settings. A scan
    of a parent folder is a separate act that only offers: nothing enters the list until you approve it, and a measurement never looks for
    projects. When a project moves, you change its base, and the catalog is made again from the same instructions.
+
+   **An instruction has no conditions.** Only the path says what enters: what is there enters, unless you turned it off. Three variables
+   may be in a path, and no other: `{project}` and `{user_cache}` at its start, and `{uid}`. There is no `*`, and no condition on a size,
+   a date or a file nearby.
 9. **An area (תחום) is one tool or subject.** It is a name, not a folder, and it groups items. It has no size of its own.
 10. **The tool is who made the item.** Whoever writes the instruction sets it, like the name. When one exact tool cannot be known from
     the path, only what is certain is written ("Rust or Java"), or `unknown`. Nothing is guessed, and a measurement never changes it.
@@ -56,6 +60,7 @@ does not fit them is not made. If a principle itself has to change, it is change
 ## What is shown and what is deleted
 
 19. **The page shows the catalog, in two levels**: an area, or a project, and its items. There is no third.
+    The size of an item does not say whether it enters, only how it is shown: under 10 MB, its size is not shown.
 20. **diskwatch only measures.** Only `devrun clean --yes` deletes, and only what a recorded run created.
 21. **Nothing private is in this project.** Settings, your instructions, the catalog, measurements and runs are kept outside it.
 

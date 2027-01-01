@@ -210,6 +210,14 @@ def check_instructions(rows):
             check_paths([p])
         elif not p.startswith(IN) or "*" in p or not all(p.split("/")) or {".", ".."} & set(p.split("/")):
             raise ValueError(f"a path in a project starts with {IN}, without *: {p}")
+        else:
+            check_variables(p)
+
+
+def check_variables(p):
+    """An instruction has no conditions, and a path has only three variables: {project} and {user_cache} at its start, and {uid}."""
+    if re.search(r"[{}]", re.sub(r"^\{(project|user_cache)\}(?=/)", "", p).replace("{uid}", "")):
+        raise ValueError(f"only {{project}}/ or {{user_cache}}/ at the start, and {{uid}}, can be in a path: {p}")
 
 
 def check_paths(paths):
@@ -220,6 +228,7 @@ def check_paths(paths):
             raise ValueError(f"a path must start with ~/ or /: {p}")
         if "*" in p or "." in p.split("/"):
             raise ValueError(f"a path is exact, without *: {p}")
+        check_variables(p)
         if p.rstrip("/") in ("", "~"):
             raise ValueError(f"too wide: {p}")
 

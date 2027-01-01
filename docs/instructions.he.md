@@ -56,7 +56,7 @@
 ובאופן כללי:
 
 - טקסט נכתב כרגיל, או באנגלית ובעברית: <span dir="ltr">`{"en": "…", "he": "…"}`</span>.
-- נתיב מתחיל ב-<span dir="ltr">`~/`</span>, ב-<span dir="ltr">`/`</span> או ב-<span dir="ltr">`{project}/`</span>, בלי <span dir="ltr">`*`</span>. <span dir="ltr">`{project}`</span> הוא כל אחת מ[תיקיות הפרויקטים](#תיקיות-הפרויקטים) שבהגדרות, וכל תיקייה בתוכה. <span dir="ltr">`{uid}`</span> הוא מספר המשתמש שלך, ו-<span dir="ltr">`{user_cache}`</span> הוא תיקיית המטמונים ש-macOS נותן לכל משתמש. קישורים מדולגים.
+- נתיב מתחיל ב-<span dir="ltr">`~/`</span>, ב-<span dir="ltr">`/`</span> או ב-<span dir="ltr">`{project}/`</span>, בלי <span dir="ltr">`*`</span>. <span dir="ltr">`{project}`</span> הוא כל אחת מ[תיקיות הפרויקטים](#תיקיות-הפרויקטים) שבהגדרות, וכל תיקייה בתוכה. <span dir="ltr">`{uid}`</span> הוא מספר המשתמש שלך, ו-<span dir="ltr">`{user_cache}`</span> הוא תיקיית המטמונים ש-macOS נותן לכל משתמש. אין משתנים אחרים, ואין תנאים. קישורים מדולגים.
 - <span dir="ltr">`{project}`</span> הוא פרויקטים, נתיב בתוך אחת מ-<span dir="ltr">`shared_folders`</span> שבקובץ <span dir="ltr">`0-environments.json`</span> הוא מערכת, וכל השאר כלים.
 - טעות מוצגת בדף עם שם הקובץ, ושום דבר לא נמדד עד שהיא מתוקנת.
 

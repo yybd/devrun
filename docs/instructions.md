@@ -53,7 +53,8 @@ And in general:
 - A text is plain, or given in English and Hebrew: `{"en": "…", "he": "…"}`.
 - A path starts with `~/`, `/` or `{project}/`, without `*`. `{project}` is each
   [project folder](#the-project-folders) in your settings, and any folder inside it. `{uid}` is your
-  user number, and `{user_cache}` the folder macOS gives each user for caches. Links are skipped.
+  user number, and `{user_cache}` the folder macOS gives each user for caches. There are no
+  other variables and no conditions. Links are skipped.
 - `{project}` is projects; a path inside one of the `shared_folders` of `0-environments.json` is system; anything else is tools.
 - A mistake is shown on the page with the name of the file, and nothing is measured until it is fixed.
 

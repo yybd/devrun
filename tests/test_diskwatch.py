@@ -452,7 +452,7 @@ class T(unittest.TestCase):
                                                                                   "~/.tool/data-a": "tools", "~/.tool/data-b": "tools", "~/.cache/uv": "system"})
         self.assertTrue(s["lists"]["projects"] != a["lists"]["projects"] and s["lists"]["items"] != a["lists"]["items"])
         y = row("~/.tool/b")
-        bads = [one({**y, "path": p}) for p in ("~/a/*", "~/a/data-*", "~/a/./b", "~/a/../b", "~/a/", "~", "", "Library", "{project}", "{project}/a*", "{project}/../x", "{other}/x", None, "~/.keys/a")]
+        bads = [one({**y, "path": p}) for p in ("~/a/*", "~/a/data-*", "~/a/./b", "~/a/../b", "~/a/", "~", "", "Library", "{project}", "{project}/a*", "{project}/../x", "{other}/x", "~/{other}/x", "~/{project}/x", "{project}/{other}", "{project}/{project}/x", "/x/{user_cache}/y", "~/a{", None, "~/.keys/a")]
         bads += [one({**y, k: v}) for k in ("area", "name", "tool", "why") for v in ("", None, {"en": "x"})] + [one({k: v for k, v in y.items() if k != w}) for w in y]
         for bad in ("{", "{}", one(y, y), one({**y, "extra": 1}), one({**y, "if_deleted": "z"}), one(y, never=[{"path": "~/.keys"}]), one(y, instructions="x"), one(y, row("~/.tool/c", tool="JS")), *bads):
             put("1-instructions.json", bad)
