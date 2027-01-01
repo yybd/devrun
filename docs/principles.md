@@ -70,6 +70,8 @@ does not fit them is not made. If a principle itself has to change, it is change
     The size of an item does not say whether it enters, only how it is shown: under 10 MB, its size is not shown.
     The overview also shows the whole disk in one bar: what each environment holds, the rest of what is full, and what is free. The rest is
     one number, the disk's own figure less the catalog. Nothing in it is named or looked at.
+    It also shows how much of the catalog comes back after deleting: the sizes added up by the `if_deleted` of the instructions. That sums up
+    what is written, and is not advice to delete.
 20. **diskwatch only measures.** Only `devrun clean --yes` deletes, and only what a recorded run created.
 21. **Nothing private is in this project.** Settings, your instructions, the catalog, measurements and runs are kept outside it.
 

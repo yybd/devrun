@@ -99,7 +99,7 @@ every item what happens if it is deleted.
 
 ## The page
 
-An overview, with the whole disk in one bar (each environment, the rest of what is full, and what is free), and a tab for each environment with its size. At the top of a tab, "What is measured here"
+An overview, with the whole disk in one bar (each environment, the rest of what is full, and what is free) and how much comes back after deleting, and a tab for each environment with its size. At the top of a tab, "What is measured here"
 shows its part of the catalog.
 
 - There are two levels: a row is an area, or a project, and a click shows its items: name, path, why it is here, tool, and what

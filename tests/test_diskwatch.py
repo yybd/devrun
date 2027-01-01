@@ -97,12 +97,15 @@ class T(unittest.TestCase):
         self.assertAlmostEqual(s["items"]["~/Library/Application Support/Tool"] / 1e6, 12, delta=.5)
         self.assertEqual(set(s["projects"]["~/work/app"]["items"]), {"renders"})  # target is turned off
         l = d.lists(mine=json.loads(self.mine.read_text()), my_area_names={"values": ["My tool"]}, my_tool_names={"values": ["Rust"]})
-        cats, by_tool = d.totals(s, l, d.lookup(d.declared(l)))
+        cats, by_tool, by_deleted = d.totals(s, l, d.lookup(d.declared(l)))
         self.assertAlmostEqual(cats["tools"] / 1e6, 23, delta=1)
         self.assertAlmostEqual(cats["system"] / 1e6, 11, delta=.5)  # .cache is a folder all tools share
         self.assertAlmostEqual(by_tool['Claude desktop app']["tools"] / 1e6, 11, delta=.5)
         self.assertAlmostEqual(by_tool['Rust']["tools"] / 1e6, 12, delta=.5)
         self.assertAlmostEqual(by_tool['unknown']["projects"] / 1e6, 15, delta=.5)
+        for by in (by_tool, by_deleted):  # each divides the same whole
+            self.assertEqual(sum(n for x in by.values() for n in x.values()), sum(cats.values()))
+        self.assertAlmostEqual(by_deleted["lost"]["projects"] / 1e6, 15, delta=.5)
         self.assertIn("1-instructions.json", self.tool("share", "{project}/renders"))
         self.tool("drop", "{project}/renders")
         self.assertEqual(len(json.loads(self.mine.read_text())["instructions"]), 1)

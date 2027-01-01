@@ -57,6 +57,7 @@ FIELDS = ("path", "area", "name", "tool", "if_deleted", "why")  # of an instruct
 ALL = ("projects", "tools", "system")  # the environments
 ON_DISK = ALL[1:]  # the ones with a fixed path on the disk; those of a project are looked for in every project
 IN = "{project}/"
+BACK = ("rebuilt", "downloaded")  # the values of if_deleted that mean the whole item comes back
 UNKNOWN = "unknown"  # the tool of an item, when its path does not tell which one made it
 MINE = CONFIG.parent / YOURS["mine"]
 CATALOG = STORE / "catalog.json"  # made by make_catalog(), and never written by hand
@@ -308,8 +309,8 @@ def check_values(c):
     ids = [v["id"] for v in c["values"]]
     if len(set(ids)) < len(ids):
         raise ValueError("every value needs an id of its own")
-    if c["default"] not in ids:
-        raise ValueError(f"default must be one of the values: {c['default']}")
+    if not {c["default"], *BACK} <= set(ids):
+        raise ValueError(f"the values must hold the default, and {' and '.join(BACK)}")
 
 
 def check_list_of_names(c, source=False):
@@ -1061,15 +1062,16 @@ def measure():
 # ---- the page's data
 
 def totals(s, l, where):
-    """({environment: bytes}, {tool: {environment: bytes}}). What has no instruction any more is in neither."""
-    made = {x["folder"]: x["tool"] for x in in_projects(l)}
-    rows = [("projects", made.get(k, UNKNOWN), n) for k, n in s.get("build", {}).items()]
-    rows += [(x["environment"], x["tool"], n) for p, n in s["items"].items() for x in [where(p)] if x]
-    by_tool = {}
-    for c, k, n in rows:
-        at = by_tool.setdefault(k, {})
-        at[c] = at.get(c, 0) + n
-    return {"projects": sum(v["bytes"] for v in s["projects"].values()), **{c: sum(n for e, _, n in rows if e == c) for c in ON_DISK}}, by_tool
+    """({environment: bytes}, {tool: {environment: bytes}}, {if_deleted: {environment: bytes}}). What has no instruction any more is in none."""
+    made = {x["folder"]: x for x in in_projects(l)}
+    rows = [("projects", made[k], n) for k, n in s.get("build", {}).items() if k in made]
+    rows += [(x["environment"], x, n) for p, n in s["items"].items() for x in [where(p)] if x]
+    by = {"tool": {}, "if_deleted": {}}
+    for c, x, n in rows:
+        for k in by:
+            at = by[k].setdefault(x[k], {})
+            at[c] = at.get(c, 0) + n
+    return {"projects": sum(v["bytes"] for v in s["projects"].values()), **{c: sum(n for e, _, n in rows if e == c) for c in ON_DISK}}, by["tool"], by["if_deleted"]
 
 
 def left(run):
@@ -1103,7 +1105,7 @@ def covers(conf, l, cat):
             "mine": l["mine"]["instructions"], "public": len(l["book"]["instructions"]), "off": l["off"], "areas": cat,
             "names": {k: [{"name": area(v) if k == "area" else v, "mine": n not in names[k]["book"]} for n, v in names[k]["mine"].items()] for k in NAMED},
             "shared": l["system"]["shared_folders"],
-            "environment": {e: {k: l[e][k] for k in ("name", "about")} for e in ALL}, "default": l["if_deleted"]["default"],
+            "environment": {e: {k: l[e][k] for k in ("name", "about")} for e in ALL}, "default": l["if_deleted"]["default"], "back": BACK,
             "build": [{**x, "folder": x["path"][len(IN):]} for a in cat["projects"] for x in a["items"]],
             "found": [{**x, "path": short(full(x["path"])), "environment": e, "area": i} for e in ON_DISK for i, a in enumerate(cat[e]) for x in a["items"]],
             **{k: l[k]["values"] for k in ("if_deleted", "not_measured")}, "files": {k: short(list_file(k)) for k in [*LISTS, *YOURS]}}
@@ -1121,7 +1123,7 @@ def data(state):
         off = lookup([{"path": p} for p in l["off"] if not p.startswith(IN)])
         near = lookup(declared(l))
         where = lambda p: None if off(p) else near(p)
-        whole = lambda s: dict(s, **dict(zip(("totals", "by_tool"), totals(s, l, where))))
+        whole = lambda s: dict(s, **dict(zip(("totals", "by_tool", "by_deleted"), totals(s, l, where))))
         here, today = {short(full(x["path"])) for e in ON_DISK for a in cat[e] for x in a["items"]}, date.fromisoformat(hist[-1]["date"])
         out["now"] = whole(dict(hist[-1], items={p: n for p, n in hist[-1]["items"].items() if p in here}))  # only what is in the catalog
         for days in (1, 7, 30):  # the newest sample that is at least that old
